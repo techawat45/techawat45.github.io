@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ปฏิสัมพันธ์ธาตุอาหารพืช: Mulder's Chart (1953) — Interactive Explorer</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  body {
+    font-family: 'Noto Sans Thai', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background-color: #111318;
+    color: #E6EDF3;
+  }
+  .tab-active {
+    background-color: #2563EB;
+    color: #FFFFFF;
+    border-color: #2563EB;
+  }
+  .tab-inactive {
+    background-color: #212631;
+    color: #9AA4B2;
+    border-color: #2A303C;
+  }
+  .tab-inactive:hover {
+    background-color: #282F3D;
+    color: #E6EDF3;
+    border-color: #60A5FA;
+  }
+  .node-circle {
+    cursor: pointer;
+    transition: transform 0.18s ease, filter 0.18s ease;
+  }
+  .node-circle:hover {
+    filter: brightness(1.18);
+  }
+  .edge-path {
+    transition: opacity 0.2s ease, stroke-width 0.2s ease;
+  }
+  .chart-container {
+    position: relative;
+    width: 100%;
+    height: 310px;
+  }
+</style>
+</head>
+<body class="antialiased selection:bg-blue-500/30 selection:text-blue-100">
+
+<header class="bg-[#181B22] text-[#E6EDF3] border-b border-[#2A303C]">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2 text-[#60A5FA] text-xs font-semibold uppercase tracking-wider">
+          <span>Mardubai Study Note</span>
+          <span>•</span>
+          <span>Nutrient Interaction Explorer</span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-bold mt-1 tracking-tight text-[#E6EDF3]">
+          ปฏิสัมพันธ์ธาตุอาหารพืช: Mulder's Chart (D. Mulder, 1953)
+        </h1>
+        <p class="text-sm text-[#9AA4B2] mt-1">
+          แผนผังปฏิปักษ์ (Antagonism) และการส่งเสริมกัน (Synergism) ของธาตุอาหารหลัก 11 ชนิด พร้อมแบบจำลองกฎต่ำสุดของลีบิก
+        </p>
+      </div>
+      <div class="flex flex-col sm:flex-row items-start sm:items-center gap-2 text-xs">
+        <a href="https://www.mardubai.in.th/mulder-chart" target="_blank" rel="noopener noreferrer"
+           class="bg-[#212631] hover:bg-[#282F3D] border border-[#2A303C] hover:border-[#60A5FA] text-[#E6EDF3] px-3 py-2 rounded-lg transition-colors">
+          📖 ที่มา: <span class="text-[#60A5FA] font-medium">มาร์ดูใบ (James Thirasak)</span> • 3 ธ.ค. 2024 ↗
+        </a>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap gap-2 mt-5">
+      <button id="btn-tab-wheel" onclick="switchTab('wheel')" class="tab-active px-4 py-2 rounded-lg text-sm font-medium border transition-colors">
+        🕸️ 1. วงล้อ Mulder's Chart (11 ธาตุ)
+      </button>
+      <button id="btn-tab-matrix" onclick="switchTab('matrix')" class="tab-inactive px-4 py-2 rounded-lg text-sm font-medium border transition-colors">
+        📊 2. ตารางเมทริกซ์ &amp; 4 กลไกปฏิปักษ์
+      </button>
+      <button id="btn-tab-liebig" onclick="switchTab('liebig')" class="tab-inactive px-4 py-2 rounded-lg text-sm font-medium border transition-colors">
+        🪣 3. กฎต่ำสุดของลีบิก (Liebig's Barrel)
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+  <!-- TAB 1: WHEEL & INSPECTOR -->
+  <section id="tab-wheel" class="space-y-5">
+    <div class="bg-[#181B22] border border-[#2A303C] rounded-xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-xs font-semibold text-[#9AA4B2] uppercase mr-1">กรองเส้นความสัมพันธ์:</span>
+        <button id="filter-all" onclick="setEdgeFilter('all')" class="px-3 py-1.5 rounded-md text-xs font-medium bg-[#2563EB] text-white border border-[#2563EB]">
+          ทั้งหมด (ปฏิปักษ์ + ส่งเสริม)
+        </button>
+        <button id="filter-antagonism" onclick="setEdgeFilter('antagonism')" class="px-3 py-1.5 rounded-md text-xs font-medium bg-[#212631] text-rose-300 border border-[#2A303C] hover:border-rose-500">
+          ⛔ เฉพาะปฏิปักษ์ (Antagonism)
+        </button>
+        <button id="filter-synergism" onclick="setEdgeFilter('synergism')" class="px-3 py-1.5 rounded-md text-xs font-medium bg-[#212631] text-emerald-300 border border-[#2A303C] hover:border-emerald-500">
+          ✅ เฉพาะส่งเสริม (Synergism)
+        </button>
+      </div>
+      <div class="flex items-center gap-4 text-xs text-[#9AA4B2]">
+        <span class="flex items-center gap-1.5">
+          <span class="inline-block w-4 h-0.5 bg-rose-500"></span> เส้นสีแดง = ข่ม/ต้านกัน (Antagonism)
+        </span>
+        <span class="flex items-center gap-1.5">
+          <span class="inline-block w-4 h-0.5 bg-emerald-500"></span> เส้นสีเขียว = ส่งเสริมกัน (Synergism)
+        </span>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Left: Interactive SVG Wheel -->
+      <div class="lg:col-span-7 bg-[#181B22] border border-[#2A303C] rounded-xl p-4 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-base font-semibold text-[#E6EDF3]">แผนผังวงล้อความสัมพันธ์ธาตุอาหาร (คลิกเลือกธาตุ)</h2>
+            <p class="text-xs text-[#9AA4B2]">หัวลูกศรชี้ไปหาธาตุที่ "ถูกลด/ถูกต้าน" (แดง) หรือ "ถูกกระตุ้นการดูดใช้" (เขียว)</p>
+          </div>
+          <button onclick="selectNutrient(null)" class="text-xs px-2.5 py-1 rounded bg-[#212631] hover:bg-[#282F3D] border border-[#2A303C] text-[#9AA4B2] hover:text-[#E6EDF3]">
+            รีเซ็ตมุมมอง
+          </button>
+        </div>
+
+        <!-- Quick Nutrient Selector Pills -->
+        <div id="nutrient-pills" class="flex flex-wrap gap-1.5 mb-3"></div>
+
+        <div class="w-full flex justify-center">
+          <svg id="mulder-svg" viewBox="0 0 620 560" class="w-full max-w-[580px] h-auto select-none">
+            <defs>
+              <marker id="arrow-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#F43F5E" />
+              </marker>
+              <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#10B981" />
+              </marker>
+            </defs>
+            <circle cx="310" cy="280" r="212" fill="none" stroke="#2A303C" stroke-dasharray="4 6" stroke-width="1.2" />
+            <g id="edges-layer"></g>
+            <g id="nodes-layer"></g>
+          </svg>
+        </div>
+
+        <div class="mt-3 pt-3 border-t border-[#2A303C] flex flex-wrap gap-4 text-xs text-[#9AA4B2]">
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-blue-600 inline-block"></span> ธาตุหลัก (N, P, K)</span>
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-amber-500 inline-block"></span> ธาตุรอง (Ca, Mg — แผนผังปี 1953 ยังไม่รวม S)</span>
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-teal-500 inline-block"></span> จุลธาตุ (Fe, Mn, Cu, Zn, B, Mo — ยังไม่รวม Cl)</span>
+        </div>
+      </div>
+
+      <!-- Right: Detailed Inspector -->
+      <div class="lg:col-span-5 bg-[#181B22] border border-[#2A303C] rounded-xl p-5 space-y-4">
+        <div id="inspector-content"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: MATRIX & 4 MECHANISMS -->
+  <section id="tab-matrix" class="hidden space-y-6">
+    <div class="bg-[#181B22] border border-[#2A303C] rounded-xl p-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+        <div>
+          <h2 class="text-lg font-semibold text-[#E6EDF3]">ตารางเมทริกซ์ปฏิสัมพันธ์ 11 × 11 ธาตุ (Row มีผลต่อ → Column)</h2>
+          <p class="text-xs text-[#9AA4B2] mt-0.5">
+            อ่านจาก <strong class="text-[#E6EDF3]">แถวแนวนอน (ธาตุตั้งต้น)</strong> ไปหา <strong class="text-[#E6EDF3]">คอลัมน์แนวตั้ง (ธาตุเป้าหมาย)</strong> — คลิกที่ช่องเพื่อดูรายละเอียด
+          </p>
+        </div>
+      </div>
+      <div class="overflow-x-auto">
+        <table id="matrix-table" class="w-full text-xs border-collapse text-center"></table>
+      </div>
+      <div id="matrix-detail" class="mt-4 p-3 rounded-lg bg-[#212631] border border-[#2A303C] text-xs text-[#9AA4B2]">
+        คลิกที่ช่องสีแดงหรือสีเขียวในตารางเพื่ออ่านรายละเอียดกลไกของคู่นั้น
+      </div>
+    </div>
+
+    <!-- 4 Mechanisms -->
+    <div class="bg-[#181B22] border border-[#2A303C] rounded-xl p-5">
+      <h2 class="text-lg font-semibold text-[#E6EDF3] mb-1">4 กลไกการเกิดปฏิปักษ์ระหว่างธาตุอาหาร (Antagonism Mechanisms)</h2>
+      <p class="text-xs text-[#9AA4B2] mb-4">สรุปเหตุผลทางเคมีและสรีรวิทยาจากบทความต้นฉบับของมาร์ดูใบ</p>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+        <div class="bg-[#212631] border border-[#2A303C] rounded-lg p-4 space-y-1.5">
+          <div class="text-[#60A5FA] font-semibold">1. ขนาดไอออนใกล้เคียงกันและมีประจุเหมือนกัน</div>
+          <p class="text-xs text-[#9AA4B2] leading-relaxed">
+            ไอออนที่มีขนาดและประจุคล้ายกันจะแย่งช่องทางเข้าสู่รากเดียวกัน เช่น <code class="text-amber-300">NH₄⁺</code> ในดินหรือน้ำที่มากเกินไป จะไปแย่งและกดการดูดใช้ <code class="text-emerald-300">K⁺</code>
+          </p>
+        </div>
+        <div class="bg-[#212631] border border-[#2A303C] rounded-lg p-4 space-y-1.5">
+          <div class="text-rose-400 font-semibold">2. ประจุไฟฟ้าเหมือนกันผลักกัน (Electrostatic Repulsion)</div>
+          <p class="text-xs text-[#9AA4B2] leading-relaxed">
+            ไอออนที่มีมากเกินจะผลักไอออนประจุบวกตัวอื่นออกจากราก เช่น <code class="text-rose-300">Na</code> มากเกินผลัก <code class="text-emerald-300">K⁺</code>, <code class="text-amber-300">Ca²⁺</code> มากเกินผลัก <code class="text-emerald-300">K⁺, Mg²⁺, Fe, Zn, Mn</code>, <code class="text-amber-300">Mg²⁺</code> vs <code class="text-emerald-300">K⁺</code> ผลักฝั่งที่น้อยกว่า, <code class="text-teal-300">Mn²⁺/Zn²⁺/Cu²⁺</code> มากเกินผลัก <code class="text-teal-300">Fe</code> (ใบอ่อนเหลืองซีด)
+          </p>
+        </div>
+        <div class="bg-[#212631] border border-[#2A303C] rounded-lg p-4 space-y-1.5">
+          <div class="text-amber-400 font-semibold">3. ประจุตรงข้ามจับตัวตกตะกอนไม่ละลายน้ำ</div>
+          <p class="text-xs text-[#9AA4B2] leading-relaxed">
+            ไอออนฟอสเฟต (<code class="text-blue-300">H₂PO₄⁻, HPO₄²⁻, PO₄³⁻</code>) หากมากเกิน: ในดิน <strong>pH ≥ 6.8</strong> จับกับ <code class="text-amber-300">Ca²⁺</code> 3 อะตอมเกิด <em>ไตรแคลเซียมฟอสเฟต</em>, ในดินกรดจับ <code class="text-teal-300">Fe²⁺/Fe³⁺</code> เกิด <em>ไอรอนฟอสเฟต</em> และจับกับ <code class="text-teal-300">Zn²⁺, Cu²⁺</code> ตกตะกอนทั้งหมด
+          </p>
+        </div>
+        <div class="bg-[#212631] border border-[#2A303C] rounded-lg p-4 space-y-1.5">
+          <div class="text-purple-400 font-semibold">4. ปริมาณธาตุหนึ่งสูงเกินไปกดบทบาทอีกธาตุ</div>
+          <p class="text-xs text-[#9AA4B2] leading-relaxed">
+            ความไม่สมดุลเชิงปริมาณทำให้ธาตุที่มากเกินบดบังการทำงาน เช่น <strong class="text-[#E6EDF3]">P สูงเกิน</strong> ลดความเป็นประโยชน์ของ <strong class="text-[#E6EDF3]">K</strong>; <strong class="text-[#E6EDF3]">N สูงเกิน</strong> ลดความเป็นประโยชน์ของ <strong class="text-[#E6EDF3]">K, Cu, B</strong>; และ <strong class="text-[#E6EDF3]">K กับ Ca สูงเกิน</strong> ลดการดูดใช้ <strong class="text-[#E6EDF3]">B</strong>
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: LIEBIG'S LAW OF THE MINIMUM -->
+  <section id="tab-liebig" class="hidden space-y-6">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div class="lg:col-span-5 bg-[#181B22] border border-[#2A303C] rounded-xl p-5 space-y-4">
+        <div>
+          <h2 class="text-lg font-semibold text-[#E6EDF3]">จำลองถังไม้ของลีบิก (Liebig's Law of the Minimum)</h2>
+          <p class="text-xs text-[#9AA4B2] mt-1">
+            ลองปรับระดับปัจจัยการผลิตและธาตุอาหารแต่ละตัว — ต่อให้เร่ง N-P-K สูงแค่ไหน <strong class="text-amber-300">ผลผลิตและศักยภาพพืชจะถูกจำกัดอยู่ที่ระดับ "ไม้แผ่นที่ต่ำที่สุด" เสมอ</strong>
+          </p>
+        </div>
+
+        <div id="liebig-sliders" class="space-y-3"></div>
+
+        <div class="flex gap-2 pt-2">
+          <button onclick="applyLiebigPreset('balanced')" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[#212631] hover:bg-[#282F3D] border border-[#2A303C] text-emerald-300">
+            ✅ สมดุลดี (85%+)
+          </button>
+          <button onclick="applyLiebigPreset('overNPK')" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[#212631] hover:bg-[#282F3D] border border-[#2A303C] text-rose-300">
+            ⚠️ อัด N-P-K แต่ขาดจุลธาตุ/Ca-Mg
+          </button>
+          <button onclick="applyLiebigPreset('drought')" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[#212631] hover:bg-[#282F3D] border border-[#2A303C] text-amber-300">
+            💧 ปุ๋ยครบ แต่น้ำขาดช่วง
+          </button>
+        </div>
+      </div>
+
+      <div class="lg:col-span-7 bg-[#181B22] border border-[#2A303C] rounded-xl p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 class="text-base font-semibold text-[#E6EDF3]">ระดับน้ำในถัง = ศักยภาพผลผลิตสูงสุดที่ทำได้จริง</h3>
+            <p class="text-xs text-[#9AA4B2]">แถบสีแดงคือ "คอขวด (Limiting Factor)" ที่กำลังทำให้น้ำล้นออก</p>
+          </div>
+          <div id="liebig-badge" class="px-3 py-1.5 rounded-lg bg-blue-500/15 border border-blue-500/40 text-blue-300 text-sm font-bold">
+            เพดานผลผลิต: 45%
+          </div>
+        </div>
+
+        <div class="chart-container">
+          <canvas id="liebigChart"></canvas>
+        </div>
+
+        <div id="liebig-diagnosis" class="p-3.5 rounded-lg bg-[#212631] border border-[#2A303C] text-xs text-[#E6EDF3] leading-relaxed"></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+const NUTRIENTS = [
+  { id: 'N',  name: 'ไนโตรเจน (N)',  group: 'หลัก',  ion: 'NH₄⁺ / NO₃⁻', color: '#2563EB', note: 'NH₄⁺ สูงเกินแย่งช่องดูดซึม K⁺; N รวมสูงเกินกด K, Cu และ B; กระตุ้นการดูดใช้ Mg' },
+  { id: 'P',  name: 'ฟอสฟอรัส (P)',  group: 'หลัก',  ion: 'H₂PO₄⁻ / HPO₄²⁻', color: '#3B82F6', note: 'สูงเกินไปกด K และจับตกตะกอนกับ Ca, Fe, Zn, Cu ตามระดับ pH ดิน; แต่มีความสัมพันธ์แบบส่งเสริมกันกับ Mg' },
+  { id: 'K',  name: 'โพแทสเซียม (K)', group: 'หลัก',  ion: 'K⁺', color: '#1D4ED8', note: 'ประจุเดี่ยวไวต่อการถูก NH₄⁺, Na, Ca²⁺ และ Mg²⁺ ผลัก; K สูงเกินผลัก Ca, Mg และลด B; K พอเหมาะส่งเสริม Fe' },
+  { id: 'Ca', name: 'แคลเซียม (Ca)', group: 'รอง',   ion: 'Ca²⁺', color: '#D97706', note: 'ธาตุตัวหลักในการผลักไอออนบวก! Ca²⁺ สูงเกินกด K, Mg, Fe, Mn, Zn, B และจับกับ P ที่ pH ≥ 6.8' },
+  { id: 'Mg', name: 'แมกนีเซียม (Mg)',group: 'รอง',  ion: 'Mg²⁺', color: '#F59E0B', note: 'เป็นปฏิปักษ์สองทางกับ K และถูก Ca กด; ถ้านำ Mg มากเกินยังลด Mn ได้; ส่งเสริมกันสองทางกับ P และได้รับแรงหนุนจาก N' },
+  { id: 'Fe', name: 'เหล็ก (Fe)',     group: 'จุลธาตุ', ion: 'Fe²⁺ / Fe³⁺', color: '#0D9488', note: 'ถูกกดง่ายมากจาก Ca, P (ดินกรดตกตะกอน), Mn, Zn, Cu; หาก K พอดีจะช่วยส่งเสริม Fe' },
+  { id: 'Mn', name: 'แมงกานีส (Mn)', group: 'จุลธาตุ', ion: 'Mn²⁺', color: '#14B8A6', note: 'ถูกกดจาก Ca, Mg (และ Cu ส่วนเกิน); Mn สูงเกินกด Fe (ยอดเหลือง) แต่ Mn พอเหมาะส่งเสริม K' },
+  { id: 'Cu', name: 'ทองแดง (Cu)',   group: 'จุลธาตุ', ion: 'Cu²⁺', color: '#06B6D4', note: 'ถูก N และ P ส่วนเกินกดทับ; Cu สูงเกินกด Fe และ Mn; ส่งเสริมกันกับ Zn และได้รับแรงหนุนจาก Mo' },
+  { id: 'Zn', name: 'สังกะสี (Zn)',  group: 'จุลธาตุ', ion: 'Zn²⁺', color: '#0891B2', note: 'ถูก Ca และ P กดทับ; Zn สูงเกินกด Fe (ทำให้ใบอ่อนซีด); มีความสัมพันธ์ส่งเสริมกันกับ Cu' },
+  { id: 'B',  name: 'โบรอน (B)',    group: 'จุลธาตุ', ion: 'H₃BO₃ / BO₃³⁻', color: '#10B981', note: 'ไวต่อการถูกกดทับจาก N, K และ Ca ที่สูงเกินไป (เห็นชัดช่วงทำดอก-ติดผล)' },
+  { id: 'Mo', name: 'โมลิบดีนัม (Mo)',group: 'จุลธาตุ', ion: 'MoO₄²⁻', color: '#059669', note: 'มีบทบาทสำคัญในการส่งเสริมการดูดใช้/เมแทบอลิซึมของ N (และ Cu ตามเนื้อหาบทความ)' }
+];
+
+// All edges explicitly derived from mardubai.in.th/mulder-chart diagram + text
+// type: 'A' (Antagonism - Red), 'S' (Synergism - Green)
+const EDGES = [
+  // Antagonism (Red)
+  { from: 'Ca', to: 'K',  type: 'A', reason: 'ประจุ Ca²⁺ สูงเกินผลัก K⁺ และสมดุล K สูงเกินก็กด Ca' },
+  { from: 'K',  to: 'Ca', type: 'A', reason: 'K⁺ มากเกินลดการดูดใช้ Ca²⁺' },
+  { from: 'Ca', to: 'Fe', type: 'A', reason: 'Ca²⁺ มากเกิน/ดินด่างกดการดูดใช้ Fe²⁺/Fe³⁺' },
+  { from: 'Ca', to: 'Mg', type: 'A', reason: 'Ca²⁺ มากเกินผลัก Mg²⁺ (ประจุบวกเหมือนกัน)' },
+  { from: 'Ca', to: 'B',  type: 'A', reason: 'Ca สูงเกินลดความเป็นประโยชน์ของ B' },
+  { from: 'Ca', to: 'Zn', type: 'A', reason: 'Ca²⁺ มากเกินผลัก Zn²⁺ (ประจุบวกเหมือนกัน)' },
+  { from: 'Ca', to: 'P',  type: 'A', reason: 'pH ≥ 6.8 ฟอสเฟตจับ Ca²⁺ เป็นไตรแคลเซียมฟอสเฟตไม่ละลาย' },
+  { from: 'P',  to: 'Ca', type: 'A', reason: 'P สูงเกินตกตะกอนร่วมกับ Ca²⁺' },
+  { from: 'Ca', to: 'Mn', type: 'A', reason: 'Ca²⁺ มากเกินกดการดูดใช้ Mn²⁺' },
+  { from: 'Mn', to: 'Ca', type: 'A', reason: 'Mn สูงเกินมีปฏิปักษ์ต่อสมดุล Ca' },
+  { from: 'K',  to: 'Mg', type: 'A', reason: 'K⁺ มากเกินผลัก Mg²⁺ (สัดส่วน K:Mg ไม่สมดุล)' },
+  { from: 'Mg', to: 'K',  type: 'A', reason: 'Mg²⁺ มากเกินผลัก K⁺' },
+  { from: 'K',  to: 'B',  type: 'A', reason: 'K สูงเกินลดบทบาทและการดูดใช้ B' },
+  { from: 'N',  to: 'K',  type: 'A', reason: 'NH₄⁺ ขนาดและประจุใกล้เคียง K⁺ จึงแย่งดูดซึม; N สูงเกินลด K' },
+  { from: 'P',  to: 'K',  type: 'A', reason: 'P สูงเกินลดความเป็นประโยชน์ของ K' },
+  { from: 'Mn', to: 'Fe', type: 'A', reason: 'Mn²⁺ มากเกินผลัก Fe²⁺/Fe³⁺ ทำให้ใบอ่อนเหลือง' },
+  { from: 'Cu', to: 'Fe', type: 'A', reason: 'Cu²⁺ มากเกินผลัก Fe²⁺/Fe³⁺' },
+  { from: 'Cu', to: 'Mn', type: 'A', reason: 'ระบุในบทความ (ข้อ 2.2): Cu²⁺ มากเกินผลัก Mn²⁺ เกิดอาการขาดที่ใบอ่อน' },
+  { from: 'P',  to: 'Fe', type: 'A', reason: 'ดินกรด ฟอสเฟตจับ Fe²⁺/Fe³⁺ เกิดไอรอนฟอสเฟตตกตะกอน' },
+  { from: 'Fe', to: 'P',  type: 'A', reason: 'Fe อิสระสูงในดินกรดตรึงฟอสฟอรัส' },
+  { from: 'Zn', to: 'Fe', type: 'A', reason: 'Zn²⁺ มากเกินผลัก Fe²⁺/Fe³⁺' },
+  { from: 'Mg', to: 'Mn', type: 'A', reason: 'Mg²⁺ มากเกินกดการดูดใช้ Mn' },
+  { from: 'N',  to: 'B',  type: 'A', reason: 'N สูงเกินลดความเป็นประโยชน์ของ B' },
+  { from: 'N',  to: 'Cu', type: 'A', reason: 'N สูงเกินลดความเป็นประโยชน์ของ Cu' },
+  { from: 'P',  to: 'Zn', type: 'A', reason: 'ฟอสเฟตสูงเกินจับ Zn²⁺ ตกตะกอน' },
+  { from: 'Zn', to: 'P',  type: 'A', reason: 'Zn:P ไม่สมดุลเกิดปฏิปักษ์สองทาง' },
+  { from: 'P',  to: 'Cu', type: 'A', reason: 'ฟอสเฟตสูงเกินจับ Cu²⁺ ตกตะกอน' },
+  { from: 'Cu', to: 'P',  type: 'A', reason: 'Cu:P ไม่สมดุลเกิดปฏิปักษ์สองทาง' },
+
+  // Synergism / Stimulation (Green)
+  { from: 'N',  to: 'Mg', type: 'S', reason: 'ปริมาณ N ที่เหมาะสมช่วยส่งเสริมการดูดใช้ Mg' },
+  { from: 'Mo', to: 'N',  type: 'S', reason: 'ปริมาณ Mo ที่เหมาะสมช่วยส่งเสริมการดูดใช้และใช้ประโยชน์ N' },
+  { from: 'Mo', to: 'Cu', type: 'S', reason: 'ระบุในบทความ (ข้อ 2.2): ปริมาณ Mo พอเหมาะช่วยส่งเสริม Cu' },
+  { from: 'Mn', to: 'K',  type: 'S', reason: 'ปริมาณ Mn ที่เหมาะสมช่วยส่งเสริมการดูดใช้ K' },
+  { from: 'K',  to: 'Fe', type: 'S', reason: 'ปริมาณ K ที่เหมาะสมช่วยส่งเสริมการดูดใช้ Fe' },
+  { from: 'P',  to: 'Mg', type: 'S', reason: 'P และ Mg มีความสัมพันธ์ส่งเสริมการดูดใช้ซึ่งกันและกัน' },
+  { from: 'Mg', to: 'P',  type: 'S', reason: 'Mg เป็นตัวพาร่วมที่ช่วยส่งเสริมการใช้ P ของพืช' },
+  { from: 'Zn', to: 'Cu', type: 'S', reason: 'ในแผนผัง Mulder มีเส้นส่งเสริมเชื่อมระหว่าง Zn กับ Cu' },
+  { from: 'Cu', to: 'Zn', type: 'S', reason: 'ในแผนผัง Mulder มีเส้นส่งเสริมเชื่อมระหว่าง Cu กับ Zn' }
+];
+
+let selectedId = 'Ca';
+let edgeFilter = 'all';
+const cx = 310, cy = 280, radius = 212;
+const nodeCoords = {};
+NUTRIENTS.forEach((n, idx) => {
+  const angle = (-Math.PI / 2) + (idx * 2 * Math.PI / NUTRIENTS.length);
+  nodeCoords[n.id] = {
+    x: cx + radius * Math.cos(angle),
+    y: cy + radius * Math.sin(angle)
+  };
+});
+
+function switchTab(tab) {
+  ['wheel', 'matrix', 'liebig'].forEach(t => {
+    document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+    const btn = document.getElementById(`btn-tab-${t}`);
+    btn.className = (t === tab ? 'tab-active' : 'tab-inactive') + ' px-4 py-2 rounded-lg text-sm font-medium border transition-colors';
+  });
+  if (tab === 'liebig') {
+    updateLiebigChart();
+  }
+}
+
+function setEdgeFilter(filter) {
+  edgeFilter = filter;
+  document.getElementById('filter-all').className =
+    `px-3 py-1.5 rounded-md text-xs font-medium border ${filter === 'all' ? 'bg-[#2563EB] text-white border-[#2563EB]' : 'bg-[#212631] text-[#9AA4B2] border-[#2A303C]'}`;
+  document.getElementById('filter-antagonism').className =
+    `px-3 py-1.5 rounded-md text-xs font-medium border ${filter === 'antagonism' ? 'bg-rose-600 text-white border-rose-500' : 'bg-[#212631] text-rose-300 border-[#2A303C]'}`;
+  document.getElementById('filter-synergism').className =
+    `px-3 py-1.5 rounded-md text-xs font-medium border ${filter === 'synergism' ? 'bg-emerald-600 text-white border-emerald-500' : 'bg-[#212631] text-emerald-300 border-[#2A303C]'}`;
+  renderWheel();
+}
+
+function selectNutrient(id) {
+  selectedId = id;
+  renderPills();
+  renderWheel();
+  renderInspector();
+}
+
+function renderPills() {
+  const container = document.getElementById('nutrient-pills');
+  container.innerHTML = NUTRIENTS.map(n => {
+    const active = selectedId === n.id;
+    return `<button onclick="selectNutrient('${n.id}')" class="px-2.5 py-1 rounded-md text-xs font-semibold border transition-colors ${
+      active
+        ? 'bg-[#2563EB] text-white border-[#60A5FA]'
+        : 'bg-[#212631] text-[#E6EDF3] border-[#2A303C] hover:border-[#60A5FA]'
+    }">${n.id}</button>`;
+  }).join('');
+}
+
+function renderWheel() {
+  const edgesLayer = document.getElementById('edges-layer');
+  const nodesLayer = document.getElementById('nodes-layer');
+
+  // Deduplicate bidirectional pairs into single visual curves when showing arrows cleanly,
+  // or render slightly offset arcs so both directions are visible!
+  const pairSeen = new Set();
+  let edgesHtml = '';
+
+  EDGES.forEach(e => {
+    if (edgeFilter === 'antagonism' && e.type !== 'A') return;
+    if (edgeFilter === 'synergism' && e.type !== 'S') return;
+
+    const key = [e.from, e.to, e.type].sort().join('-');
+    const reverseExists = EDGES.some(o => o.from === e.to && o.to === e.from && o.type === e.type);
+    if (reverseExists && pairSeen.has(key)) return;
+    if (reverseExists) pairSeen.add(key);
+
+    const p1 = nodeCoords[e.from];
+    const p2 = nodeCoords[e.to];
+    const dx = p2.x - p1.x;
+    const dy = p2.y - p1.y;
+    const dist = Math.hypot(dx, dy);
+    const ux = dx / dist;
+    const uy = dy / dist;
+    const rPad = 26;
+
+    const sx = p1.x + ux * rPad;
+    const sy = p1.y + uy * rPad;
+    const ex = p2.x - ux * rPad;
+    const ey = p2.y - uy * rPad;
+
+    // Gentle curve toward center to minimize overlapping chords
+    const mx = (sx + ex) / 2;
+    const my = (sy + ey) / 2;
+    const cpx = mx + (cx - mx) * 0.34;
+    const cpy = my + (cy - my) * 0.34;
+
+    const isConnected = !selectedId || e.from === selectedId || e.to === selectedId;
+    const stroke = e.type === 'A' ? '#F43F5E' : '#10B981';
+    const markerEnd = e.type === 'A' ? 'url(#arrow-red)' : 'url(#arrow-green)';
+    const markerStart = reverseExists ? markerEnd : '';
+    const opacity = isConnected ? (selectedId ? '0.95' : '0.68') : '0.09';
+    const width = isConnected && selectedId ? '2.4' : '1.45';
+
+    edgesHtml += `<path d="M ${sx.toFixed(1)} ${sy.toFixed(1)} Q ${cpx.toFixed(1)} ${cpy.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}"
+      fill="none" stroke="${stroke}" stroke-width="${width}" stroke-opacity="${opacity}"
+      marker-end="${markerEnd}" ${markerStart ? `marker-start="${markerStart}"` : ''} class="edge-path" />`;
+  });
+  edgesLayer.innerHTML = edgesHtml;
+
+  let nodesHtml = '';
+  NUTRIENTS.forEach(n => {
+    const pos = nodeCoords[n.id];
+    const isSel = selectedId === n.id;
+    const ring = isSel ? '#FFFFFF' : '#111318';
+    const r = isSel ? 24 : 20;
+    nodesHtml += `
+      <g class="node-circle" onclick="selectNutrient('${n.id}')">
+        <circle cx="${pos.x.toFixed(1)}" cy="${pos.y.toFixed(1)}" r="${r + 4}" fill="${isSel ? 'rgba(96,165,250,0.22)' : 'transparent'}" />
+        <circle cx="${pos.x.toFixed(1)}" cy="${pos.y.toFixed(1)}" r="${r}" fill="${n.color}" stroke="${ring}" stroke-width="${isSel ? 2.5 : 1.5}" />
+        <text x="${pos.x.toFixed(1)}" y="${(pos.y + 5).toFixed(1)}" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="700">${n.id}</text>
+      </g>`;
+  });
+  nodesLayer.innerHTML = nodesHtml;
+}
+
+function renderInspector() {
+  const panel = document.getElementById('inspector-content');
+  if (!selectedId) {
+    panel.innerHTML = `
+      <div class="space-y-3">
+        <span class="inline-block px-2.5 py-1 rounded bg-blue-500/15 text-[#60A5FA] text-xs font-semibold">ภาพรวมแผนผังปี 1953</span>
+        <h3 class="text-xl font-bold text-[#E6EDF3]">คลิกเลือกธาตุอาหารในวงล้อเพื่อวิเคราะห์</h3>
+        <p class="text-sm text-[#9AA4B2] leading-relaxed">
+          แผนผัง Mulder's Chart แสดงความสัมพันธ์ของธาตุอาหารที่จำเป็น 11 ธาตุ (ยุคหลังมีการขยายเป็น 23 ธาตุ/ธาตุเสริมประโยชน์)
+          เพื่อเตือนให้ระวังว่า <strong class="text-[#E6EDF3]">การใส่ปุ๋ยตัวหนึ่งมากเกินไปอาจล็อกอีกตัวจนพืชแสดงอาการขาด</strong>
+        </p>
+        <div class="bg-[#212631] border border-[#2A303C] rounded-lg p-3.5 text-xs text-[#9AA4B2]">
+          <strong class="text-amber-300">หมายเหตุพิเศษเรื่องโซเดียม (Na):</strong> แม้ Na ไม่ได้อยู่ในวงล้อหลักทั้ง 11 ธาตุ แต่ในบทความระบุว่าโซเดียมที่สูงเกินไปจะผลัก <code class="text-emerald-300">K⁺</code> ออกจากราก ทำให้เกิดอาการขาดโพแทสเซียมจากใบแก่ลุกลามสู่ใบอ่อน
+        </div>
+      </div>`;
+    return;
+  }
+
+  const n = NUTRIENTS.find(x => x.id === selectedId);
+  const suppresses = EDGES.filter(e => e.from === n.id && e.type === 'A');
+  const suppressedBy = EDGES.filter(e => e.to === n.id && e.type === 'A');
+  const synergizes = EDGES.filter(e => (e.from === n.id || e.to === n.id) && e.type === 'S');
+
+  panel.innerHTML = `
+    <div class="flex items-start justify-between gap-3 border-b border-[#2A303C] pb-3">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 rounded text-xs font-semibold bg-[#212631] text-[#60A5FA] border border-[#2A303C]">ธาตุ${n.group}</span>
+          <span class="text-xs text-[#9AA4B2]">รูปดูดซึม: <code class="text-[#E6EDF3]">${n.ion}</code></span>
+        </div>
+        <h3 class="text-xl font-bold text-[#E6EDF3] mt-1">${n.name}</h3>
+      </div>
+    </div>
+
+    <p class="text-xs text-[#9AA4B2] bg-[#212631] border border-[#2A303C] rounded-lg p-3 leading-relaxed">
+      ${n.note}
+    </p>
+
+    <div class="space-y-2">
+      <h4 class="text-xs font-semibold uppercase tracking-wider text-rose-400">
+        ⛔ หากใส่ ${n.id} มากเกินไป จะไปกดทับ / ขัดขวาง (${suppresses.length} ธาตุ)
+      </h4>
+      ${suppresses.length
+        ? `<div class="space-y-1.5">${suppresses.map(e => `
+            <div class="bg-[#212631] border border-rose-500/30 rounded-lg px-3 py-2 text-xs">
+              <button onclick="selectNutrient('${e.to}')" class="font-bold text-rose-300 hover:underline">${n.id} ➔ ${e.to}</button>
+              <span class="text-[#9AA4B2]"> — ${e.reason}</span>
+            </div>`).join('')}</div>`
+        : `<p class="text-xs text-[#9AA4B2] italic">ไม่พบลูกศรสีแดงชี้ไปกดทับธาตุอื่นในแผนผังนี้</p>`}
+    </div>
+
+    <div class="space-y-2">
+      <h4 class="text-xs font-semibold uppercase tracking-wider text-amber-400">
+        ⚠️ ${n.id} มักถูกกดทับ / ขาดแคลน เมื่อธาตุเหล่านี้สูงเกิน (${suppressedBy.length} ธาตุ)
+      </h4>
+      ${suppressedBy.length
+        ? `<div class="flex flex-wrap gap-1.5">${suppressedBy.map(e => `
+            <button onclick="selectNutrient('${e.from}')" class="px-2.5 py-1 rounded-md bg-rose-500/15 border border-rose-500/35 text-rose-200 text-xs font-medium hover:border-rose-400">
+              ถูกกดโดย <strong>${e.from}</strong>
+            </button>`).join('')}</div>`
+        : `<p class="text-xs text-[#9AA4B2] italic">ไม่พบลูกศรสีแดงชี้มากดทับธาตุนี้โดยตรง</p>`}
+    </div>
+
+    <div class="space-y-2">
+      <h4 class="text-xs font-semibold uppercase tracking-wider text-emerald-400">
+        ✅ ความสัมพันธ์แบบส่งเสริม (Synergism)
+      </h4>
+      ${synergizes.length
+        ? `<div class="space-y-1.5">${synergizes.map(e => {
+            const other = e.from === n.id ? e.to : e.from;
+            const label = `${e.from} ➔ ${e.to}`;
+            return `<div class="bg-[#212631] border border-emerald-500/30 rounded-lg px-3 py-2 text-xs">
+              <button onclick="selectNutrient('${other}')" class="font-bold text-emerald-300 hover:underline">${label}</button>
+              <span class="text-[#9AA4B2]"> — ${e.reason}</span>
+            </div>`;
+          }).join('')}</div>`
+        : `<p class="text-xs text-[#9AA4B2] italic">ไม่มีลูกศรสีเขียวเชื่อมตรงกับธาตุนี้ในแผนผัง</p>`}
+    </div>
+  `;
+}
+
+function renderMatrix() {
+  const table = document.getElementById('matrix-table');
+  let html = '<thead><tr><th class="p-2 border border-[#2A303C] bg-[#212631] text-[#9AA4B2]">ตั้งต้น ↓ / เป้าหมาย →</th>';
+  NUTRIENTS.forEach(c => {
+    html += `<th class="p-2 border border-[#2A303C] bg-[#212631] text-[#E6EDF3] font-bold">${c.id}</th>`;
+  });
+  html += '</tr></thead><tbody>';
+
+  NUTRIENTS.forEach(r => {
+    html += `<tr><th class="p-2 border border-[#2A303C] bg-[#212631] text-[#E6EDF3] font-bold">${r.id}</th>`;
+    NUTRIENTS.forEach(c => {
+      if (r.id === c.id) {
+        html += '<td class="p-2 border border-[#2A303C] bg-[#141820] text-[#475569]">—</td>';
+        return;
+      }
+      const match = EDGES.find(e => e.from === r.id && e.to === c.id);
+      if (!match) {
+        html += '<td class="p-2 border border-[#2A303C] bg-[#181B22] text-[#334155]">·</td>';
+      } else if (match.type === 'A') {
+        html += `<td onclick="showMatrixDetail('${r.id}','${c.id}','A')" class="p-2 border border-[#2A303C] bg-rose-500/20 text-rose-300 font-bold cursor-pointer hover:bg-rose-500/35" title="${match.reason}">⛔</td>`;
+      } else {
+        html += `<td onclick="showMatrixDetail('${r.id}','${c.id}','S')" class="p-2 border border-[#2A303C] bg-emerald-500/20 text-emerald-300 font-bold cursor-pointer hover:bg-emerald-500/35" title="${match.reason}">✅</td>`;
+      }
+    });
+    html += '</tr>';
+  });
+  html += '</tbody>';
+  table.innerHTML = html;
+}
+
+function showMatrixDetail(from, to, type) {
+  const edge = EDGES.find(e => e.from === from && e.to === to && e.type === type);
+  const el = document.getElementById('matrix-detail');
+  if (!edge) return;
+  const tag = type === 'A'
+    ? '<span class="text-rose-400 font-bold">⛔ ปฏิปักษ์ (Antagonism)</span>'
+    : '<span class="text-emerald-400 font-bold">✅ ส่งเสริมกัน (Synergism)</span>';
+  el.innerHTML = `${tag}: <strong class="text-[#E6EDF3]">${from} ➔ ${to}</strong> — ${edge.reason}`;
+}
+
+// Liebig's Law Simulator
+const liebigFactors = [
+  { id: 'N',     label: 'ไนโตรเจน (N)',             val: 85 },
+  { id: 'P',     label: 'ฟอสฟอรัส (P)',             val: 85 },
+  { id: 'K',     label: 'โพแทสเซียม (K)',            val: 80 },
+  { id: 'CaMg',  label: 'ธาตุรอง (Ca / Mg)',        val: 75 },
+  { id: 'Micro', label: 'จุลธาตุ (Fe, Mn, Zn, B)',   val: 45 },
+  { id: 'Water', label: 'น้ำและความชื้นในดิน',       val: 80 },
+  { id: 'Soil',  label: 'โครงสร้างดิน & อินทรียวัตถุ', val: 70 }
+];
+let liebigChart = null;
+
+function renderLiebigSliders() {
+  const box = document.getElementById('liebig-sliders');
+  box.innerHTML = liebigFactors.map((f, i) => `
+    <div class="space-y-1">
+      <div class="flex justify-between text-xs">
+        <span class="text-[#E6EDF3] font-medium">${f.label}</span>
+        <span id="liebig-val-${i}" class="font-mono text-[#60A5FA]">${f.val}%</span>
+      </div>
+      <input type="range" min="10" max="100" value="${f.val}" oninput="onLiebigSlide(${i}, this.value)"
+             class="w-full accent-blue-500 cursor-pointer" />
+    </div>`).join('');
+}
+
+function onLiebigSlide(idx, val) {
+  liebigFactors[idx].val = Number(val);
+  document.getElementById(`liebig-val-${idx}`).textContent = `${val}%`;
+  updateLiebigChart();
+}
+
+function applyLiebigPreset(mode) {
+  const presets = {
+    balanced: [88, 86, 88, 85, 85, 85, 85],
+    overNPK:  [100, 100, 95, 40, 28, 80, 65],
+    drought:  [90, 90, 90, 85, 80, 25, 70]
+  };
+  const vals = presets[mode];
+  vals.forEach((v, i) => { liebigFactors[i].val = v; });
+  renderLiebigSliders();
+  updateLiebigChart();
+}
+
+function updateLiebigChart() {
+  const minVal = Math.min(...liebigFactors.map(f => f.val));
+  const minFactors = liebigFactors.filter(f => f.val === minVal).map(f => f.label);
+
+  document.getElementById('liebig-badge').textContent = `เพดานผลผลิต: ${minVal}%`;
+  document.getElementById('liebig-diagnosis').innerHTML = `
+    <strong>จุดต่ำสุดของถัง (Limiting Factor):</strong>
+    <span class="text-rose-300 font-semibold">${minFactors.join(', ')} (${minVal}%)</span><br>
+    ตาม <em>กฎต่ำสุดของลีบิก (Liebig's Law of the Minimum)</em> ต่อให้เติม N, P, K สูงถึง 100% พืชก็ไม่สามารถสร้างผลผลิตเกินระดับ <strong>${minVal}%</strong> ได้ จนกว่าจะแก้ปัจจัยคอขวดตัวนี้ให้สูงขึ้นก่อน`;
+
+  const colors = liebigFactors.map(f => f.val === minVal ? 'rgba(244, 63, 94, 0.85)' : 'rgba(59, 130, 246, 0.72)');
+  const borders = liebigFactors.map(f => f.val === minVal ? '#F43F5E' : '#60A5FA');
+
+  const ctx = document.getElementById('liebigChart').getContext('2d');
+  if (liebigChart) {
+    liebigChart.data.datasets[0].data = liebigFactors.map(f => f.val);
+    liebigChart.data.datasets[0].backgroundColor = colors;
+    liebigChart.data.datasets[0].borderColor = borders;
+    liebigChart.data.datasets[1].data = liebigFactors.map(() => minVal);
+    liebigChart.update();
+    return;
+  }
+
+  liebigChart = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: liebigFactors.map(f => f.label),
+      datasets: [
+        {
+          label: 'ความเพียงพอของปัจจัย (%)',
+          data: liebigFactors.map(f => f.val),
+          backgroundColor: colors,
+          borderColor: borders,
+          borderWidth: 1.5,
+          borderRadius: 6
+        },
+        {
+          label: 'ระดับน้ำสูงสุดที่เก็บได้ (เพดานผลผลิต)',
+          data: liebigFactors.map(() => minVal),
+          type: 'line',
+          borderColor: '#10B981',
+          borderDash: [6, 4],
+          borderWidth: 2,
+          pointRadius: 0
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        y: { min: 0, max: 105, ticks: { color: '#9AA4B2' }, grid: { color: '#2A303C' } },
+        x: { ticks: { color: '#9AA4B2', font: { size: 11 } }, grid: { color: '#2A303C' } }
+      },
+      plugins: {
+        legend: { labels: { color: '#E6EDF3' } }
+      }
+    }
+  });
+}
+
+// Init
+renderPills();
+renderWheel();
+renderInspector();
+renderMatrix();
+renderLiebigSliders();
+</script>
+</body>
+</html>

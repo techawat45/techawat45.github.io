@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IRAC MoA Explorer: กลุ่มสารกำจัดแมลง-ไร และวางแผนสลับกลุ่มยา</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  body {
+    font-family: 'Noto Sans Thai', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background-color: #111318;
+    color: #E6EDF3;
+  }
+  .tab-active {
+    background-color: #2563EB;
+    color: #FFFFFF;
+    border-color: #2563EB;
+  }
+  .tab-inactive {
+    background-color: #212631;
+    color: #9AA4B2;
+    border-color: #2A303C;
+  }
+  .tab-inactive:hover {
+    background-color: #282F3D;
+    color: #E6EDF3;
+    border-color: #60A5FA;
+  }
+  .moa-card {
+    transition: border-color 0.16s ease, transform 0.16s ease;
+  }
+  .moa-card:hover {
+    transform: translateY(-1px);
+  }
+  .chart-container {
+    position: relative;
+    width: 100%;
+    height: 320px;
+  }
+</style>
+</head>
+<body class="antialiased selection:bg-blue-500/30 selection:text-blue-100">
+
+<header class="bg-[#181B22] text-[#E6EDF3] border-b border-[#2A303C]">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2 text-[#60A5FA] text-xs font-semibold uppercase tracking-wider">
+          <span>Mardubai Study Note</span>
+          <span>•</span>
+          <span>IRAC Mode of Action Explorer</span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-bold mt-1 tracking-tight text-[#E6EDF3]">
+          กลไกออกฤทธิ์ยาแมลง–ยาไร (IRAC MoA กลุ่ม 1–14 และ 19)
+        </h1>
+        <p class="text-sm text-[#9AA4B2] mt-1">
+          ค้นหาชื่อสามัญ ตรวจอัตราผสม pH น้ำ ข้อห้ามผสมร่วม และวางแผนสลับกลุ่มยาป้องกันแมลง-ไรดื้อยา
+        </p>
+      </div>
+      <div class="flex items-center gap-2 text-xs">
+        <a href="https://www.mardubai.in.th/list-MoA" target="_blank" rel="noopener noreferrer"
+           class="bg-[#212631] hover:bg-[#282F3D] border border-[#2A303C] hover:border-[#60A5FA] text-[#E6EDF3] px-3 py-2 rounded-lg transition-colors">
+          📖 ที่มา: <span class="text-[#60A5FA] font-medium">มาร์ดูใบ (James Thirasak)</span> • 2024–2025 ↗
+        </a>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap gap-2 mt-5">
+      <button id="btn-tab-catalog" onclick="switchTab('catalog')" class="tab-active px-4 py-2 rounded-lg text-sm font-medium border transition-colors">
+        🧪 1. ค้นหา &amp; เจาะลึกกลุ่ม IRAC
+      </button>
+      <button id="btn-tab-planner" onclick="switchTab('planner')" class="tab-inactive px-4 py-2 rounded-lg text-sm font-medium border transition-colors">
+        🔄 2. วางแผนสลับกลุ่มยา 3 รอบ
+      </button>
+      <button id="btn-tab-timeline" onclick="switchTab('timeline')" class="tab-inactive px-4 py-2 rounded-lg text-sm font-medium border transition-colors">
+        ⏱️ 3. เปรียบเทียบตำแหน่งออกฤทธิ์ &amp; ความไวต่อการตาย
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+  <!-- TAB 1: SEARCHABLE CATALOG & INSPECTOR -->
+  <section id="tab-catalog" class="space-y-5">
+    <div class="bg-[#181B22] border border-[#2A303C] rounded-xl p-4 space-y-3">
+      <div class="flex flex-col md:flex-row gap-3">
+        <input id="moa-search" type="search" oninput="renderMoaList()"
+               placeholder="ค้นหาชื่อกลุ่ม, ชื่อยา (เช่น อะบาเมกติน, สไปนิโทแรม, ฟิโพรนิล, อะมิทราซ, คาร์แทป) หรือแมลง..."
+               class="flex-1 bg-[#212631] border border-[#2A303C] focus:border-[#60A5FA] rounded-lg px-3.5 py-2 text-sm text-[#E6EDF3] placeholder-[#9AA4B2] outline-none" />
+        <select id="action-filter" onchange="renderMoaList()"
+                class="bg-[#212631] border border-[#2A303C] focus:border-[#60A5FA] rounded-lg px-3 py-2 text-sm text-[#E6EDF3] outline-none">
+          <option value="all">ทุกกลไกเป้าหมาย (All Targets)</option>
+          <option value="nerve">ระบบประสาท &amp; กล้ามเนื้อ (Nerve &amp; Muscle)</option>
+          <option value="growth">ควบคุมการเจริญเติบโต / ลอกคราบ (IGR / Mite CHS1)</option>
+          <option value="midgut">ทำลายผนังทางเดินอาหาร (Midgut Bt)</option>
+          <option value="resp">ยับยั้งการสร้างพลังงาน ATP / หายใจ (Respiration)</option>
+          <option value="avoid">กลุ่มไม่แนะนำใช้ / ยกเลิกแล้ว</option>
+        </select>
+      </div>
+      <div id="moa-count-bar" class="text-xs text-[#9AA4B2]"></div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div id="moa-cards" class="lg:col-span-5 space-y-2.5 max-h-[680px] overflow-y-auto pr-1"></div>
+      <div id="moa-detail" class="lg:col-span-7 bg-[#181B22] border border-[#2A303C] rounded-xl p-5 space-y-4"></div>
+    </div>
+  </section>
+
+  <!-- TAB 2: ROTATION PLANNER -->
+  <section id="tab-planner" class="hidden space-y-6">
+    <div class="bg-[#181B22] border border-[#2A303C] rounded-xl p-5 space-y-4">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-semibold text-[#E6EDF3]">ตัวช่วยวางแผนสลับกลุ่ม IRAC 3 รอบ (1 รอบพ่น = 1 รุ่นศัตรูพืช/ช่วงพ่นต่อเนื่อง)</h2>
+          <p class="text-xs text-[#9AA4B2] mt-0.5">เลือกศัตรูพืชเป้าหมายเพื่อดูตัวเลือกแนะนำ หรือทดลองจับคู่ 3 รอบเพื่อตรวจการชนกลุ่มซ้ำและข้อควรระวัง</p>
+        </div>
+        <button onclick="applyRecommendedRotation()" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-[#2563EB] hover:bg-blue-600 text-white">
+          ✨ เติมชุดสลับแนะนำอัตโนมัติ
+        </button>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold text-[#9AA4B2] mb-1.5">ศัตรูพืชเป้าหมาย:</label>
+        <div id="pest-presets" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+        <div class="bg-[#212631] border border-[#2A303C] rounded-lg p-4 space-y-2">
+          <div class="text-xs font-semibold text-[#60A5FA]">รอบที่ 1 (Window 1)</div>
+          <select id="rot-1" onchange="evaluateRotation()" class="w-full bg-[#181B22] border border-[#2A303C] rounded-lg px-3 py-2 text-xs text-[#E6EDF3]"></select>
+          <div id="rot-info-1" class="text-xs text-[#9AA4B2]"></div>
+        </div>
+        <div class="bg-[#212631] border border-[#2A303C] rounded-lg p-4 space-y-2">
+          <div class="text-xs font-semibold text-[#60A5FA]">รอบที่ 2 (Window 2)</div>
+          <select id="rot-2" onchange="evaluateRotation()" class="w-full bg-[#181B22] border border-[#2A303C] rounded-lg px-3 py-2 text-xs text-[#E6EDF3]"></select>
+          <div id="rot-info-2" class="text-xs text-[#9AA4B2]"></div>
+        </div>
+        <div class="bg-[#212631] border border-[#2A303C] rounded-lg p-4 space-y-2">
+          <div class="text-xs font-semibold text-[#60A5FA]">รอบที่ 3 (Window 3)</div>
+          <select id="rot-3" onchange="evaluateRotation()" class="w-full bg-[#181B22] border border-[#2A303C] rounded-lg px-3 py-2 text-xs text-[#E6EDF3]"></select>
+          <div id="rot-info-3" class="text-xs text-[#9AA4B2]"></div>
+        </div>
+      </div>
+
+      <div id="rotation-verdict" class="rounded-lg p-4 border text-sm"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: TIMELINE & TARGET SUMMARY -->
+  <section id="tab-timeline" class="hidden space-y-6">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div class="lg:col-span-7 bg-[#181B22] border border-[#2A303C] rounded-xl p-5 space-y-3">
+        <h2 class="text-base font-semibold text-[#E6EDF3]">ระยะเวลาเฉลี่ยตั้งแต่พ่นจนแมลง/ไรตาย (Days to Mortality)</h2>
+        <p class="text-xs text-[#9AA4B2]">กลุ่มออกฤทธิ์ต่อประสาทจะเห็นผลเร็วกว่ากลุ่มยับยั้งการลอกคราบหรือพลังงาน จึงต้องประเมินหลังพ่นให้ถูกช่วง</p>
+        <div class="chart-container">
+          <canvas id="mortalityChart"></canvas>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5 bg-[#181B22] border border-[#2A303C] rounded-xl p-5 space-y-3">
+        <h2 class="text-base font-semibold text-[#E6EDF3]">สรุปจุดตาย: น้ำผสมยา (pH) และข้อห้ามผสมร่วมสำคัญ</h2>
+        <div class="space-y-2.5 text-xs">
+          <div class="p-3 rounded-lg bg-[#212631] border border-[#2A303C]">
+            <div class="font-semibold text-amber-300">กลุ่ม 1B โพรฟีโนฟอส</div>
+            <p class="text-[#9AA4B2] mt-0.5">สลายตัวเร็วในน้ำด่าง (pH 9 DT₅₀ แค่ 5.7 ชม.) ควรปรับน้ำให้อยู่ที่ <strong>pH 5.5–6.8</strong> และเลี่ยงผสมคอปเปอร์/แคปแทน/กำมะถัน</p>
+          </div>
+          <div class="p-3 rounded-lg bg-[#212631] border border-[#2A303C]">
+            <div class="font-semibold text-amber-300">กลุ่ม 6 อะบาเมกติน / อีมาเมกติน</div>
+            <p class="text-[#9AA4B2] mt-0.5">เสื่อมสลายเร็วจากแสง UV (ครึ่งชีวิตในน้ำ &lt;12 ชม.) พ่นทันทีหลังผสม ห้ามผสม <strong>โพรพานิล</strong> และระวังอะบาเมกติน + แคปแทน</p>
+          </div>
+          <div class="p-3 rounded-lg bg-[#212631] border border-[#2A303C]">
+            <div class="font-semibold text-emerald-300">กลุ่ม 11A บีที (Bt)</div>
+            <p class="text-[#9AA4B2] mt-0.5">ต้องใช้น้ำ <strong>pH 5.5–7</strong> (pH ≥ 8.5 เสื่อมเร็ว), ห้ามผสมยาปฏิชีวนะและสารกลุ่มคอปเปอร์/กำมะถัน พ่นช่วงเย็นเลี่ยงแดด</p>
+          </div>
+          <div class="p-3 rounded-lg bg-[#212631] border border-[#2A303C]">
+            <div class="font-semibold text-rose-300">กลุ่ม 12B เฟนบูทาติน / 12C โพรพาร์ไกต์</div>
+            <p class="text-[#9AA4B2] mt-0.5">ห้ามผสมน้ำด่างหรือปุ๋ยทางใบฤทธิ์ด่าง (pH &gt; 7) และห้ามผสม <strong>ปิโตรเลียมออยล์</strong></p>
+          </div>
+          <div class="p-3 rounded-lg bg-[#212631] border border-[#2A303C]">
+            <div class="font-semibold text-blue-300">กลุ่ม 19 อะมิทราซ</div>
+            <p class="text-[#9AA4B2] mt-0.5">ไวต่อน้ำกรดมาก (<strong>pH 5 สลายครึ่งหนึ่งใน 2 ชม.</strong>; pH 7–9 อยู่ได้ ~1 วัน)</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+const MOA_GROUPS = [
+  {
+    code: '1A',
+    groupNum: 1,
+    name: 'กลุ่ม 1A: คาร์บาเมท (Carbamates)',
+    category: 'nerve',
+    categoryLabel: 'ระบบประสาท & กล้ามเนื้อ',
+    targetSite: 'ยับยั้งเอนไซม์อะซีทิลโคลีนเอสเทอเรส (AChE inhibitors)',
+    symptom: 'กล้ามเนื้อเกร็งกระตุก (Spastic paralysis), สั่น, ขับสารคัดหลั่งมากผิดปกติ ตายภายใน 1–3 วัน',
+    actives: [
+      'คาร์บาริล (Carbaryl 85% WP)',
+      'ไทโอดิคาร์บ (Thiodicarb 75% WP)',
+      'เบนฟูราคาร์บ (Benfuracarb 20% EC, 3% GR)',
+      'โพรพอกซัวร์ (Propoxur 50% WP)',
+      'ฟอร์มีทาเนต ไฮโดรคลอไรด์ (Formetanate 50% SP)',
+      'ฟีโนบูคาร์บ (Fenobucarb 50% EC; สูตรผสม ฟิโพรนิล+ฟีโนบูคาร์บ 2%+16% EC)',
+      'ไอโซโพรคาร์บ (Isoprocarb 50% WP)',
+      'ตัวอย่างอื่น: คาร์โบซัลแฟน, เมโทมิล, ออกซามิล'
+    ],
+    rates: 'ปรับตามชนิดยาและพืชเป้าหมาย (เป็นกลุ่มเดียวกับ 1B ในการหมุนเวียน ห้ามสลับ 1A ↔ 1B ต่อเนื่อง)',
+    cautions: '1A และ 1B ออกฤทธิ์ที่เอนไซม์ AChE จุดเดียวกัน จึงถือเป็นกลุ่มเดียวกันในการวางแผนสลับยา'
+  },
+  {
+    code: '1B',
+    groupNum: 1,
+    name: 'กลุ่ม 1B: ออร์กาโนฟอสเฟต (Organophosphates)',
+    category: 'nerve',
+    categoryLabel: 'ระบบประสาท & กล้ามเนื้อ',
+    targetSite: 'ยับยั้งเอนไซม์อะซีทิลโคลีนเอสเทอเรส (AChE inhibitors)',
+    symptom: 'ACh สะสมในช่องไซแนปส์ -> กล้ามเนื้อเกร็งกระตุก ชัก หายใจล้มเหลว ตายใน 1–3 วัน',
+    actives: [
+      'โพรฟีโนฟอส (Profenofos 50% EC: 30–40 ซีซี/20 ล.; สูตรผสม ไซเพอร์เมทริน+โพรฟีโนฟอส 4%+40% EC: 40–50 ซีซี/20 ล.)',
+      'ไดเมโทเอท (40% EC), ไดอะซินอน (60% EC), ไดคลอร์วอส/DDVP (50% EC)',
+      'ไตรอะโซฟอส (40% EC), พิริมิฟอส-เมทิล (50% EC), โพรไทโอฟอส (50% EC)',
+      'เฟนโทเอท (50% EC), มาลาไทออน (83% EC), อีไทออน (50% EC), โอเมโทเอท (50% SL)',
+      'ห้ามใช้/วัตถุอันตรายชนิดที่ 4: คลอร์ไพริฟอส, พาราไทออน, เมทามิโดฟอส, โมโนโครโตฟอส, EPN'
+    ],
+    rates: 'Profenofos 50% EC: 30–40 ซีซี/20 ล. (ระวัง: ทดสอบกล้ามะละกอเกิดใบไหม้เมื่อ ≥ 60 ซีซี/20 ล.)',
+    cautions: 'โพรฟีโนฟอสสลายตัวเร็วในน้ำด่าง (pH 9 DT₅₀ = 5.7 ชม.) ควรปรับน้ำผสมที่ pH 5.5–6.8; เลี่ยงผสมคอปเปอร์, แคปแทน, กำมะถัน; มีกลิ่นฉุนและพิษต่อผู้ใช้สูง'
+  },
+  {
+    code: '2B',
+    groupNum: 2,
+    name: 'กลุ่ม 2B: ฟีนิลไพราโซล / ฟิโพรล์ (Fiproles)',
+    category: 'nerve',
+    categoryLabel: 'ระบบประสาท & กล้ามเนื้อ',
+    targetSite: 'ขัดขวางช่องกาบาคลอไรด์ (GABA-gated Cl⁻ channel blockers)',
+    symptom: 'Cl⁻ เข้าเซลล์ประสาทไม่ได้ -> ระบบประสาทกระตุ้นค้าง ชัก และเป็นอัมพาตตาย (ฟิโพรนิลยังขวางช่อง GluCl ด้วย)',
+    actives: [
+      'ฟิโพรนิล (Fipronil 5% SC, 80% WG, 0.3% GR, 25% EC กปศ.; สูตรผสม ฟิโพรนิล+ฟีโนบูคาร์บ 2%+16% EC)',
+      'อีทิโพรล (Ethiprole 10% SC)',
+      '*(กลุ่ม 2A: คลอเดน, เอนโดซัลเฟน ถูกยกเลิก/แบนแล้ว)*'
+    ],
+    rates: 'นิยมใช้ฟิโพรนิลควบคุมเพลี้ยไฟ เพลี้ยกระโดด และไรขาวพริก (ใช้สลับกับกลุ่มอื่นที่ไม่ใช่ 2A/2B)',
+    cautions: 'พิษสูงต่อผึ้งและสัตว์น้ำ เลี่ยงการพ่นช่วงดอกบาน'
+  },
+  {
+    code: '3A',
+    groupNum: 3,
+    name: 'กลุ่ม 3A: ไพรีทรอยด์ & ไพรีทริน (Pyrethroids)',
+    category: 'nerve',
+    categoryLabel: 'ระบบประสาท & กล้ามเนื้อ',
+    targetSite: 'ปรับการทำงานของช่องโซเดียม (Sodium channel modulators)',
+    symptom: 'เปิดช่อง Na⁺ ค้าง (จากปกติ 1–2 ms) -> เกร็งกระตุกฉับพลัน ร่วงเร็วแบบ Knockdown และตาย',
+    actives: [
+      'ไซเพอร์เมทริน (25% EW, 35% EC), เบต้า/อัลฟา/เตตะ-ไซเพอร์เมทริน',
+      'แลมบ์ดา-ไซฮาโลทริน (2.5% EC; ผสม ไทอะมีทอกแซม+แลมบ์ดา 14.1%+10.6% ZC)',
+      'ไบเฟนทริน (2.5% EC; ผสม ไบเฟนทริน+อิมิดาโคลพริด 5%+25% SC)',
+      'เดลต้าเมทริน (3% EC), เบต้า-ไซฟลูทริน (2.5% EC), แกมมา-ไซฮาโลทริน (1.5% CS)',
+      'เฟนโพรพาทริน (10% EC), อีโทเฟนพรอกซ์ (20% EC), เอสเฟนวาลีเรต',
+      '*(กลุ่ม 3B: DDT และ Methoxychlor ถูกยกเลิกแล้ว)*'
+    ],
+    rates: 'ออกฤทธิ์น็อกดาวน์เร็ว ใช้สลับเมื่อพบการระบาดรุนแรงร่วมกับสารดูดซึม',
+    cautions: 'พ่นถี่อาจทำลายศัตรูธรรมชาติ (ตัวห้ำ/ตัวเบียน) จนเกิดภาวะแมลงหรือไรแดงเพิ่มจำนวนระบาดซ้ำ (Resurgence)'
+  },
+  {
+    code: '4A-4F',
+    groupNum: 4,
+    name: 'กลุ่ม 4 (4A–4F): นีโอนิโคตินอยด์ และตัวรับ nAChR แบบแข่งขัน',
+    category: 'nerve',
+    categoryLabel: 'ระบบประสาท & กล้ามเนื้อ',
+    targetSite: 'จับตัวรับ nAChR แบบแข่งขัน (nAChR competitive modulators)',
+    symptom: 'ทนต่อการย่อยของ AChE จึงกระตุ้นประสาทค้างต่อเนื่อง กระวนกระวาย สั่น ชัก อัมพาตตาย',
+    actives: [
+      '4A นีโอนิโคตินอยด์: อิมิดาโคลพริด (10% SL, 70% WG), ไทอะมีทอกแซม (25% WG), ไดโนทีฟูแรน (10% WP, 20% SG), อะซีทามิพริด (20% SP/SL), โคลไทอะนิดิน (16% SG), ไทอะโคลพริด (24% SC)',
+      '4B นิโคติน (สารสกัดใบยาสูบ)',
+      '4C ซัลฟอกซาฟลอร์ (Sulfoxaflor 24% SC, 50% WG)',
+      '4D ฟลูไพราดิฟูโรน (Flupyradifurone 20% SL)'
+    ],
+    rates: '4A เหมาะกับกลุ่มปากดูด (เพลี้ยอ่อน เพลี้ยแป้ง เพลี้ยไฟ เพลี้ยจักจั่น แมลงหวี่ขาว); แนะนำให้สลับข้ามเลขกลุ่มหลักมากกว่าสลับแค่ 4A ด้วยกัน',
+    cautions: 'แม้ 4A และ 4C/4D ต่างซับกรุ๊ปกัน แต่จัดอยู่ในกลุ่มหลัก 4 เหมือนกัน ควรหลีกเลี่ยงใช้กลุ่ม 4 ซ้ำติดกันเกินความจำเป็น'
+  },
+  {
+    code: '5',
+    groupNum: 5,
+    name: 'กลุ่ม 5: สไปโนซิน (Spinosyns)',
+    category: 'nerve',
+    categoryLabel: 'ระบบประสาท & กล้ามเนื้อ',
+    targetSite: 'ตัวรับ nAChR แบบแอลโลสเตอริก ตำแหน่งที่ 1 (Site I — คนละจุดกับกลุ่ม 4 และ 14)',
+    symptom: 'หยุดกินภายใน 24 ชม. สั่น ชัก อัมพาต ตายใน 1–3 วัน',
+    actives: [
+      'สไปโนแซด (Spinosad 12% SC): หนอน/เพลี้ยไฟข้าว 10–20 ซีซี; หนอนกระทู้/หนอนใยผัก/เพลี้ยไฟทั่วไป 25–40 ซีซี/20 ล.',
+      'สไปนิโทแรม (Spinetoram 12% SC): หนอน/เพลี้ยไฟข้าว 10–15 ซีซี; กระทู้ลายจุด 20–25 ซีซี; เพลี้ยไฟ/หนอนดื้อยา 25–40 ซีซี/20 ล.',
+      'สไปนิโทแรม 25% WG: 5–8 ก. (ทั่วไป), 10–12.5 ก. (กระทู้ลายจุด), 12.5–20 ก. (ดื้อยา/20 ล.)',
+      'สูตรผสม เมทอกซีฟีโนไซด์+สไปนิโทแรม 30%+6% SC (IGR + กลุ่ม 5)'
+    ],
+    rates: 'สไปนิโทแรมทนแสงแดดและมีฤทธิ์ตกค้างนานกว่าสไปโนแซด; สไปโนแซดผ่านมาตรฐานเกษตรอินทรีย์หลายสำนัก',
+    cautions: 'เป็นพิษสูงมากต่อผึ้งเมื่อสัมผัสโดนตรงหรือละอองสด และสไปนิโทแรม 12% SC เป็นอันตรายต่อแมงมุมห้ำในช่วง 7 วันแรกหลังพ่น'
+  },
+  {
+    code: '6',
+    groupNum: 6,
+    name: 'กลุ่ม 6: อะเวอร์เมคติน (Avermectins)',
+    category: 'nerve',
+    categoryLabel: 'ระบบประสาท & กล้ามเนื้อ',
+    targetSite: 'ตัวรับช่องกลูตาเมตคลอไรด์ แบบแอลโลสเตอริก (GluCl modulators)',
+    symptom: 'เปิดช่อง Cl⁻ ค้าง -> Hyperpolarization -> หยุดกินแทบจะทันที เกิดอัมพาตอ่อนแรง (Flaccid paralysis) ตายใน 2–4 วัน',
+    actives: [
+      'อะบาเมกติน (Abamectin 1.8% EC: 30–60 ซีซี/20 ล.; สูตรผสม ไทอะมีทอกแซม+อะบาเมกติน 7.2%+3.6% SC: 10–30 ซีซี/20 ล.)',
+      'อีมาเมกติน เบนโซเอต (Emamectin 1.92% EC: 25–40 ซีซี หรือเพลี้ยไฟดื้อยา 40–50 ซีซี/20 ล.; 5% WG/SG: 10–25 ก./20 ล.)',
+      'สูตรผสม ลูเฟนนูรอน+อีมาเมกติน (2%+1% SC: ≥35 ซีซี; 40%+10% WG: 5–15 ก./20 ล.)'
+    ],
+    rates: 'อีมาเมกตินปลอดภัยต่อยอด/ใบอ่อนกว่าอะบาเมกติน EC เมื่อใช้อัตราสูง เหมาะสำหรับหนอน เพลี้ยไฟ ไรแดง และไส้เดือนฝอย',
+    cautions: 'สลายตัวด้วยแสงเร็วมาก (ครึ่งชีวิตในน้ำ < 12 ชม.) พ่นทันทีหลังผสม; ห้ามผสมโพรพานิล; ระวังอะบาเมกติน + แคปแทนอาจเกิดใบไหม้'
+  },
+  {
+    code: '7C',
+    groupNum: 7,
+    name: 'กลุ่ม 7C: ไพริพร็อกซิเฟน (Pyriproxyfen)',
+    category: 'growth',
+    categoryLabel: 'ควบคุมการเจริญเติบโต (IGR)',
+    targetSite: 'เลียนแบบฮอร์โมนจูเวไนล์ (Juvenile hormone mimics)',
+    symptom: 'รบกวนการลอกคราบ ลดความสมบูรณ์พันธุ์และทำลายไข่ (Transovarial & Ovicidal effect)',
+    actives: [
+      'ไพริพร็อกซิเฟน (Pyriproxyfen 10% EC: 20–30 ซีซี/20 ล.)',
+      '*(7A Hydroprene/Methoprene และ 7B Fenoxycarb ยังไม่มีจำหน่ายในไทย)*'
+    ],
+    rates: '20–30 ซีซี/20 ล. สำหรับแมลงหวี่ขาว เพลี้ยจักจั่น เพลี้ยหอย เพลี้ยแป้ง มวน เพลี้ยไฟ (มักผสมร่วมกับยาน็อกตัวเต็มวัย)',
+    cautions: 'เน้นตัดวงจรไข่และตัวอ่อน ไม่ใช่ยาฆ่าตัวเต็มวัยแบบเฉียบพลัน'
+  },
+  {
+    code: '8',
+    groupNum: 8,
+    name: 'กลุ่ม 8 (8A–8F): สารยับยั้งหลายตำแหน่งแบบไม่จำเพาะ',
+    category: 'avoid',
+    categoryLabel: 'กลุ่มไม่แนะนำใช้ทั่วไป',
+    targetSite: 'Miscellaneous non-specific (multi-site) inhibitors',
+    symptom: 'ทำลายกระบวนการเมแทบอลิซึมหลายจุดแบบไม่เฉพาะเจาะจง',
+    actives: [
+      '8A เมทิลโบรไมด์, 1,3-ไดคลอโรโพรพีน',
+      '8B คลอโรพิคริน, 8C คริโอไลท์/ซัลฟูริลฟลูออไรด์, 8D บอแรกซ์/กรดบอริก, 8F ดาโซเมต/เมแทม'
+    ],
+    rates: 'หน้าบทความต้นฉบับระบุชัดเจน: "ยากลุ่ม 8 ไม่แนะนำใช้สำหรับเกษตรกร"',
+    cautions: 'ส่วนใหญ่เป็นสารรมดิน/รมควันพิษสูงหรือสารเฉพาะทาง ไม่เหมาะสำหรับพ่นทางใบในสวนผลไม้'
+  },
+  {
+    code: '9B',
+    groupNum: 9,
+    name: 'กลุ่ม 9B: ไพมีโทรซีน (Pymetrozine)',
+    category: 'nerve',
+    categoryLabel: 'ระบบประสาท & กล้ามเนื้อ (อวัยวะรับสัมผัส)',
+    targetSite: 'ปรับช่อง TRPV ในอวัยวะรับสัมผัส Chordotonal Organ',
+    symptom: 'แมลงสูญเสียการรับรู้คล้ายหูหนวกตาบอดใน 4–6 ชม. เสียสมดุลและควบคุมเข็มดูดไม่ได้ อดตายใน 2–5 วัน',
+    actives: [
+      'ไพมีโทรซีน (Pymetrozine 50% WG: 10–25 ก./20 ล.)',
+      '*(9B ไพริฟลูควินาซอน และ 9D อะฟิโดไพโรเพน ยังไม่มีจำหน่าย)*'
+    ],
+    rates: '10–25 กรัม/20 ล. เคลื่อนย้ายได้ทางท่อน้ำ (Xylem-mobile) และทนฝนดี เยี่ยมมากสำหรับเพลี้ยกระโดด เพลี้ยจักจั่น เพลี้ยไฟ เพลี้ยแป้ง แมลงหวี่ขาว',
+    cautions: 'ปลอดภัยสูงมากต่อผึ้ง ปลา นก และสัตว์เลี้ยงลูกด้วยนม (pH น้ำ 5–9 เสถียรดี)'
+  },
+  {
+    code: '10A',
+    groupNum: 10,
+    name: 'กลุ่ม 10A: เฮกซีไทอะซอก (Hexythiazox)',
+    category: 'growth',
+    categoryLabel: 'ควบคุมการเจริญเติบโต (Mite IGR)',
+    targetSite: 'ยับยั้งเอนไซม์ไคตินซินเทส 1 ของไร (CHS1 inhibitors)',
+    symptom: 'สร้างเปลือกไคตินใหม่ไม่ได้ ผนังลำตัวเปราะแตกและตายช้าๆ ใน 4–7+ วัน (ฆ่าไข่และไรอ่อน ไม่ฆ่าตัวเต็มวัยโดยตรง)',
+    actives: [
+      'เฮกซีไทอะซอก (Hexythiazox 1.8% EC: 40 ซีซี/20 ล.; 10% WP: 8 ก./20 ล.)',
+      '*(10A โคลเฟนเทซีน และ 10B อีทอกซาโซล ยังไม่มีจำหน่าย)*'
+    ],
+    rates: '40 ซีซี/20 ล. (1.8% EC) หรือ 8 กรัม/20 ล. (10% WP) สำหรับคุมไข่และตัวอ่อนไรแดง/ไรแมงมุม',
+    cautions: 'ไม่ฆ่าไรตัวเต็มวัยโดยตรง (แต่ลดการวางไข่) หากไรระบาดหนักควรใช้ร่วมหรือสลับกับยาฆ่าไรตัวเต็มวัย (เช่น กลุ่ม 6, 12, 13, 19)'
+  },
+  {
+    code: '11A',
+    groupNum: 11,
+    name: 'กลุ่ม 11A: จุลินทรีย์ บีที (Bacillus thuringiensis - Bt)',
+    category: 'midgut',
+    categoryLabel: 'ทำลายผนังทางเดินอาหารส่วนกลาง (Midgut)',
+    targetSite: 'เจาะรูเยื่อบุผนังทางเดินอาหารส่วนกลางของตัวหนอน (Cry/Cyt/Vip toxins)',
+    symptom: 'ผลึกพิษละลายในลำไส้ด่างของหนอน (pH 9.0–10.5) เจาะรูเซลล์ลำไส้แตกและติดเชื้อในกระแสเลือด ตายใน 1–5 วัน',
+    actives: [
+      'สายพันธุ์ย่อย kurstaki, aizawai (ยอดนิยมในหนอนผีเสื้อ), israelensis, tenebrionis',
+      'ค่าความแรงวัดเป็น cfu/g (เช่น 1.87×10¹⁰ cfu/g) หรือ IU/mg (36,000–50,000 IU/mg)'
+    ],
+    rates: '60–100 กรัม/20 ล. หมักกระตุ้นในน้ำสะอาด 5–6 ลิตร (pH 5.5–7) + น้ำตาลทราย 1–2 ช้อนโต๊ะ นาน 4–6 ชม. ก่อนเติมน้ำพ่นช่วงเย็น ทุก 3–5 วัน (2–3 ครั้งติด)',
+    cautions: 'ต้องใช้น้ำ pH 5.5–7 (pH ≥ 8.5 เสื่อมเร็ว); ห้ามผสมยาปฏิชีวนะ (คากูซา/วาลิดา/สเตรปโต/ออกซีฯ) และห้ามผสมคอปเปอร์/ไทแรม/กำมะถัน/ซิงค์ไทอะโซล'
+  },
+  {
+    code: '12A-12C',
+    groupNum: 12,
+    name: 'กลุ่ม 12 (12A–12C): ยับยั้งการสร้างพลังงาน ATP (Complex V)',
+    category: 'resp',
+    categoryLabel: 'ระบบหายใจระดับเซลล์ (ATP Synthase)',
+    targetSite: 'ยับยั้งเอนไซม์ ATP synthase ในไมโทคอนเดรีย (ตัดแหล่งสร้าง 26–28 ATP)',
+    symptom: 'เซลล์ขาดพลังงาน ATP เฉียบพลัน เป็นอัมพาตและตายใน 1–4 วัน',
+    actives: [
+      '12A ไดอะเฟนไทยูรอน (Diafenthiuron 25% SC: 15–25 ซีซี/20 ล.) — ได้ทั้งไรแดง เพลี้ยอ่อน เพลี้ยไฟ แมลงหวี่ขาว หนอน',
+      '12B เฟนบูทาติน ออกไซด์ (Fenbutatin oxide 55% SC: 15 ซีซี/20 ล.) — ไรศัตรูพืช (ทำงานดีช่วงอากาศร้อน)',
+      '12C โพรพาร์ไกต์ (Propargite 20% EC: 40 ซีซี; 57% EW: 15 ซีซี; 30% WP: 25–30 ก./20 ล.) — ฆ่าไรทุกระยะ'
+    ],
+    rates: 'Diafenthiuron 15–25 ซีซี | Fenbutatin 15 ซีซี | Propargite 15–40 ซีซี (ตามสูตร)',
+    cautions: '12B และ 12C ห้ามผสมน้ำ/ปุ๋ยฤทธิ์ด่าง (pH > 7) และห้ามผสมปิโตรเลียมออยล์; 12B ห้ามผสมคอปเปอร์ซัลเฟต/คอปเปอร์ไฮดรอกไซด์; 12C กัดระคายเคืองผิวและตาสูง'
+  },
+  {
+    code: '13',
+    groupNum: 13,
+    name: 'กลุ่ม 13: คลอฟีนาเพอร์ (Chlorfenapyr)',
+    category: 'resp',
+    categoryLabel: 'ระบบหายใจระดับเซลล์ (Uncoupler)',
+    targetSite: 'รบกวนการเติมหมู่ฟอสเฟต (Uncouplers — ทำลายความต่างศักย์โปรตอน H⁺)',
+    symptom: 'เอนไซม์ MFOs ในแมลงเปลี่ยนคลอฟีนาเพอร์เป็น Tralopyril ที่ลัดวงจรโปรตอน H⁺ ทำให้สร้าง ATP ไม่ได้ เซลล์เสื่อมอ่อนแรงและตาย',
+    actives: [
+      'คลอฟีนาเพอร์ (Chlorfenapyr — กลุ่มไพร์โรล) เด่นทั้งหนอนกระทู้ดื้อยา เพลี้ยไฟ และไรแดง',
+      '*(DNOC และ Sulfluramid ไม่มีจำหน่าย)*'
+    ],
+    rates: 'เป็นตัวหลักสำหรับสลับกำจัดหนอนดื้อยา เพลี้ยไฟ และไรศัตรูพืช เนื่องจากกลไกต่างจากกลุ่มประสาททั้งหมด',
+    cautions: 'ระวังการฉีดพ่นในสภาพอากาศร้อนจัดหรือพืชตระกูลอ่อนไหว ควรเช็กฉลากและไม่พ่นซ้ำถี่'
+  },
+  {
+    code: '14',
+    groupNum: 14,
+    name: 'กลุ่ม 14: คาร์แทป ไฮโดรคลอไรด์ (Cartap HCl)',
+    category: 'nerve',
+    categoryLabel: 'ระบบประสาท & กล้ามเนื้อ',
+    targetSite: 'อุดกั้นช่องตัวรับ nAChR (nAChR channel blockers — คนละจุดกับกลุ่ม 4, 5, 32)',
+    symptom: 'Na⁺ และ Ca²⁺ เข้าเซลล์ไม่ได้ เกิด Hyperpolarization -> กล้ามเนื้ออ่อนแรงปวกเปียก (Flaccid paralysis) ตายใน 1–3 วัน',
+    actives: [
+      'คาร์แทป ไฮโดรคลอไรด์ (Cartap hydrochloride) — เป็นสารกลุ่ม 14 เพียงชนิดเดียวที่มีจำหน่ายในไทย',
+      '*(Bensultap, Thiocyclam, Thiosultap-sodium ยังไม่มีจำหน่ายในไทย)*'
+    ],
+    rates: 'ใช้สลับกำจัดหนอนผีเสื้อ (เช่น หนอนกอ หนอนเจาะ หนอนใยผัก) และแมลงบางชนิดในกลุ่มต่างจาก 4 และ 5',
+    cautions: 'แม้ลงท้ายที่โปรตีน nAChR เช่นเดียวกับกลุ่ม 4 และ 5 แต่กลุ่ม 14 เป็นตัว "อุดปากช่อง" คนละตำแหน่งจับ จึงนำมาวางสลับกลุ่มกันได้'
+  },
+  {
+    code: '19',
+    groupNum: 19,
+    name: 'กลุ่ม 19: อะมิทราซ (Amitraz)',
+    category: 'nerve',
+    categoryLabel: 'ระบบประสาท & กล้ามเนื้อ (ไรศัตรูพืช)',
+    targetSite: 'กระตุ้นตัวรับออกโทพามีน (Octopamine receptor agonists)',
+    symptom: 'เปิดช่อง Ca²⁺ ผ่านเส้นทาง IP₃ ค้างต่อเนื่อง -> ประสาทตื่นตัวเกิน หัวใจเต้นแรง สั่น หยุดกิน ช็อกตาย',
+    actives: [
+      'อะมิทราซ 20% W/V EC (Amitraz 20% EC): 40 ซีซี / น้ำ 20 ลิตร'
+    ],
+    rates: '40 ซีซี/20 ล. สำหรับไรแดงแอฟริกัน/มะม่วง/ส้ม, ไรสนิมส้ม, ไรกำมะหยี่, ไรขาวพริก/มะพร้าว และช่วยเสริมคุมไข่/หนอนผีเสื้อระยะแรก',
+    cautions: 'สลายตัวเร็วมากในน้ำกรด (pH 5 DT₅₀ = 2 ชม., pH 7 = 1 วัน, pH 9 = 1.1 วัน); สลับใช้กับกลุ่ม 1, 2B(ไรขาว), 6, 12, 13, 20, 21A, 23, 25 เพื่อป้องกันเอนไซม์ P450/GST ดื้อยา'
+  }
+];
+
+const PEST_PRESETS = [
+  { id: 'thrips',   label: '🦟 เพลี้ยไฟ (ทุเรียน/พริก/ไม้ดอก)', seq: ['5', '6', '13'] },
+  { id: 'hopper',   label: '🦗 เพลี้ยจักจั่นฝอย / เพลี้ยกระโดด', seq: ['9B', '4A-4F', '2B'] },
+  { id: 'mites',    label: '🕷️ ไรแดง / ไรขาว / ไรสนิม',        seq: ['19', '12A-12C', '6'] },
+  { id: 'worms',    label: '🐛 หนอนกระทู้ / หนอนใยผัก / หนอนเจาะ', seq: ['11A', '5', '14'] },
+  { id: 'whitefly', label: '🦋 แมลงหวี่ขาว / เพลี้ยแป้ง / เพลี้ยหอย', seq: ['9B', '7C', '4A-4F'] }
+];
+
+let selectedCode = '1B';
+let activePresetId = 'thrips';
+let mortalityChart = null;
+
+function switchTab(tab) {
+  ['catalog', 'planner', 'timeline'].forEach(t => {
+    document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+    document.getElementById(`btn-tab-${t}`).className =
+      (t === tab ? 'tab-active' : 'tab-inactive') + ' px-4 py-2 rounded-lg text-sm font-medium border transition-colors';
+  });
+  if (tab === 'timeline') renderMortalityChart();
+}
+
+function renderMoaList() {
+  const q = document.getElementById('moa-search').value.trim().toLowerCase();
+  const cat = document.getElementById('action-filter').value;
+  const filtered = MOA_GROUPS.filter(g => {
+    const matchCat = cat === 'all' || g.category === cat;
+    const blob = `${g.code} ${g.name} ${g.targetSite} ${g.actives.join(' ')} ${g.rates} ${g.cautions}`.toLowerCase();
+    return matchCat && (!q || blob.includes(q));
+  });
+
+  document.getElementById('moa-count-bar').textContent = `แสดง ${filtered.length} จาก ${MOA_GROUPS.length} กลุ่มหลักที่ลงรายการแล้ว`;
+
+  if (filtered.length && !filtered.some(g => g.code === selectedCode)) {
+    selectedCode = filtered[0].code;
+  }
+
+  const listEl = document.getElementById('moa-cards');
+  listEl.innerHTML = filtered.length
+    ? filtered.map(g => {
+        const isSel = g.code === selectedCode;
+        const badgeColor = g.category === 'avoid' ? 'bg-rose-500/20 text-rose-300 border-rose-500/40'
+                         : g.category === 'midgut' ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+                         : g.category === 'resp' ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
+                         : 'bg-blue-500/20 text-[#60A5FA] border-blue-500/40';
+        return `<button onclick="selectMoa('${g.code}')" class="moa-card w-full text-left p-3.5 rounded-xl border ${
+          isSel ? 'bg-[#212631] border-[#60A5FA]' : 'bg-[#181B22] border-[#2A303C] hover:border-[#475569]'
+        }">
+          <div class="flex items-center justify-between gap-2">
+            <span class="px-2 py-0.5 rounded text-xs font-bold border ${badgeColor}">กลุ่ม ${g.code}</span>
+            <span class="text-[11px] text-[#9AA4B2]">${g.categoryLabel}</span>
+          </div>
+          <div class="text-sm font-semibold text-[#E6EDF3] mt-1.5">${g.name}</div>
+          <div class="text-xs text-[#9AA4B2] mt-0.5 line-clamp-1">${g.targetSite}</div>
+        </button>`;
+      }).join('')
+    : '<div class="p-6 text-center text-sm text-[#9AA4B2] bg-[#181B22] border border-[#2A303C] rounded-xl">ไม่พบกลุ่มสารที่ตรงกับคำค้น</div>';
+
+  renderMoaDetail();
+}
+
+function selectMoa(code) {
+  selectedCode = code;
+  renderMoaList();
+}
+
+function renderMoaDetail() {
+  const g = MOA_GROUPS.find(x => x.code === selectedCode);
+  const el = document.getElementById('moa-detail');
+  if (!g) return;
+  el.innerHTML = `
+    <div class="border-b border-[#2A303C] pb-3">
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <span class="px-2.5 py-0.5 rounded bg-blue-500/20 text-[#60A5FA] border border-blue-500/40 font-bold">IRAC Group ${g.code}</span>
+        <span class="text-[#9AA4B2]">${g.categoryLabel}</span>
+      </div>
+      <h3 class="text-xl font-bold text-[#E6EDF3] mt-1.5">${g.name}</h3>
+      <p class="text-xs text-[#60A5FA] mt-1">${g.targetSite}</p>
+    </div>
+
+    <div class="bg-[#212631] border border-[#2A303C] rounded-lg p-3.5 text-xs space-y-1">
+      <div class="font-semibold text-[#E6EDF3]">อาการต่อแมลง/ไรเป้าหมาย:</div>
+      <p class="text-[#9AA4B2] leading-relaxed">${g.symptom}</p>
+    </div>
+
+    <div class="space-y-2">
+      <h4 class="text-xs font-semibold uppercase tracking-wider text-[#E6EDF3]">รายชื่อสารสามัญ &amp; ความเข้มข้น</h4>
+      <ul class="space-y-1.5 text-xs text-[#E6EDF3]">
+        ${g.actives.map(a => `<li class="bg-[#212631] border border-[#2A303C] rounded-lg px-3 py-2">${a}</li>`).join('')}
+      </ul>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+      <div class="bg-emerald-500/10 border border-emerald-500/30 rounded-lg p-3 space-y-1">
+        <div class="font-semibold text-emerald-300">📌 อัตรา/คำแนะนำใช้งาน</div>
+        <p class="text-[#E6EDF3] leading-relaxed">${g.rates}</p>
+      </div>
+      <div class="bg-amber-500/10 border border-amber-500/30 rounded-lg p-3 space-y-1">
+        <div class="font-semibold text-amber-300">⚠️ ข้อห้ามผสมร่วม &amp; เงื่อนไขน้ำ</div>
+        <p class="text-[#E6EDF3] leading-relaxed">${g.cautions}</p>
+      </div>
+    </div>
+  `;
+}
+
+// Planner logic
+function renderPlannerSelectors() {
+  const usable = MOA_GROUPS.filter(g => g.category !== 'avoid');
+  ['rot-1', 'rot-2', 'rot-3'].forEach(id => {
+    const sel = document.getElementById(id);
+    sel.innerHTML = usable.map(g => `<option value="${g.code}">กลุ่ม ${g.code} — ${g.name.replace(/^กลุ่ม [^:]+:\s*/, '')}</option>`).join('');
+  });
+  renderPresets();
+  applyRecommendedRotation();
+}
+
+function renderPresets() {
+  document.getElementById('pest-presets').innerHTML = PEST_PRESETS.map(p => `
+    <button onclick="selectPreset('${p.id}')" class="px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
+      activePresetId === p.id
+        ? 'bg-[#2563EB] text-white border-[#60A5FA]'
+        : 'bg-[#212631] text-[#E6EDF3] border-[#2A303C] hover:border-[#60A5FA]'
+    }">${p.label}</button>`).join('');
+}
+
+function selectPreset(id) {
+  activePresetId = id;
+  renderPresets();
+  applyRecommendedRotation();
+}
+
+function applyRecommendedRotation() {
+  const preset = PEST_PRESETS.find(p => p.id === activePresetId);
+  if (!preset) return;
+  document.getElementById('rot-1').value = preset.seq[0];
+  document.getElementById('rot-2').value = preset.seq[1];
+  document.getElementById('rot-3').value = preset.seq[2];
+  evaluateRotation();
+}
+
+function evaluateRotation() {
+  const picks = ['rot-1', 'rot-2', 'rot-3'].map(id => MOA_GROUPS.find(g => g.code === document.getElementById(id).value));
+  picks.forEach((g, idx) => {
+    document.getElementById(`rot-info-${idx + 1}`).innerHTML = `
+      <div><strong>จุดออกฤทธิ์:</strong> ${g.targetSite}</div>
+      <div class="text-amber-300 mt-1"><strong>ระวัง:</strong> ${g.cautions}</div>`;
+  });
+
+  const warnings = [];
+  if (picks[0].groupNum === picks[1].groupNum || picks[1].groupNum === picks[2].groupNum || picks[0].groupNum === picks[2].groupNum) {
+    warnings.push('พบการใช้ <strong>เลขกลุ่ม IRAC หลักซ้ำกัน</strong> (เช่น 1A กับ 1B หรือซ้ำกลุ่มเดิม) ซึ่งเสี่ยงเกิดการดื้อยาต่อกลไกเดียวกัน');
+  }
+
+  const verdict = document.getElementById('rotation-verdict');
+  if (warnings.length) {
+    verdict.className = 'rounded-lg p-4 border bg-rose-500/15 border-rose-500/40 text-rose-200 text-xs space-y-1';
+    verdict.innerHTML = `<div class="font-bold text-sm">⛔ แผนการสลับยาชนกลุ่ม IRAC ซ้ำกัน!</div><div>${warnings.join('<br>')}</div>`;
+  } else {
+    verdict.className = 'rounded-lg p-4 border bg-emerald-500/15 border-emerald-500/40 text-emerald-200 text-xs space-y-1';
+    verdict.innerHTML = `
+      <div class="font-bold text-sm">✅ ผ่านเกณฑ์สลับต่างกลุ่มหลัก IRAC (Group ${picks.map(p => p.groupNum).join(' ➔ ')})</div>
+      <div>ทั้ง 3 รอบออกฤทธิ์คนละกลไกหลัก ลดโอกาสสร้างความต้านทานข้ามกลุ่ม (อย่าลืมตรวจค่า pH น้ำก่อนผสมตามคำเตือนแต่ละรอบ)</div>`;
+  }
+}
+
+function renderMortalityChart() {
+  const ctx = document.getElementById('mortalityChart').getContext('2d');
+  if (mortalityChart) return;
+  const labels = [
+    '3A ไพรีทรอยด์ (Knockdown)',
+    '1A/1B คาร์บาเมท / OP',
+    '5 สไปโนซิน',
+    '14 คาร์แทป HCl',
+    '11A บีที (Bt)',
+    '12 ยับยั้ง ATP Synthase',
+    '6 อะเวอร์เมคติน (GluCl)',
+    '9B ไพมีโทรซีน (TRPV)',
+    '10A เฮกซีไทอะซอก (CHS1)'
+  ];
+  // Max typical days to kill noted in article texts
+  const minDays = [0.2, 1, 1, 1, 1, 1, 2, 2, 4];
+  const maxDays = [1.0, 3, 3, 3, 5, 4, 4, 5, 7];
+
+  mortalityChart = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [
+        {
+          label: 'เริ่มตายเร็วสุด (วัน)',
+          data: minDays,
+          backgroundColor: 'rgba(59, 130, 246, 0.8)',
+          borderRadius: 4
+        },
+        {
+          label: 'ตายชัดเจน/ครบรอบ (วัน)',
+          data: maxDays,
+          backgroundColor: 'rgba(245, 158, 11, 0.8)',
+          borderRadius: 4
+        }
+      ]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        x: { min: 0, max: 8, title: { display: true, text: 'จำนวนวันหลังพ่นสาร', color: '#9AA4B2' }, ticks: { color: '#9AA4B2' }, grid: { color: '#2A303C' } },
+        y: { ticks: { color: '#E6EDF3', font: { size: 11 } }, grid: { color: '#2A303C' } }
+      },
+      plugins: { legend: { labels: { color: '#E6EDF3' } } }
+    }
+  });
+}
+
+// Init
+renderMoaList();
+renderPlannerSelectors();
+</script>
+</body>
+</html>

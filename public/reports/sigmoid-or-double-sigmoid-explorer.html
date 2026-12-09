@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>การเจริญพัฒนาผลทุเรียน: Sigmoid หรือ Double Sigmoid?</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  body {
+    font-family: 'Noto Sans Thai', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background-color: #111318;
+    color: #E6EDF3;
+  }
+  .chart-container {
+    position: relative;
+    width: 100%;
+    max-width: 680px;
+    margin-left: auto;
+    margin-right: auto;
+    height: 310px;
+    max-height: 390px;
+  }
+  @media (min-width: 768px) {
+    .chart-container {
+      height: 350px;
+    }
+  }
+  .tab-active {
+    background-color: #2563EB;
+    color: #FFFFFF;
+    border-color: #2563EB;
+  }
+  .tab-inactive {
+    background-color: #212631;
+    color: #9AA4B2;
+    border-color: #2A303C;
+  }
+  .tab-inactive:hover {
+    background-color: #282F3D;
+    color: #E6EDF3;
+    border-color: #60A5FA;
+  }
+  .stage-card {
+    transition: all 0.2s ease;
+  }
+  .stage-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px -3px rgba(96, 165, 250, 0.14);
+  }
+</style>
+</head>
+<body class="antialiased selection:bg-blue-500/30 selection:text-blue-100">
+
+<header class="bg-[#181B22] text-[#E6EDF3] border-b border-[#2A303C]">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2 text-[#60A5FA] text-xs font-semibold uppercase tracking-wider">
+          <span>🍈 Durian Fruit Growth Kinetics</span>
+          <span>•</span>
+          <span>Sigmoid vs Double Sigmoid</span>
+        </div>
+        <h1 class="text-xl sm:text-2xl font-bold tracking-tight mt-1 text-[#E6EDF3]">
+          การเจริญพัฒนาผลทุเรียน: ซิกมอยด์ หรือ ดับเบิ้ลซิกมอยด์ &amp; กลยุทธ์ปุ๋ยตามอายุผล
+        </h1>
+      </div>
+      <nav class="flex flex-wrap gap-1.5 text-xs sm:text-sm">
+        <button onclick="scrollToSection('sec-durian-curve')" class="px-3 py-1.5 rounded-lg bg-[#212631] hover:bg-[#2563EB] hover:text-white border border-[#2A303C] text-[#E6EDF3] transition font-medium">1. กราฟทุเรียน 0–18 สัปดาห์</button>
+        <button onclick="scrollToSection('sec-compare')" class="px-3 py-1.5 rounded-lg bg-[#212631] hover:bg-[#2563EB] hover:text-white border border-[#2A303C] text-[#E6EDF3] transition font-medium">2. Sigmoid vs Double</button>
+        <button onclick="scrollToSection('sec-physiology')" class="px-3 py-1.5 rounded-lg bg-[#212631] hover:bg-[#2563EB] hover:text-white border border-[#2A303C] text-[#E6EDF3] transition font-medium">3. สรีรวิทยา 4 ระยะ</button>
+        <button onclick="scrollToSection('sec-soil-npk')" class="px-3 py-1.5 rounded-lg bg-[#212631] hover:bg-[#2563EB] hover:text-white border border-[#2A303C] text-[#E6EDF3] transition font-medium">4. สูตรปุ๋ยตามชนิดดิน</button>
+        <button onclick="scrollToSection('sec-notes')" class="px-3 py-1.5 rounded-lg bg-[#212631] hover:bg-[#2563EB] hover:text-white border border-[#2A303C] text-[#E6EDF3] transition font-medium">5. ภาพต้นฉบับ &amp; เกร็ดเสริม</button>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-12">
+
+  <!-- HERO SUMMARY -->
+  <section class="bg-[#181B22] rounded-2xl border border-[#2A303C] p-6 sm:p-8 shadow-sm">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+      <div class="lg:col-span-8 space-y-4">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-950/50 border border-blue-500/30 text-[#60A5FA] text-xs font-semibold">
+          <span>📈 ทำความเข้าใจกราฟพัฒนาผล เพื่อวางสัดส่วน N:P:K ได้แม่นยำ</span>
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-bold text-[#E6EDF3] leading-snug">
+          ช่วงสัปดาห์ที่ 12–14 ผลทุเรียนชะลอขยายขนาด (+2–3 ซม.) ก่อนพุ่งก้าวกระโดดกว่าเท่าตัวในสัปดาห์ที่ 15–18
+        </h2>
+        <p class="text-[#CBD5E1] leading-relaxed text-base">
+          แม้ในเอกสารทั่วไปมักไม่ระบุรูปแบบการพัฒนาผลของทุเรียน แต่จากข้อมูลการวัดเส้นรอบวงผลหลังดอกบาน (สัปดาห์ที่ 2–18) พบจุดชะลอตัวชัดเจนในช่วงสัปดาห์ที่ <strong class="text-amber-400">12–14</strong> เพื่อพัฒนาเอ็มบริโอและเอ็นโดสเปิร์มสำหรับการสร้างเนื้อ เมื่อนำมาพล็อตกราฟเส้นจึงแสดงลักษณะแบบ <strong class="text-[#60A5FA]">ดับเบิ้ลซิกมอยด์ (Double Sigmoid)</strong>
+        </p>
+        <div class="bg-blue-950/30 border-l-4 border-[#60A5FA] p-4 rounded-r-xl text-sm text-[#CBD5E1]">
+          <strong class="text-[#60A5FA]">ทำไมชาวสวนยุคใหม่ต้องรู้:</strong> เพราะจะช่วยให้แบ่งจังหวะการใส่ปุ๋ย N:P:K ตามครึ่งแรกและครึ่งหลังของอายุผล (ทุเรียน ~4 เดือน, ส้มโอ ~6.5–7 เดือน) ได้สอดคล้องกับความต้องการจริงของเนื้อเยื่อและธาตุอาหาร
+        </div>
+      </div>
+      <div class="lg:col-span-4 grid grid-cols-2 gap-3">
+        <div class="bg-[#212631] border border-[#2A303C] p-4 rounded-xl text-center">
+          <div class="text-xs text-[#9AA4B2] font-medium">สัปดาห์ที่ 2–8</div>
+          <div class="text-2xl font-bold text-[#60A5FA] mt-1">3.5→12 ซม.</div>
+          <div class="text-xs text-[#9AA4B2] mt-0.5">ขยายช้า เน้นแบ่งเซลล์</div>
+        </div>
+        <div class="bg-[#212631] border border-[#2A303C] p-4 rounded-xl text-center">
+          <div class="text-xs text-[#9AA4B2] font-medium">สัปดาห์ที่ 12</div>
+          <div class="text-2xl font-bold text-emerald-400 mt-1">1.2–1.5 กก.</div>
+          <div class="text-xs text-[#9AA4B2] mt-0.5">เส้นรอบวง ~20 ซม.</div>
+        </div>
+        <div class="bg-[#212631] border border-[#2A303C] p-4 rounded-xl text-center">
+          <div class="text-xs text-[#9AA4B2] font-medium">สัปดาห์ที่ 12–14</div>
+          <div class="text-2xl font-bold text-amber-400 mt-1">+2–3 ซม.</div>
+          <div class="text-xs text-[#9AA4B2] mt-0.5">ช่วงชะลอตัวสร้างเนื้อ</div>
+        </div>
+        <div class="bg-[#212631] border border-[#2A303C] p-4 rounded-xl text-center">
+          <div class="text-xs text-[#9AA4B2] font-medium">สัปดาห์ที่ 18</div>
+          <div class="text-2xl font-bold text-sky-400 mt-1">60–70+ ซม.</div>
+          <div class="text-xs text-[#9AA4B2] mt-0.5">โตก้าวกระโดด >2 เท่า</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 1: DURIAN 0-18 WEEKS INTERACTIVE CURVE & GROWTH RATE -->
+  <section id="sec-durian-curve" class="bg-[#181B22] rounded-2xl border border-[#2A303C] p-6 sm:p-8 shadow-sm space-y-6">
+    <div class="border-b border-[#2A303C] pb-4">
+      <span class="text-xs font-bold uppercase tracking-wider text-[#60A5FA]">ส่วนที่ 1 • ข้อมูลเส้นรอบวงผลทุเรียนหลังดอกบาน 2–18 สัปดาห์</span>
+      <h2 class="text-xl sm:text-2xl font-bold text-[#E6EDF3] mt-1">สำรวจเส้นโค้งขนาดผลทุเรียน &amp; จุดชะลอตัวสัปดาห์ที่ 12–14</h2>
+      <p class="text-[#9AA4B2] text-sm sm:text-base mt-2">
+        เลื่อนสไลเดอร์อายุผลด้านล่างเพื่อดูข้อมูลรายสัปดาห์เทียบกับกราฟเส้นรอบวงสะสมและกราฟอัตราเพิ่มต่อช่วง 2 สัปดาห์ (ซม.)
+      </p>
+    </div>
+
+    <!-- Week Slider Inspector -->
+    <div class="bg-[#212631] p-5 rounded-xl border border-[#2A303C] space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <span class="text-xs font-bold text-[#9AA4B2] uppercase">เลือกดูอายุผลหลังดอกบาน:</span>
+          <span id="wk-badge" class="px-3 py-1 rounded-full bg-[#2563EB] text-white text-xs font-bold">สัปดาห์ที่ 14 (จุดชะลอตัว)</span>
+        </div>
+        <input type="range" id="wk-slider" min="0" max="8" step="1" value="6" oninput="updateWeekInspector()" class="w-full sm:w-72 accent-[#60A5FA]">
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-sm">
+        <div class="bg-[#181B22] p-3.5 rounded-lg border border-[#2A303C]">
+          <div class="text-xs text-[#9AA4B2]">ระยะ / ขนาดเปรียบเทียบ</div>
+          <div id="wk-stage" class="font-bold text-[#E6EDF3] mt-1">ช่วงชะลอตัวสร้างเอ็มบริโอ</div>
+        </div>
+        <div class="bg-[#181B22] p-3.5 rounded-lg border border-[#2A303C]">
+          <div class="text-xs text-[#9AA4B2]">เส้นรอบวงผล</div>
+          <div id="wk-circ" class="font-bold text-[#60A5FA] mt-1">22–23 ซม.</div>
+        </div>
+        <div class="bg-[#181B22] p-3.5 rounded-lg border border-[#2A303C]">
+          <div class="text-xs text-[#9AA4B2]">อัตราเพิ่มจากช่วงก่อนหน้า</div>
+          <div id="wk-delta" class="font-bold text-amber-400 mt-1">+2.5 ซม. (ชะลอตัว!)</div>
+        </div>
+        <div class="bg-[#181B22] p-3.5 rounded-lg border border-[#2A303C]">
+          <div class="text-xs text-[#9AA4B2]">โฟกัสการจัดการ</div>
+          <div id="wk-focus" class="font-bold text-emerald-400 mt-1">เตรียมเข้าสู่ระยะขยายผลก้าวกระโดด</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div class="lg:col-span-7 bg-[#212631] p-5 rounded-xl border border-[#2A303C] space-y-2">
+        <h3 class="font-bold text-[#E6EDF3] text-sm sm:text-base text-center">กราฟเส้นรอบวงผลทุเรียนหลังดอกบาน (2–18 สัปดาห์)</h3>
+        <div class="chart-container">
+          <canvas id="durianGrowthChart"></canvas>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5 bg-[#212631] p-5 rounded-xl border border-[#2A303C] space-y-2">
+        <h3 class="font-bold text-[#E6EDF3] text-sm sm:text-base text-center">อัตราขยายตัวต่อช่วง 2 สัปดาห์ (ซม.) — เห็นจุดชะลอตัวชัด</h3>
+        <div class="chart-container">
+          <canvas id="growthRateChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 2: SIGMOID VS DOUBLE SIGMOID & HALF-CYCLE RULE -->
+  <section id="sec-compare" class="bg-[#181B22] rounded-2xl border border-[#2A303C] p-6 sm:p-8 shadow-sm space-y-6">
+    <div class="border-b border-[#2A303C] pb-4 flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-wider text-[#60A5FA]">ส่วนที่ 2 • รูปแบบการเติบโต &amp; กฎแบ่งครึ่งอายุผล</span>
+        <h2 class="text-xl sm:text-2xl font-bold text-[#E6EDF3] mt-1">เทียบ Sigmoid (รูป S เดี่ยว) vs Double Sigmoid (รูป S สองตัวซ้อน)</h2>
+      </div>
+      <div class="flex flex-wrap gap-1.5" id="cmp-btns">
+        <button onclick="setCompareMode('both')" id="cmp-both" class="px-3 py-1.5 rounded-lg text-xs font-bold border tab-active transition">แสดงเทียบคู่</button>
+        <button onclick="setCompareMode('sigmoid')" id="cmp-sigmoid" class="px-3 py-1.5 rounded-lg text-xs font-bold border tab-inactive transition">เฉพาะ Sigmoid (แอปเปิล)</button>
+        <button onclick="setCompareMode('double')" id="cmp-double" class="px-3 py-1.5 rounded-lg text-xs font-bold border tab-inactive transition">เฉพาะ Double Sigmoid (เชอร์รี่/ทุเรียน)</button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div class="lg:col-span-7 bg-[#212631] p-5 rounded-xl border border-[#2A303C] space-y-2">
+        <h3 class="font-bold text-[#E6EDF3] text-sm sm:text-base text-center">เปรียบเทียบกราฟ Sigmoid กับ Double Sigmoid (ปรับปรุงจาก Leopold, 1975)</h3>
+        <div class="chart-container">
+          <canvas id="sigmoidCompareChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Half-cycle fertilizer rule -->
+      <div class="lg:col-span-5 bg-[#212631] p-5 rounded-xl border border-[#2A303C] space-y-4">
+        <h3 class="font-bold text-[#E6EDF3] text-base">➗ หลักแบ่งครึ่งอายุผลเพื่อเลือกสัดส่วนปุ๋ย N:P:K</h3>
+        <p class="text-xs text-[#9AA4B2] leading-relaxed">
+          นำอายุผลหลังดอกบานถึงเก็บเกี่ยวมาหารครึ่งเพื่อกำหนดกลุ่มสูตรปุ๋ย (ใช้ได้กับไม้ผลส่วนใหญ่ที่มีรูปแบบใกล้เคียงกัน):
+        </p>
+
+        <div class="flex gap-2">
+          <button onclick="selectCropCycle('durian')" id="crop-durian" class="flex-1 py-2 px-3 rounded-lg text-xs font-bold border tab-active transition">🍈 ทุเรียน (~4 เดือน)</button>
+          <button onclick="selectCropCycle('pomelo')" id="crop-pomelo" class="flex-1 py-2 px-3 rounded-lg text-xs font-bold border tab-inactive transition">🍊 ส้มโอ (~6.5–7 เดือน)</button>
+        </div>
+
+        <div id="crop-cycle-box" class="space-y-3 text-xs sm:text-sm">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 3: 4 PHYSIOLOGICAL STAGES -->
+  <section id="sec-physiology" class="bg-[#181B22] rounded-2xl border border-[#2A303C] p-6 sm:p-8 shadow-sm space-y-6">
+    <div class="border-b border-[#2A303C] pb-4">
+      <span class="text-xs font-bold uppercase tracking-wider text-[#60A5FA]">ส่วนที่ 3 • คำอธิบายตามหลักสรีรวิทยา 4 ระยะ</span>
+      <h2 class="text-xl sm:text-2xl font-bold text-[#E6EDF3] mt-1">เกิดอะไรขึ้นภายในเซลล์ทุเรียนตั้งแต่หลังดอกบานจนเก็บเกี่ยว?</h2>
+      <p class="text-[#9AA4B2] text-sm sm:text-base mt-2">
+        คลิกดูแต่ละระยะเพื่อติดตามการแบ่งเซลล์ การลำเลียงซูโครสผ่านท่อโฟลเอ็ม และบทบาทของธาตุอาหารหลัก–รอง
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3" id="physio-tabs">
+      <button onclick="selectPhysio(0)" id="phy-0" class="stage-card text-left p-4 rounded-xl border-2 border-[#60A5FA] bg-blue-950/35">
+        <div class="text-xs font-bold text-[#60A5FA]">ระยะที่ 1</div>
+        <div class="font-bold text-[#E6EDF3] mt-0.5">0–8 สัปดาห์หลังดอกบาน</div>
+        <div class="text-xs text-[#9AA4B2] mt-1">ไข่ไก่–ไข่ห่าน · แบ่งเซลล์จำนวนมาก</div>
+      </button>
+      <button onclick="selectPhysio(1)" id="phy-1" class="stage-card text-left p-4 rounded-xl border border-[#2A303C] bg-[#212631]">
+        <div class="text-xs font-bold text-[#9AA4B2]">ระยะที่ 2</div>
+        <div class="font-bold text-[#E6EDF3] mt-0.5">8–12 สัปดาห์หลังดอกบาน</div>
+        <div class="text-xs text-[#9AA4B2] mt-1">เริ่มขยายขนาด (1.2–1.5 กก.)</div>
+      </button>
+      <button onclick="selectPhysio(2)" id="phy-2" class="stage-card text-left p-4 rounded-xl border border-[#2A303C] bg-[#212631]">
+        <div class="text-xs font-bold text-[#9AA4B2]">ระยะที่ 3</div>
+        <div class="font-bold text-[#E6EDF3] mt-0.5">12–14 สัปดาห์หลังดอกบาน</div>
+        <div class="text-xs text-[#9AA4B2] mt-1">ชะลอขนาด · สร้างเอ็มบริโอ &amp; เนื้อ</div>
+      </button>
+      <button onclick="selectPhysio(3)" id="phy-3" class="stage-card text-left p-4 rounded-xl border border-[#2A303C] bg-[#212631]">
+        <div class="text-xs font-bold text-[#9AA4B2]">ระยะที่ 4</div>
+        <div class="font-bold text-[#E6EDF3] mt-0.5">15 สัปดาห์ขึ้นไป</div>
+        <div class="text-xs text-[#9AA4B2] mt-1">โตก้าวกระโดด · น้ำ + K⁺ + Ca + B</div>
+      </button>
+    </div>
+
+    <div id="physio-detail" class="bg-[#212631] p-6 rounded-xl border border-[#2A303C]">
+      <!-- Populated by JS -->
+    </div>
+  </section>
+
+  <!-- SECTION 4: INTERACTIVE SOIL TYPE x STAGE NPK SELECTOR -->
+  <section id="sec-soil-npk" class="bg-[#181B22] rounded-2xl border border-[#2A303C] p-6 sm:p-8 shadow-sm space-y-6">
+    <div class="border-b border-[#2A303C] pb-4">
+      <span class="text-xs font-bold uppercase tracking-wider text-[#60A5FA]">ส่วนที่ 4 • เลือกสูตรปุ๋ยตาม "ระดับโพแทสเซียมในดิน × อายุผลทุเรียน"</span>
+      <h2 class="text-xl sm:text-2xl font-bold text-[#E6EDF3] mt-1">ตัวแนะนำสูตรปุ๋ยหน้าแปลงตามสภาพดินและระยะพัฒนาผล</h2>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div class="lg:col-span-5 bg-[#212631] p-5 rounded-xl border border-[#2A303C] space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-[#9AA4B2] mb-2">1. เลือกลักษณะดินในสวน (ระดับ K ในดิน):</label>
+          <div class="space-y-2" id="soil-btns">
+            <button onclick="setSoilChoice('low')" id="soil-low" class="w-full text-left px-3.5 py-2.5 rounded-lg text-xs sm:text-sm font-medium border tab-inactive transition">
+              🏜️ ดินมี K ต่ำ (ดินทราย, ดินร่วนปนทราย, ดินเหนียวปนดินทราย)
+            </button>
+            <button onclick="setSoilChoice('med')" id="soil-med" class="w-full text-left px-3.5 py-2.5 rounded-lg text-xs sm:text-sm font-medium border tab-active transition">
+              🌱 ดินมี K ปานกลาง (ดินร่วน, ดินทรายปนดินร่วน, ดินลูกรัง, ดินเหนียวปนดินร่วน)
+            </button>
+            <button onclick="setSoilChoice('high')" id="soil-high" class="w-full text-left px-3.5 py-2.5 rounded-lg text-xs sm:text-sm font-medium border tab-inactive transition">
+              🪨 ดินมี K สูง (ดินทราย/ดินร่วนปนดินเหนียว, ดินเหนียว)
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-[#9AA4B2] mb-2">2. เลือกระยะอายุผลทุเรียน:</label>
+          <div class="space-y-2" id="age-btns">
+            <button onclick="setAgeChoice('early')" id="age-early" class="w-full text-left px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium border tab-active transition">
+              หลังดอกบาน – 12–13 สัปดาห์
+            </button>
+            <button onclick="setAgeChoice('late')" id="age-late" class="w-full text-left px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium border tab-inactive transition">
+              14 สัปดาห์หลังดอกบานขึ้นไป (สภาพอากาศปกติ)
+            </button>
+            <button onclick="setAgeChoice('rain')" id="age-rain" class="w-full text-left px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium border tab-inactive transition">
+              14 สัปดาห์ขึ้นไป + มีฝนตกชุก
+            </button>
+          </div>
+        </div>
+
+        <div id="soil-rec-box" class="bg-[#181B22] p-4 rounded-xl border border-blue-500/40 space-y-2">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <div class="lg:col-span-7 overflow-x-auto rounded-xl border border-[#2A303C]">
+        <table class="min-w-full divide-y divide-[#2A303C] text-xs sm:text-sm">
+          <thead class="bg-[#2563EB] text-white">
+            <tr>
+              <th class="px-4 py-3 text-left font-bold">กลุ่มดิน (ระดับ K)</th>
+              <th class="px-4 py-3 text-left font-bold">หลังดอกบาน – 12–13 สัปดาห์</th>
+              <th class="px-4 py-3 text-left font-bold">14 สัปดาห์ขึ้นไป (ปกติ)</th>
+              <th class="px-4 py-3 text-left font-bold">14 สัปดาห์+ (ฝนตกชุก)</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[#2A303C] bg-[#181B22] text-[#CBD5E1]">
+            <tr>
+              <td class="px-4 py-3 font-bold text-[#E6EDF3] bg-[#212631]">ดินมี K ต่ำ<br><span class="text-xs font-normal text-[#9AA4B2]">(ทราย / ร่วนปนทราย / เหนียวปนทราย)</span></td>
+              <td class="px-4 py-3"><strong class="text-emerald-400">15-5-25</strong> (โยกหลังสูง)</td>
+              <td class="px-4 py-3"><strong class="text-emerald-400">15-5-25</strong></td>
+              <td class="px-4 py-3"><strong class="text-amber-400">15-5-35 / 14-7-35 / 14-10-30</strong></td>
+            </tr>
+            <tr>
+              <td class="px-4 py-3 font-bold text-[#E6EDF3] bg-[#212631]">ดินมี K ปานกลาง<br><span class="text-xs font-normal text-[#9AA4B2]">(ร่วน / ทรายปนร่วน / ลูกรัง / เหนียวปนร่วน)</span></td>
+              <td class="px-4 py-3"><strong class="text-[#60A5FA]">15-5-20</strong> (3:1:4 โยกหลังเล็กน้อย)</td>
+              <td class="px-4 py-3"><strong class="text-emerald-400">15-5-25</strong> (โยกหลังสูง)</td>
+              <td class="px-4 py-3"><strong class="text-amber-400">15-5-35 / 14-7-35 / 14-10-30</strong></td>
+            </tr>
+            <tr>
+              <td class="px-4 py-3 font-bold text-[#E6EDF3] bg-[#212631]">ดินมี K สูง<br><span class="text-xs font-normal text-[#9AA4B2]">(ร่วนปนเหนียว / ดินเหนียว)</span></td>
+              <td class="px-4 py-3"><strong class="text-sky-400">20-8-20, 21-3-21, 22-4-22, 21-7-18</strong></td>
+              <td class="px-4 py-3"><strong class="text-[#60A5FA]">15-5-20</strong> (โยกหลัง)</td>
+              <td class="px-4 py-3"><strong class="text-amber-400">15-5-35 / 14-7-35 / 14-10-30</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 5: ORIGINAL DIAGRAM & FOOTNOTES -->
+  <section id="sec-notes" class="bg-[#181B22] rounded-2xl border border-[#2A303C] p-6 sm:p-8 shadow-sm space-y-6">
+    <div class="border-b border-[#2A303C] pb-4">
+      <span class="text-xs font-bold uppercase tracking-wider text-[#60A5FA]">ส่วนที่ 5 • ภาพประกอบต้นฉบับ &amp; เกร็ดความรู้เพิ่มเติม</span>
+      <h2 class="text-xl sm:text-2xl font-bold text-[#E6EDF3] mt-1">กราฟต้นฉบับเปรียบเทียบทุเรียน (รัชดาภรณ์ 2549) กับ Leopold (1975)</h2>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div class="lg:col-span-6 bg-[#212631] p-4 rounded-xl border border-[#2A303C] space-y-2">
+        <a href="/images/sigmoid/image1.png" target="_blank" rel="noopener noreferrer">
+          <img src="/images/sigmoid/image1.png" alt="กราฟการเจริญพัฒนาผลทุเรียนหมอนทองเทียบกับ Sigmoid และ Double Sigmoid" class="w-full rounded-lg border border-[#2A303C]">
+        </a>
+        <p class="text-xs text-[#9AA4B2] text-center">คลิกที่ภาพเพื่อขยายขนาดเต็ม (ปรับปรุงจาก รัชดาภรณ์ จันทาศรี และคณะ, พ.ศ. 2549 และ Leopold, ค.ศ. 1975)</p>
+      </div>
+
+      <div class="lg:col-span-6 space-y-3">
+        <h3 class="font-bold text-base text-[#E6EDF3]">📝 เกร็ดความรู้เพิ่มเติม (*เพิ่มเติม)</h3>
+        <div class="bg-[#212631] p-4 rounded-xl border border-[#2A303C] text-xs sm:text-sm text-[#CBD5E1] leading-relaxed">
+          <strong class="text-[#60A5FA]">¹ เซลล์และเนื้อเยื่อ:</strong> เซลล์ คือ หน่วยย่อยของสิ่งมีชีวิต หลายๆ เซลล์รวมกันเป็นเนื้อเยื่อที่มีบทบาทในด้านต่างๆ เช่น เนื้อเยื่อที่ต่อไปจะพัฒนาเป็นตาใบหรือตาดอก หรือเนื้อเยื่อที่ต่อไปจะพัฒนาเป็นเกสรหรือรังไข่ในดอก และหลายๆ เนื้อเยื่อรวมกันเป็นส่วนต่างๆ ของพืช เช่น ใบ ดอก ผล
+        </div>
+        <div class="bg-[#212631] p-4 rounded-xl border border-[#2A303C] text-xs sm:text-sm text-[#CBD5E1] leading-relaxed">
+          <strong class="text-emerald-400">² ทำไมพืชต้องเปลี่ยนกลูโคสเป็นซูโครสก่อนเข้าท่อลำเลียง (Phloem):</strong> เนื่องจากน้ำตาลซูโครสละลายในน้ำได้ดีและมีความคงทนหรือคงสภาพในรูปน้ำตาลได้ดี ไม่ถูกเปลี่ยนเป็นสารอื่นก่อนถูกลำเลียงไปถึงใบอ่อน ดอก และผล
+        </div>
+        <div class="bg-[#212631] p-4 rounded-xl border border-[#2A303C] text-xs sm:text-sm text-[#9AA4B2] leading-relaxed">
+          <strong>³ หมายเหตุผู้เขียน:</strong> อัตราและเทคนิคการใส่ปุ๋ยไว้โอกาสหน้าจะเขียนเพิ่มเติม
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="bg-[#181B22] border-t border-[#2A303C] text-[#9AA4B2] py-6 mt-12 text-center text-xs">
+  <div class="max-w-7xl mx-auto px-4">
+    <p>การเจริญพัฒนาผลทุเรียน (Sigmoid or Double Sigmoid) — Interactive Visualization สำหรับ Deep Research Notes</p>
+  </div>
+</footer>
+
+<script>
+const weekData = [
+  { wk: 2, stage: 'ไข่นกกระทา (2 สัปดาห์)', circLabel: '~3.5 ซม.', circMid: 3.5, delta: '+3.5 ซม. (ตั้งต้น)', deltaVal: 3.5, focus: 'แบ่งเซลล์หนาแน่น ใช้ N + P เล็กน้อย + น้ำตาล + Ca + B', isSlow: false },
+  { wk: 4, stage: 'เท่าไข่ไก่ (4 สัปดาห์)', circLabel: '4–4.5 ซม.', circMid: 4.25, delta: '+0.75 ซม.', deltaVal: 0.75, focus: 'แบ่งเซลล์เปลือกและหนามต่อเนื่อง ขยายเซลล์ยังต่ำ', isSlow: false },
+  { wk: 6, stage: 'ระยะ 6 สัปดาห์', circLabel: '~5.5 ซม.', circMid: 5.5, delta: '+1.25 ซม.', deltaVal: 1.25, focus: 'ปลายเฟสแบ่งเซลล์ช่วงแรก เตรียมเข้าสู่ระยะไข่ห่าน', isSlow: false },
+  { wk: 8, stage: 'ระยะ 8 สัปดาห์ (ไข่ห่าน)', circLabel: '11–12 ซม.', circMid: 11.5, delta: '+6.0 ซม.', deltaVal: 6.0, focus: 'เริ่มขยายเซลล์มากขึ้น ต้องเพิ่มปริมาณน้ำและปุ๋ย/ความถี่', isSlow: false },
+  { wk: 10, stage: 'ระยะ 10 สัปดาห์', circLabel: '15–16 ซม.', circMid: 15.5, delta: '+4.0 ซม.', deltaVal: 4.0, focus: 'ผลขยายต่อเนื่องด้วยแรงดันน้ำและธาตุอาหาร', isSlow: false },
+  { wk: 12, stage: 'ระยะ 12 สัปดาห์ (1.2–1.5 กก.)', circLabel: '~20 ซม.', circMid: 20.0, delta: '+4.5 ซม.', deltaVal: 4.5, focus: 'เข้าสู่จุดชะลอตัวสั้นๆ ~2 สัปดาห์', isSlow: true },
+  { wk: 14, stage: 'ระยะ 12–14 สัปดาห์ (จุดชะลอตัว)', circLabel: '22–23 ซม.', circMid: 22.5, delta: '+2.5 ซม. (ชะลอตัว!)', deltaVal: 2.5, focus: 'พัฒนาเอ็มบริโอและเอ็นโดสเปิร์ม เพื่อการสร้างเนื้อ', isSlow: true },
+  { wk: 16, stage: 'ระยะ 16 สัปดาห์', circLabel: '32–35 ซม.', circMid: 33.5, delta: '+11.0 ซม. (เร่งตัว)', deltaVal: 11.0, focus: 'ลำเลียงซูโครส กรดอะมิโน น้ำ K⁺ + คุม Ca/B กันไส้ดำ/ซึม', isSlow: false },
+  { wk: 18, stage: 'ระยะ 18 สัปดาห์ (ใกล้เก็บเกี่ยว)', circLabel: '60–70+ ซม.', circMid: 65.0, delta: '+31.5 ซม. (ก้าวกระโดด!)', deltaVal: 31.5, focus: 'ขนาดเพิ่ม >2 เท่าจากสัปดาห์ 14 ปรับ K สูงขึ้นถ้าฝนชุก', isSlow: false }
+];
+
+let growthChart = null;
+let rateChart = null;
+let compareChart = null;
+
+function updateWeekInspector() {
+  const idx = parseInt(document.getElementById('wk-slider').value);
+  const d = weekData[idx];
+  document.getElementById('wk-badge').textContent = `สัปดาห์ที่ ${d.wk}${d.isSlow ? ' (ช่วงชะลอตัว Double Sigmoid)' : ''}`;
+  document.getElementById('wk-badge').className = d.isSlow
+    ? 'px-3 py-1 rounded-full bg-amber-500 text-slate-950 text-xs font-bold'
+    : 'px-3 py-1 rounded-full bg-[#2563EB] text-white text-xs font-bold';
+  document.getElementById('wk-stage').textContent = d.stage;
+  document.getElementById('wk-circ').textContent = d.circLabel;
+  document.getElementById('wk-delta').textContent = d.delta;
+  document.getElementById('wk-delta').className = d.isSlow ? 'font-bold text-amber-400 mt-1' : 'font-bold text-emerald-400 mt-1';
+  document.getElementById('wk-focus').textContent = d.focus;
+
+  if (growthChart) {
+    growthChart.data.datasets[0].pointRadius = weekData.map((_, i) => i === idx ? 9 : 5);
+    growthChart.data.datasets[0].pointBackgroundColor = weekData.map((w, i) => i === idx ? '#F59E0B' : (w.isSlow ? '#FBBF24' : '#60A5FA'));
+    growthChart.update();
+  }
+  if (rateChart) {
+    rateChart.data.datasets[0].backgroundColor = weekData.map((w, i) => i === idx ? '#60A5FA' : (w.isSlow ? '#F59E0B' : '#10B981'));
+    rateChart.update();
+  }
+}
+
+function setCompareMode(mode) {
+  ['both', 'sigmoid', 'double'].forEach(m => {
+    document.getElementById('cmp-' + m).className = m === mode
+      ? 'px-3 py-1.5 rounded-lg text-xs font-bold border tab-active transition'
+      : 'px-3 py-1.5 rounded-lg text-xs font-bold border tab-inactive transition';
+  });
+  if (compareChart) {
+    compareChart.data.datasets[0].hidden = mode === 'double';
+    compareChart.data.datasets[1].hidden = mode === 'sigmoid';
+    compareChart.update();
+  }
+}
+
+function selectCropCycle(crop) {
+  document.getElementById('crop-durian').className = crop === 'durian'
+    ? 'flex-1 py-2 px-3 rounded-lg text-xs font-bold border tab-active transition'
+    : 'flex-1 py-2 px-3 rounded-lg text-xs font-bold border tab-inactive transition';
+  document.getElementById('crop-pomelo').className = crop === 'pomelo'
+    ? 'flex-1 py-2 px-3 rounded-lg text-xs font-bold border tab-active transition'
+    : 'flex-1 py-2 px-3 rounded-lg text-xs font-bold border tab-inactive transition';
+
+  const spanText = crop === 'durian' ? 'อายุผล ~4 เดือน (แบ่งครึ่ง ~2 เดือน)' : 'อายุผล ~6.5–7 เดือน (แบ่งครึ่ง ~3.25–3.5 เดือน)';
+  document.getElementById('crop-cycle-box').innerHTML = `
+    <div class="text-xs font-semibold text-[#60A5FA]">${spanText}</div>
+    <div class="bg-[#181B22] p-3.5 rounded-xl border border-[#2A303C] space-y-1">
+      <div class="font-bold text-[#E6EDF3]">1. ครึ่งทางแรกของช่วงอายุพัฒนาผล</div>
+      <p class="text-[#CBD5E1] text-xs leading-relaxed">
+        ใช้สูตรโยกหน้าสูง-หลังสูง (<strong class="text-[#60A5FA]">3:1:3 / 2:1:2</strong> เช่น 22-4-22, 21-3-21, 10-3-10, 19-9-19) หรือโยกหลังสูงกว่าหน้าเล็กน้อย (<strong class="text-[#60A5FA]">3:1:4</strong> เช่น 15-5-20, 15-7-18)
+      </p>
+    </div>
+    <div class="bg-[#181B22] p-3.5 rounded-xl border border-[#2A303C] space-y-1">
+      <div class="font-bold text-[#E6EDF3]">2. ครึ่งทางหลังของช่วงอายุพัฒนาผล</div>
+      <p class="text-[#CBD5E1] text-xs leading-relaxed">
+        ใช้สูตรโยกหลังสูงกว่าหน้า (<strong class="text-emerald-400">3:1:5, 3:1:6, 3:1:7</strong> เช่น 15-5-25) และหากช่วงก่อนเก็บเกี่ยวมีฝนตกชุกใช้ <strong class="text-amber-400">15-5-35 หรือ 14-7-35</strong>
+      </p>
+    </div>
+  `;
+}
+
+const physioStages = [
+  {
+    title: 'ระยะที่ 1: หลังดอกบานถึง 6–8 สัปดาห์ (ไข่ไก่–ไข่ห่าน)',
+    summary: 'การพัฒนาขนาดผลเป็นไปอย่างช้าๆ เป็นระยะที่มีการแบ่งเซลล์จำนวนมาก (เพิ่มจำนวนเซลล์) แต่การขยายขนาดของแต่ละเซลล์ยังต่ำ ผนังรังไข่ชั้นนอกพัฒนาเป็นเปลือกนอกและหนาม ส่วนผนังรังไข่ชั้นในพัฒนาเป็นเปลือกใน',
+    nutrients: [
+      'ไนโตรเจน (N): ใช้พอสมควรเพื่อการแบ่งเซลล์ (กรดอะมิโน-โปรตีน → สังเคราะห์ DNA และ RNA)',
+      'ฟอสฟอรัส (P): ใช้ในรูปฟอสเฟตปริมาณเล็กน้อย เพื่อเชื่อมสาย DNA และ RNA',
+      'น้ำตาล + แคลเซียม (Ca) + โบรอน (B): ต้องการสูงเพื่อสร้างเซลลูโลส เฮมิเซลลูโลส และเพกติน ช่วยคงรูปและยืดหยุ่นผนังเซลล์'
+    ],
+    warning: 'เน้นสร้าง "จำนวนเซลล์ตั้งต้น" และความแข็งแรง-ยืดหยุ่นของผนังเซลล์รองรับการขยายตัวในระยะถัดไป'
+  },
+  {
+    title: 'ระยะที่ 2: หลังดอกบาน 8–12 สัปดาห์',
+    summary: 'เริ่มมีการขยายขนาดของเซลล์มากขึ้นระดับหนึ่ง โดยปกติผลทุเรียนหมอนทองอายุหลังดอกบาน 12 สัปดาห์สามารถขยายผลจนมีน้ำหนักได้ราว 1.2–1.5 กก. (โดยประมาณ)',
+    nutrients: [
+      'ตั้งแต่อายุผล 7–8 สัปดาห์เป็นต้นไป จำเป็นต้องเพิ่มปริมาณน้ำ ปริมาณปุ๋ย หรือเพิ่มความถี่ในการใส่ปุ๋ย',
+      'เลือกสัดส่วน N:P:K ให้สอดคล้องกับระดับโพแทสเซียมในดิน (ดูตัวเลือกในส่วนที่ 4)'
+    ],
+    warning: 'อย่าปล่อยให้น้ำและปุ๋ยขาดช่วงตั้งแต่อายุ 7–8 สัปดาห์ เพราะผลเริ่มเข้าสู่การเพิ่มมวลน้ำหนักอย่างรวดเร็ว'
+  },
+  {
+    title: 'ระยะที่ 3: หลังดอกบาน 12–14 สัปดาห์ (จุดชะลอตัว Double Sigmoid)',
+    summary: 'เป็นช่วงระยะสั้นๆ ราว 2 สัปดาห์ที่อัตราการขยายขนาดผลจะช้าลงหรือชะลอตัว (เส้นรอบวงเพิ่มราว 2–3 ซม.) ซึ่งเป็นระยะสำคัญที่ผลทุเรียนพัฒนาส่วนของ "เอ็มบริโอ (Embryo) และเอ็นโดสเปิร์ม (Endosperm)" เพื่อเตรียมการสร้างเนื้อ',
+    nutrients: [
+      'ช่วงเปลี่ยนผ่านจากระยะแบ่งตัว-สร้างโครงสร้างเมล็ด เข้าสู่ระยะอัดขยายเนื้อและขนาดผลเต็มที่',
+      'เตรียมปรับสูตรปุ๋ยเข้าสู่โหมดครึ่งทางหลัง (โยกหลังสูง เช่น 15-5-25) เมื่อเข้าสัปดาห์ที่ 14+'
+    ],
+    warning: 'การที่ขนาดภายนอกโตช้าลงในช่วงสัปดาห์ที่ 12–14 ไม่ใช่ความผิดปกติ แต่เป็นธรรมชาติของกราฟ Double Sigmoid ในทุเรียน'
+  },
+  {
+    title: 'ระยะที่ 4: หลังดอกบาน 15 สัปดาห์ขึ้นไป (ขยายขนาดก้าวกระโดด)',
+    summary: 'ขนาดผลเพิ่มขึ้นมากกว่าเท่าตัวสู่เส้นรอบวง 60–70+ ซม. ในสัปดาห์ที่ 18 มีการลำเลียงสารอินทรีย์ (น้ำตาลซูโครส, กรดอะมิโน) และธาตุอาหารจากใบแก่เข้าสู่ท่อลำเลียงอาหาร (Phloem) เข้าสู่ผลเพื่อแบ่งเซลล์และขยายขนาดพร้อมกัน',
+    nutrients: [
+      'โพแทสเซียม (K) และน้ำ: เป็นตัวการสำคัญในการลำเลียงสารเข้าสู่ผล และสร้างแรงดันน้ำภายในเซลล์ให้พองโต',
+      'แคลเซียม (Ca) และโบรอน (B): จำเป็นต่อความแข็งแรงและความยืดหยุ่นของผนังเซลล์ระหว่างที่น้ำไหลเข้าขยายเซลล์'
+    ],
+    warning: '⚠️ หากระยะนี้ขาดแคลเซียมหรือโบรอน ผนังเซลล์จะขาดความแข็งแรงและยืดหยุ่น ทำให้เกิดอาการ "ไส้ดำ เมล็ดดำ ไส้ซึม หรือก้นผลเน่า" ได้'
+  }
+];
+
+function selectPhysio(idx) {
+  [0, 1, 2, 3].forEach(i => {
+    const el = document.getElementById('phy-' + i);
+    const lbl = el.querySelector('div:first-child');
+    if (i === idx) {
+      el.className = 'stage-card text-left p-4 rounded-xl border-2 border-[#60A5FA] bg-blue-950/35';
+      lbl.className = 'text-xs font-bold text-[#60A5FA]';
+    } else {
+      el.className = 'stage-card text-left p-4 rounded-xl border border-[#2A303C] bg-[#212631]';
+      lbl.className = 'text-xs font-bold text-[#9AA4B2]';
+    }
+  });
+
+  const s = physioStages[idx];
+  document.getElementById('physio-detail').innerHTML = `
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div class="lg:col-span-7 space-y-3">
+        <h3 class="text-lg font-bold text-[#60A5FA]">${s.title}</h3>
+        <p class="text-sm text-[#CBD5E1] leading-relaxed">${s.summary}</p>
+        <div class="bg-[#181B22] p-4 rounded-xl border border-[#2A303C] space-y-2">
+          <div class="text-xs font-bold uppercase text-[#9AA4B2]">ความต้องการธาตุอาหารและกลไกหลัก</div>
+          <ul class="space-y-1.5 text-xs sm:text-sm text-[#CBD5E1] list-disc pl-4">
+            ${s.nutrients.map(n => `<li>${n}</li>`).join('')}
+          </ul>
+        </div>
+      </div>
+      <div class="lg:col-span-5 flex flex-col justify-center">
+        <div class="bg-amber-950/35 border-l-4 border-amber-500 p-5 rounded-r-xl space-y-2">
+          <div class="text-xs font-bold uppercase text-amber-400">📌 จุดสำคัญหน้าแปลง</div>
+          <p class="text-sm text-[#CBD5E1] leading-relaxed">${s.warning}</p>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+let currentSoil = 'med';
+let currentAge = 'early';
+
+const soilMatrix = {
+  low: {
+    label: 'ดินมี K ต่ำ (ดินทราย, ดินร่วนปนทราย, ดินเหนียวปนดินทราย)',
+    early: { formula: '15-5-25', detail: 'ดินเก็บกักโพแทสเซียมได้น้อย จึงควรใช้ปุ๋ยสูตรโยกหลังสูงตั้งแต่ช่วงแรกหลังดอกบานถึง 12–13 สัปดาห์' },
+    late: { formula: '15-5-25', detail: 'อายุ 14 สัปดาห์ขึ้นไป เพิ่มปริมาณน้ำและปุ๋ยด้วยสูตรโยกหลังสูง 15-5-25 เพื่อรองรับการขยายขนาดผลก้าวกระโดด' },
+    rain: { formula: '15-5-35, 14-7-35 หรือ 14-10-30', detail: 'เมื่อมีฝนตกชุกช่วง 14 สัปดาห์ขึ้นไป พืชได้รับ N จากฝนสูง ต้องปรับสูตรโยกหลังให้สูงขึ้นมากเพื่อดึงน้ำตาลเข้าผล' }
+  },
+  med: {
+    label: 'ดินมี K ปานกลาง (ดินร่วน, ดินทรายปนดินร่วน, ดินลูกรัง, ดินเหนียวปนดินร่วน)',
+    early: { formula: '15-5-20 (สัดส่วน 3:1:4)', detail: 'ช่วงหลังดอกบานถึง 12–13 สัปดาห์ ใช้ปุ๋ยสูตรโยกหลังเล็กน้อย 15-5-20 ให้สมดุลทั้งแบ่งเซลล์และขยายผล' },
+    late: { formula: '15-5-25', detail: 'อายุ 14 สัปดาห์ขึ้นไป ปรับเป็นสูตรโยกหลังสูง 15-5-25 พร้อมเพิ่มความถี่การให้น้ำและปุ๋ย' },
+    rain: { formula: '15-5-35, 14-7-35 หรือ 14-10-30', detail: 'หากฝนตกชุกช่วง 14 สัปดาห์ขึ้นไป ปรับสูตรโยกหลังสูงพิเศษเพื่อคานไนโตรเจนจากน้ำฝน' }
+  },
+  high: {
+    label: 'ดินมี K สูง (ดินทราย/ดินร่วนปนดินเหนียว, ดินเหนียว)',
+    early: { formula: '20-8-20, 21-3-21, 22-4-22 หรือ 21-7-18', detail: 'เนื่องจากดินเดิมมีโพแทสเซียมสูงอยู่แล้ว ช่วงแรกถึง 12–13 สัปดาห์ให้ใช้สูตรโยกหน้า-โยกหลังเท่ากันหรือใกล้เคียงกัน' },
+    late: { formula: '15-5-20', detail: 'อายุ 14 สัปดาห์ขึ้นไปในดิน K สูง ให้ปรับมาใช้ปุ๋ยสูตรโยกหลังระดับ 15-5-20 ก็เพียงพอ' },
+    rain: { formula: '15-5-35, 14-7-35 หรือ 14-10-30', detail: 'กรณีฝนตกชุกช่วงผลอายุ 14 สัปดาห์ขึ้นไป ควรปรับสูตรปุ๋ยโยกหลังให้สูงขึ้นเพื่อคุมคุณภาพเนื้อ' }
+  }
+};
+
+function setSoilChoice(s) {
+  currentSoil = s;
+  ['low', 'med', 'high'].forEach(k => {
+    document.getElementById('soil-' + k).className = k === s
+      ? 'w-full text-left px-3.5 py-2.5 rounded-lg text-xs sm:text-sm font-medium border tab-active transition'
+      : 'w-full text-left px-3.5 py-2.5 rounded-lg text-xs sm:text-sm font-medium border tab-inactive transition';
+  });
+  renderSoilRec();
+}
+
+function setAgeChoice(a) {
+  currentAge = a;
+  ['early', 'late', 'rain'].forEach(k => {
+    document.getElementById('age-' + k).className = k === a
+      ? 'w-full text-left px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium border tab-active transition'
+      : 'w-full text-left px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium border tab-inactive transition';
+  });
+  renderSoilRec();
+}
+
+function renderSoilRec() {
+  const s = soilMatrix[currentSoil];
+  const r = s[currentAge];
+  document.getElementById('soil-rec-box').innerHTML = `
+    <div class="text-xs text-[#60A5FA] font-bold">สูตรปุ๋ยแนะนำสำหรับเงื่อนไขที่เลือก:</div>
+    <div class="text-lg font-bold text-[#E6EDF3]">${r.formula}</div>
+    <p class="text-xs text-[#CBD5E1] leading-relaxed">${r.detail}</p>
+  `;
+}
+
+function initCharts() {
+  Chart.defaults.color = '#9AA4B2';
+  Chart.defaults.borderColor = '#2A303C';
+
+  growthChart = new Chart(document.getElementById('durianGrowthChart').getContext('2d'), {
+    type: 'line',
+    data: {
+      labels: weekData.map(w => w.wk + ' สัปดาห์'),
+      datasets: [{
+        label: 'เส้นรอบวงผลทุเรียน (ซม.)',
+        data: weekData.map(w => w.circMid),
+        borderColor: '#60A5FA',
+        backgroundColor: 'rgba(96, 165, 250, 0.14)',
+        pointBackgroundColor: weekData.map(w => w.isSlow ? '#FBBF24' : '#60A5FA'),
+        pointRadius: 5,
+        fill: true,
+        tension: 0.35
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: (ctx) => ` ${weekData[ctx.dataIndex].circLabel} (${weekData[ctx.dataIndex].stage})`
+          }
+        }
+      },
+      scales: {
+        x: { grid: { color: '#2A303C' }, ticks: { color: '#CBD5E1' } },
+        y: { min: 0, max: 72, grid: { color: '#2A303C' }, ticks: { color: '#9AA4B2' }, title: { display: true, text: 'เส้นรอบวงผล (ซม.)', color: '#9AA4B2' } }
+      }
+    }
+  });
+
+  rateChart = new Chart(document.getElementById('growthRateChart').getContext('2d'), {
+    type: 'bar',
+    data: {
+      labels: weekData.map(w => 'wk ' + w.wk),
+      datasets: [{
+        label: 'อัตราเพิ่มเส้นรอบวง (ซม./2 สัปดาห์)',
+        data: weekData.map(w => w.deltaVal),
+        backgroundColor: weekData.map(w => w.isSlow ? '#F59E0B' : '#10B981'),
+        borderRadius: 6
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { color: '#2A303C' }, ticks: { color: '#CBD5E1' } },
+        y: { min: 0, grid: { color: '#2A303C' }, ticks: { color: '#9AA4B2' }, title: { display: true, text: 'ส่วนเพิ่ม (ซม.)', color: '#9AA4B2' } }
+      }
+    }
+  });
+
+  const tLabels = ['0', '2', '4', '6', '8', '10', '12', '14', '16', '18'];
+  compareChart = new Chart(document.getElementById('sigmoidCompareChart').getContext('2d'), {
+    type: 'line',
+    data: {
+      labels: tLabels.map(x => x + ' สัปดาห์'),
+      datasets: [
+        {
+          label: 'Sigmoid รูป S เดี่ยว (เช่น แอปเปิล)',
+          data: [2, 6, 18, 42, 70, 88, 96, 99, 100, 100],
+          borderColor: '#38BDF8',
+          backgroundColor: '#38BDF8',
+          borderWidth: 2.5,
+          tension: 0.4,
+          pointRadius: 3
+        },
+        {
+          label: 'Double Sigmoid รูป S สองตัวซ้อน (เช่น เชอร์รี่ / ทุเรียน)',
+          data: [2, 5, 11, 22, 34, 41, 44, 47, 74, 100],
+          borderColor: '#F59E0B',
+          backgroundColor: '#F59E0B',
+          borderWidth: 3,
+          tension: 0.35,
+          pointRadius: 3
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'bottom', labels: { color: '#CBD5E1' } }
+      },
+      scales: {
+        x: { grid: { color: '#2A303C' }, ticks: { color: '#CBD5E1' } },
+        y: { min: 0, max: 105, grid: { color: '#2A303C' }, ticks: { color: '#9AA4B2' }, title: { display: true, text: 'ขนาดผลสัมพัทธ์ (% ของขนาดเต็มที่)', color: '#9AA4B2' } }
+      }
+    }
+  });
+}
+
+function scrollToSection(id) {
+  document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  initCharts();
+  updateWeekInspector();
+  selectCropCycle('durian');
+  selectPhysio(0);
+  renderSoilRec();
+});
+</script>
+</body>
+</html>

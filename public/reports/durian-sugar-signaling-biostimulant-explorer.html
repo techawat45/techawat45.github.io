@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>การสังเคราะห์งานวิจัย: สัญญาณน้ำตาลและสารชีวกระตุ้นในทุเรียน</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  body {
+    font-family: 'Noto Sans Thai', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background-color: #111318;
+    color: #E6EDF3;
+  }
+  .chart-container {
+    position: relative;
+    width: 100%;
+    max-width: 650px;
+    margin-left: auto;
+    margin-right: auto;
+    height: 320px;
+    max-height: 400px;
+  }
+  @media (min-width: 768px) {
+    .chart-container {
+      height: 360px;
+    }
+  }
+  .tab-active {
+    background-color: #2563EB;
+    color: #FFFFFF;
+    border-color: #2563EB;
+  }
+  .tab-inactive {
+    background-color: #212631;
+    color: #9AA4B2;
+    border-color: #2A303C;
+  }
+  .tab-inactive:hover {
+    background-color: #282F3D;
+    color: #E6EDF3;
+    border-color: #60A5FA;
+  }
+  .pathway-node {
+    transition: all 0.25s ease;
+  }
+  .pathway-node:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px -3px rgba(96, 165, 250, 0.16);
+  }
+</style>
+</head>
+<body class="antialiased selection:bg-blue-500/30 selection:text-blue-100">
+
+<!-- Theme: Dark Blue-Minimal matching Deep Research Notes (#111318 background, #181B22 cards, #212631 muted surfaces, #2A303C borders, #2563EB / #60A5FA primary blue, semantic emerald/amber/rose status indicators) -->
+
+<!-- Application Structure Plan: 
+The SPA is structured into 5 thematic, task-oriented exploration modules rather than a rigid linear reading of chapters, designed for agronomists, researchers, and advanced durian growers to move from fundamental biochemistry to actionable orchard decision-making:
+1. Executive Overview & Mass-Balance Reality Check: Establishes the core paradigm shift (Signaling Molecule vs. Bulk Energy) with interactive mass-balance metrics and an Osmotic Potential/Molarity simulator.
+2. Cellular Signaling & Durian Specificity Explorer: Interactive pathway map of the 5 sugar-sensing systems (T6P-SnRK1, BRC1, HXK1, TOR, cwINV) paired with a species-comparison toggle (Durian [Sucrose-translocating] vs. Apple [Sorbitol-translocating]) and evidence-level badges.
+3. Orchard Operations & Source-Sink Simulator: Interactive stage-by-stage management guide (Floral Induction, Bud Burst/Awakening, Pollination/Fruit Set, Young Leaf Flush Conflict, Post-Harvest Recovery) showing tank-mix mechanisms, physiological traps (e.g., TOR activation on young leaves, GA3 spike), and spray targeting rules.
+4. Physicochemical & Nutrient Transport Lab: Interactive Point of Deliquescence (POD / RH0) visualizer showing why D-Sorbitol prevents 13-0-46 salt burn in dry wind, plus a Boron-Sorbitol Molar Stoichiometry calculator revealing the 2:1 complexation gap in field recipes.
+5. Pathogen Risk Matrix & Reference Directory: Interactive comparative matrix evaluating D-Sorbitol, Sucrose, Dextrose, and D-Mannitol across Phytophthora palmivora, Colletotrichum gloeosporioides, and Sooty Mold, followed by a searchable/filterable academic bibliography.
+-->
+
+<!-- Visualization & Content Choices:
+1. Mass Balance & Osmotic Potential Chart (Bar + Line Dual Axis / Grouped Bar via Chart.js Canvas): Compares daily durian carbon demand (500-1,000 g) vs. foliar uptake (0.23-2.70 g) alongside Molarity (mM) and Osmotic Potential (-MPa) across D-Sorbitol, Dextrose, and 13-0-46. Justification: Visually proves the "Signaling, Not Energy" thesis immediately.
+2. Interactive 5-Pathway Cellular Network (HTML/CSS/Tailwind Grid + JS State Inspector): Users click any of the 5 sensors (T6P-SnRK1, BRC1, HXK1, TOR, cwINV) to inspect triggers, downstream genes (DzFT, CycD3, rbcS), durian-specific evidence, and practical spray warnings. NO SVG/Mermaid used.
+3. Point of Deliquescence (POD) & Salt-Burn Risk Chart (Horizontal Bar Chart via Chart.js Canvas): Compares RH0 thresholds of D-Sorbitol (72.5%), Sucrose (85%), Dextrose (88%), 13-0-46 (95%), 0-52-34 (97%), and D-Mannitol (97.7%) against a user-adjustable Orchard Relative Humidity slider. Justification: Dynamically demonstrates deliquescence lowering and crystallization burn risk.
+4. Boron-Sorbitol Stoichiometry Calculator (Interactive JS Sliders + Visual Ratio Meter): Calculates mM of B and Sorbitol in a 200L tank and flags when the ratio falls below the 2:1 [B(Sorbitol)2]- complex threshold.
+5. Pathogen Risk & Sugar Comparison Matrix (Interactive Filterable Cards & Radar/Bar Comparison via Chart.js Canvas): Evaluates fungal proliferation risks (Phytophthora, Anthracnose, Sooty Mold) and physiological safety across the 4 sugars.
+-->
+
+<!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+<header class="bg-[#181B22] text-[#E6EDF3] border-b border-[#2A303C]">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div>
+        <div class="flex items-center gap-2 text-[#60A5FA] text-xs font-semibold uppercase tracking-wider">
+          <span>🌿 Plant Physiology & Biochemistry Synthesis</span>
+          <span>•</span>
+          <span>Durio zibethinus Murr.</span>
+        </div>
+        <h1 class="text-xl sm:text-2xl font-bold tracking-tight mt-0.5 text-[#E6EDF3]">
+          น้ำตาลและน้ำตาลแอลกอฮอล์อัตราต่ำในทุเรียน: โมเลกุลส่งสัญญาณ & สารชีวกระตุ้น
+        </h1>
+      </div>
+      <nav class="flex flex-wrap gap-1.5 text-xs sm:text-sm" id="main-nav">
+        <button onclick="scrollToSection('sec-mass')" class="px-3 py-1.5 rounded-lg bg-[#212631] hover:bg-[#2563EB] hover:text-white border border-[#2A303C] text-[#E6EDF3] transition font-medium">1. สมดุลมวลสาร</button>
+        <button onclick="scrollToSection('sec-signaling')" class="px-3 py-1.5 rounded-lg bg-[#212631] hover:bg-[#2563EB] hover:text-white border border-[#2A303C] text-[#E6EDF3] transition font-medium">2. กลไกระดับเซลล์</button>
+        <button onclick="scrollToSection('sec-orchard')" class="px-3 py-1.5 rounded-lg bg-[#212631] hover:bg-[#2563EB] hover:text-white border border-[#2A303C] text-[#E6EDF3] transition font-medium">3. การจัดการหน้าสวน</button>
+        <button onclick="scrollToSection('sec-physics')" class="px-3 py-1.5 rounded-lg bg-[#212631] hover:bg-[#2563EB] hover:text-white border border-[#2A303C] text-[#E6EDF3] transition font-medium">4. ฟิสิกส์ & ธาตุอาหาร</button>
+        <button onclick="scrollToSection('sec-disease')" class="px-3 py-1.5 rounded-lg bg-[#212631] hover:bg-[#2563EB] hover:text-white border border-[#2A303C] text-[#E6EDF3] transition font-medium">5. ความเสี่ยงโรค & ตารางสรุป</button>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-12">
+
+  <!-- Hero Summary & Evidence Disclaimer -->
+  <section class="bg-[#181B22] rounded-2xl border border-[#2A303C] p-6 sm:p-8 shadow-sm">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+      <div class="lg:col-span-8 space-y-4">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-950/50 border border-blue-500/30 text-[#60A5FA] text-xs font-semibold">
+          <span>🔬 ข้อเท็จจริงทางวิชาการ (Scientific Core Synthesis)</span>
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-bold text-[#E6EDF3] leading-snug">
+          ไม่ใช่ "แหล่งพลังงานคาร์บอน" ทดแทนการสังเคราะห์แสง แต่คือ "กุญแจรหัสสัญญาณและฟิสิกส์ผิวสัมผัส"
+        </h2>
+        <p class="text-[#CBD5E1] leading-relaxed text-base">
+          การฉีดพ่นน้ำตาลหรือน้ำตาลแอลกอฮอล์ในอัตราต่ำมาก (<strong class="text-[#E6EDF3]">0.05%–0.5% w/v</strong> หรือ D-Sorbitol 30% อัตรา 250–300 มล./น้ำ 200 ลิตร) ให้เนื้อน้ำตาลที่ดูดซึมเข้าต้นทุเรียนโตเต็มวัยจริงเพียง <strong class="text-[#E6EDF3]">0.23–2.70 กรัม/ต้น</strong> คิดเป็นเพียง <strong class="text-[#E6EDF3]">0.045%–0.54%</strong> ของพลังงานหายใจขั้นต่ำต่อวัน (500–1,000 กรัม/ต้น/วัน) บทบาทที่แท้จริงจึงเกิดจากความเข้มข้นระดับมิลลิโมลาร์ต่ำ (2–15 mM) ที่ควบคุมเซนเซอร์พลังงานเซลล์ ร่วมกับคุณสมบัติทางฟิสิกส์ในการอุ้มความชื้นลดจุดชื้นเหลว (POD) และนำพาธาตุอาหาร
+        </p>
+        <div class="bg-amber-950/30 border-l-4 border-amber-500 p-4 rounded-r-xl text-sm text-[#CBD5E1]">
+          <strong class="text-amber-300">ขอบเขตหลักฐานทางอณูชีววิทยาในทุเรียน:</strong> ทุเรียนเป็นพืชกลุ่มลำเลียง <strong class="text-[#E6EDF3]">ซูโครส (Sucrose-translocating species)</strong> มีเมแทบอไลต์สัญญาณ T6P ยีนดอก <em>DzFT</em> และเอนไซม์ Invertase / NAD-SDH พื้นฐาน แต่ยังไม่มีงานวิจัย Peer-reviewed ที่พ่น D-Sorbitol อัตราต่ำในทุเรียนแล้ววัดระดับยีน <em>BRC1</em> หรือ <em>FT</em> ในตาดอกใต้เปลือกโดยตรง บทบาท Signaling ของ D-Sorbitol ในทุเรียนจึงจัดเป็น <strong class="text-[#E6EDF3]">"สมมติฐานข้ามชนิดพืช (Cross-Crop Working Hypothesis)"</strong> ขณะที่บทบาททางฟิสิกส์และเคมีสารละลายมีหลักฐานยืนยันชัดเจน
+        </div>
+      </div>
+      <div class="lg:col-span-4 grid grid-cols-2 gap-3">
+        <div class="bg-[#212631] border border-[#2A303C] p-4 rounded-xl text-center">
+          <div class="text-xs text-[#9AA4B2] font-medium">ความต้องการหายใจ/วัน</div>
+          <div class="text-2xl font-bold text-[#60A5FA] mt-1">500–1,000</div>
+          <div class="text-xs text-[#9AA4B2] mt-0.5">กรัมกลูโคส / ต้น</div>
+        </div>
+        <div class="bg-[#212631] border border-[#2A303C] p-4 rounded-xl text-center">
+          <div class="text-xs text-[#9AA4B2] font-medium">น้ำตาลซึมเข้าต้นจริง</div>
+          <div class="text-2xl font-bold text-amber-400 mt-1">0.23–2.70</div>
+          <div class="text-xs text-[#9AA4B2] mt-0.5">กรัม / ต้น (5%–30% uptake)</div>
+        </div>
+        <div class="bg-[#212631] border border-[#2A303C] p-4 rounded-xl text-center">
+          <div class="text-xs text-[#9AA4B2] font-medium">ความเข้มข้นระดับสัญญาณ</div>
+          <div class="text-2xl font-bold text-emerald-400 mt-1">2–15 mM</div>
+          <div class="text-xs text-[#9AA4B2] mt-0.5">ไม่เกิด Plasmolysis</div>
+        </div>
+        <div class="bg-[#212631] border border-[#2A303C] p-4 rounded-xl text-center">
+          <div class="text-xs text-[#9AA4B2] font-medium">จุดชื้นเหลว D-Sorbitol</div>
+          <div class="text-2xl font-bold text-sky-400 mt-1">72.5% RH</div>
+          <div class="text-xs text-[#9AA4B2] mt-0.5">ต่ำกว่า 13-0-46 (95% RH)</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 1: MASS BALANCE & OSMOTIC POTENTIAL -->
+  <section id="sec-mass" class="bg-[#181B22] rounded-2xl border border-[#2A303C] p-6 sm:p-8 shadow-sm space-y-6">
+    <div class="border-b border-[#2A303C] pb-4">
+      <span class="text-xs font-bold uppercase tracking-wider text-[#60A5FA]">ส่วนที่ 1 • สมดุลมวลสารและฟิสิกส์สารละลาย</span>
+      <h2 class="text-xl sm:text-2xl font-bold text-[#E6EDF3] mt-1">ทำไมน้ำตาลพ่นทางใบ 90 กรัม/ถัง จึงทำงานได้โดยไม่เป็นแหล่งพลังงาน?</h2>
+      <p class="text-[#9AA4B2] text-sm sm:text-base mt-2">
+        ส่วนนี้จำลองการคำนวณสมดุลมวลสาร (Mass Balance) เปรียบเทียบปริมาณคาร์โบไฮเดรตที่ต้นทุเรียนต้องการต่อวันกับปริมาณน้ำตาลที่ซึมผ่านรูพรุนคิวติเคิล (Aqueous Pores ขนาด 0.45 nm) พร้อมแสดงค่าความเข้มข้นเชิงโมลาร์ (mM) และศักย์ออสโมซิส (Ψs ที่ 30°C) ของสูตรพ่นยอดนิยม เพื่อพิสูจน์ว่าสารละลายอัตราต่ำอยู่ในช่วงกระตุ้นตัวรับสัญญาณโดยไม่ดึงน้ำออกจากเซลล์
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div class="lg:col-span-5 space-y-4">
+        <div class="bg-[#212631] p-5 rounded-xl border border-[#2A303C] space-y-4">
+          <h3 class="font-bold text-[#E6EDF3] flex items-center gap-2">
+            <span>🧮 เครื่องคำนวณการดูดซึมและแรงดันออสโมซิสในถัง 200 ลิตร</span>
+          </h3>
+          <div>
+            <label class="block text-xs font-semibold text-[#9AA4B2] mb-1">เลือกสารละลายในถังพ่น 200 ลิตร:</label>
+            <select id="solute-select" onchange="updateMassSimulator()" class="w-full rounded-lg border border-[#2A303C] bg-[#181B22] px-3 py-2 text-sm font-medium text-[#E6EDF3] focus:outline-none focus:ring-2 focus:ring-[#60A5FA]">
+              <option value="sorbitol_300">D-Sorbitol 30% w/v — 300 มล. (เนื้อบริสุทธิ์ 90 กรัม)</option>
+              <option value="sorbitol_600">D-Sorbitol 30% w/v — 600 มล. (สูตรจับคู่โบรอน 180 กรัม)</option>
+              <option value="sucrose_250">Sucrose (น้ำตาลทราย) — 250 กรัม</option>
+              <option value="dextrose_300">Dextrose Monohydrate — 300 กรัม</option>
+              <option value="dextrose_500">Dextrose Monohydrate — 500 กรัม (เพดานพ่นท้องกิ่ง)</option>
+              <option value="kno3_1500">ปุ๋ยเกลือ 13-0-46 (KNO₃) — 1,500 กรัม (ตัวเปรียบเทียบ)</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-[#9AA4B2] mb-1">จำนวนต้นที่พ่นต่อถัง (ต้น):</label>
+              <input type="number" id="trees-per-tank" value="15" min="5" max="40" onchange="updateMassSimulator()" class="w-full rounded-lg border border-[#2A303C] bg-[#181B22] text-[#E6EDF3] px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#60A5FA]">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[#9AA4B2] mb-1">ประสิทธิภาพการซึมผ่านผิว (%):</label>
+              <input type="number" id="uptake-pct" value="15" min="2" max="50" onchange="updateMassSimulator()" class="w-full rounded-lg border border-[#2A303C] bg-[#181B22] text-[#E6EDF3] px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#60A5FA]">
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-[#2A303C] grid grid-cols-2 gap-3 text-sm">
+            <div class="bg-[#181B22] p-3 rounded-lg border border-[#2A303C]">
+              <div class="text-xs text-[#9AA4B2]">ความเข้มข้นโมลาร์</div>
+              <div id="sim-molarity" class="text-lg font-bold text-[#60A5FA]">2.47 mM</div>
+              <div id="sim-w-v" class="text-xs text-[#9AA4B2]">0.045% w/v</div>
+            </div>
+            <div class="bg-[#181B22] p-3 rounded-lg border border-[#2A303C]">
+              <div class="text-xs text-[#9AA4B2]">ศักย์ออสโมซิส (Ψs ที่ 30°C)</div>
+              <div id="sim-osmotic" class="text-lg font-bold text-sky-400">-0.0062 MPa</div>
+              <div id="sim-osmotic-note" class="text-xs text-emerald-400">อ่อนโยนมาก (ปลอดภัย)</div>
+            </div>
+            <div class="bg-[#181B22] p-3 rounded-lg border border-[#2A303C]">
+              <div class="text-xs text-[#9AA4B2]">มวลสารซึมเข้าต้นจริง</div>
+              <div id="sim-uptake-g" class="text-lg font-bold text-amber-400">0.90 กรัม/ต้น</div>
+              <div class="text-xs text-[#9AA4B2]">จากละอองพ่น <span id="sim-spray-g">6.0</span> กรัม/ต้น</div>
+            </div>
+            <div class="bg-[#181B22] p-3 rounded-lg border border-[#2A303C]">
+              <div class="text-xs text-[#9AA4B2]">เทียบพลังงานหายใจ/วัน</div>
+              <div id="sim-pct-resp" class="text-lg font-bold text-[#E6EDF3]">0.12%</div>
+              <div class="text-xs text-[#9AA4B2]">ของฐาน 750 กรัม/วัน</div>
+            </div>
+          </div>
+          <p id="sim-interpretation" class="text-xs text-emerald-200 bg-emerald-950/40 p-3 rounded-lg border border-emerald-500/30 leading-relaxed">
+            ที่ 2.47 mM ความเข้มข้นอยู่ในช่วงกระตุ้นตัวรับสัญญาณระดับเซลล์และช่วยลดจุดชื้นเหลวของปุ๋ยผสม โดยไม่ก่อให้เกิดภาวะเซลล์เหี่ยว (Plasmolysis เกิดที่ >100–200 mM)
+          </p>
+        </div>
+      </div>
+
+      <div class="lg:col-span-7 flex flex-col justify-center">
+        <div class="bg-[#212631] p-4 rounded-xl border border-[#2A303C]">
+          <h4 class="text-sm font-bold text-[#E6EDF3] text-center mb-2">เปรียบเทียบมวลคาร์โบไฮเดรตในทุเรียน (กรัม) กับปริมาณที่ซึมจากการพ่นทางใบ</h4>
+          <div class="chart-container">
+            <canvas id="massBalanceChart"></canvas>
+          </div>
+          <p class="text-xs text-[#9AA4B2] text-center mt-2">
+            หมายเหตุ: ผลทุเรียน 1 ผล (3 กก.) ต้องการกลูโคส 852 กรัมตลอดพัฒนาการ (ARDA) และต้นโตเต็มวัยเผาผลาญ 500–1,000 กรัม/วัน
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 2: CELLULAR SIGNALING & DURIAN SPECIFICITY -->
+  <section id="sec-signaling" class="bg-[#181B22] rounded-2xl border border-[#2A303C] p-6 sm:p-8 shadow-sm space-y-6">
+    <div class="border-b border-[#2A303C] pb-4 flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-wider text-[#60A5FA]">ส่วนที่ 2 • เครือข่ายตัวรับสัญญาณระดับอณูชีววิทยา</span>
+        <h2 class="text-xl sm:text-2xl font-bold text-[#E6EDF3] mt-1">5 วิถีเซนเซอร์น้ำตาลในเซลล์พืช และความจำเพาะใน "ทุเรียน"</h2>
+        <p class="text-[#9AA4B2] text-sm sm:text-base mt-2">
+          คลิกเลือกแต่ละวิถีสัญญาณด้านล่างเพื่อดูกลไกการควบคุมยีนออกดอก (<em>DzFT</em>, <em>BRC1</em>) การแบ่งเซลล์ และการตอบสนองที่แตกต่างกันระหว่างน้ำตาลแต่ละชนิด รวมถึงเปรียบเทียบความแตกต่างทางชีวเคมีระหว่างทุเรียน (พืชลำเลียงซูโครส) กับแอปเปิล (พืชลำเลียงซอร์บิทอล)
+        </p>
+      </div>
+      <div class="flex gap-2 shrink-0">
+        <button onclick="setSpeciesMode('durian')" id="btn-durian" class="px-3.5 py-2 rounded-lg text-xs font-bold border tab-active transition">
+          🍈 บริบททุเรียน (Sucrose Species)
+        </button>
+        <button onclick="setSpeciesMode('apple')" id="btn-apple" class="px-3.5 py-2 rounded-lg text-xs font-bold border tab-inactive transition">
+          🍎 เทียบเคียงแอปเปิล (Sorbitol Species)
+        </button>
+      </div>
+    </div>
+
+    <!-- Interactive 5 Pathway Nodes -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3" id="pathway-buttons">
+      <button onclick="selectPathway('t6p')" id="node-t6p" class="pathway-node text-left p-4 rounded-xl border-2 border-[#60A5FA] bg-blue-950/35">
+        <div class="text-xs font-bold text-[#60A5FA]">วิถีที่ 1 • มาตรวัดพลังงาน</div>
+        <div class="font-bold text-[#E6EDF3] text-base mt-1">T6P ⊣ SnRK1 → <em>FT</em></div>
+        <div class="text-xs text-[#9AA4B2] mt-1">ปลดสวิตช์อดอยาก เปิดยีนออกดอก</div>
+      </button>
+      <button onclick="selectPathway('brc1')" id="node-brc1" class="pathway-node text-left p-4 rounded-xl border border-[#2A303C] bg-[#212631]">
+        <div class="text-xs font-bold text-[#9AA4B2]">วิถีที่ 2 • ปลุกตาพักตัว</div>
+        <div class="font-bold text-[#E6EDF3] text-base mt-1">Sucrose ⊣ <em>BRC1</em></div>
+        <div class="text-xs text-[#9AA4B2] mt-1">ปลดเบรกตาข้างก่อนฮอร์โมน</div>
+      </button>
+      <button onclick="selectPathway('hxk1')" id="node-hxk1" class="pathway-node text-left p-4 rounded-xl border border-[#2A303C] bg-[#212631]">
+        <div class="text-xs font-bold text-[#9AA4B2]">วิถีที่ 3 • เซนเซอร์กลูโคส</div>
+        <div class="font-bold text-[#E6EDF3] text-base mt-1">Glucose → HXK1</div>
+        <div class="text-xs text-[#9AA4B2] mt-1">จำเพาะ D-Glucose (เสี่ยงกดใบแก่)</div>
+      </button>
+      <button onclick="selectPathway('tor')" id="node-tor" class="pathway-node text-left p-4 rounded-xl border border-[#2A303C] bg-[#212631]">
+        <div class="text-xs font-bold text-[#9AA4B2]">วิถีที่ 4 • ศูนย์แบ่งเซลล์</div>
+        <div class="font-bold text-[#E6EDF3] text-base mt-1">Sugar + NO₃⁻ → TOR</div>
+        <div class="text-xs text-[#9AA4B2] mt-1">เร่ง Mitosis (ระวังใบอ่อนพุ่ง)</div>
+      </button>
+      <button onclick="selectPathway('cwinv')" id="node-cwinv" class="pathway-node text-left p-4 rounded-xl border border-[#2A303C] bg-[#212631]">
+        <div class="text-xs font-bold text-[#9AA4B2]">วิถีที่ 5 • แรงดึงเฉพาะจุด</div>
+        <div class="font-bold text-[#E6EDF3] text-base mt-1">Cytokinin + Glc → cwINV</div>
+        <div class="text-xs text-[#9AA4B2] mt-1">สร้าง Sink Strength เบ้าตาดอก</div>
+      </button>
+    </div>
+
+    <!-- Detail Panel for Selected Pathway & Species -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 bg-[#212631] p-6 rounded-xl border border-[#2A303C]">
+      <div class="lg:col-span-7 space-y-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="pw-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#2563EB] text-white">วิถี T6P – SnRK1</span>
+          <span id="pw-evidence" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-950/60 border border-amber-500/40 text-amber-300">พบ T6P และยีน DzFT ในทุเรียนแล้ว</span>
+        </div>
+        <h3 id="pw-title" class="text-lg font-bold text-[#E6EDF3]">Trehalose-6-Phosphate (T6P): "อินซูลินของพืช" ควบคุมการเปลี่ยนผ่านสู่ระยะออกดอก</h3>
+        <p id="pw-desc" class="text-sm text-[#CBD5E1] leading-relaxed">
+          ระดับ T6P ในไซโทซอลแปรผันตรงตามความมั่งคั่งของซูโครส เมื่อ T6P เพิ่มสูงขึ้นจะเข้าไปยับยั้งการทำงานของเอนไซม์ SnRK1 (ซึ่งเป็นสวิตช์แจ้งเตือนภาวะอดอยากและเบรกการเจริญเติบโต) ส่งผลให้พืชเปิดการแสดงออกของยีนออกดอก FLOWERING LOCUS T (DzFT) และยีนสร้างโครงสร้างดอก (SPL, AP1) หากระดับ T6P ต่ำ ตาดอกจะชะงักหรือฝ่อ
+        </p>
+        <div class="bg-[#181B22] p-3.5 rounded-lg border border-[#2A303C] text-xs space-y-1.5">
+          <div class="font-bold text-[#E6EDF3]">🎯 ความจำเพาะต่อชนิดน้ำตาลที่ฉีดพ่น:</div>
+          <p id="pw-sugar-fit" class="text-[#CBD5E1]">
+            <strong>Sucrose & Dextrose:</strong> เข้าจับและกระตุ้นระบบ T6P–SnRK1 ได้ตรงกลไก 100% <br>
+            <strong>D-Sorbitol:</strong> เข้าสู่ระบบนี้ได้ทางอ้อมและช้ากว่าผ่านเอนไซม์ NAD-SDH ระดับพื้นฐานในทุเรียน (สถานะ: สมมติฐานข้ามชนิดพืช)
+          </p>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5 bg-[#181B22] p-5 rounded-xl border border-[#2A303C] space-y-3">
+        <div class="text-xs font-bold uppercase tracking-wider text-amber-400" id="species-header">
+          เปรียบเทียบสรีรวิทยา: ทุเรียน (Durio zibethinus)
+        </div>
+        <div id="species-box" class="text-sm text-[#CBD5E1] space-y-2.5 leading-relaxed">
+          <p><strong class="text-[#E6EDF3]">น้ำตาลหลักในท่อโฟลเอ็ม:</strong> ซูโครส (Sucrose) ร่วมกับกลูโคสและฟรุกโตส</p>
+          <p><strong class="text-[#E6EDF3]">กิจกรรมเอนไซม์ NAD-SDH:</strong> ตรวจพบในระดับพื้นฐาน (Basal cytosolic activity) จึงเปลี่ยน D-Sorbitol เป็น Fructose/T6P ได้ช้า</p>
+          <p><strong class="text-[#E6EDF3]">ข้อได้เปรียบเชิงปฏิบัติของ D-Sorbitol ในทุเรียน:</strong> เพราะไม่เข้าจับ HXK1 และไม่กระตุ้น TOR รุนแรง จึงพ่นอาบใบแก่ได้ปลอดภัย ไม่กดการสังเคราะห์แสง และเด่นด้านฟิสิกส์อุ้มความชื้น/นำพาธาตุอาหาร</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 3: ORCHARD STAGE-BY-STAGE DECISION & TRAP SIMULATOR -->
+  <section id="sec-orchard" class="bg-[#181B22] rounded-2xl border border-[#2A303C] p-6 sm:p-8 shadow-sm space-y-6">
+    <div class="border-b border-[#2A303C] pb-4">
+      <span class="text-xs font-bold uppercase tracking-wider text-[#60A5FA]">ส่วนที่ 3 • การประยุกต์ใช้ตามระยะพัฒนาการและกับดักทางสรีรวิทยา</span>
+      <h2 class="text-xl sm:text-2xl font-bold text-[#E6EDF3] mt-1">เลือกจังหวะการทำงานในสวนทุเรียน: สูตรร่วม กลไก และข้อควรระวัง</h2>
+      <p class="text-[#9AA4B2] text-sm sm:text-base mt-2">
+        ประสิทธิภาพของการพ่นน้ำตาลอัตราต่ำขึ้นอยู่กับระยะพัฒนาการและสารที่ผสมร่วม เลือกแต่ละระยะด้านล่างเพื่อตรวจสอบสูตรปฏิบัติการ ตำแหน่งการพ่นที่ถูกต้อง และข้อผิดพลาดทางสรีรวิทยาที่อาจทำให้ตาดอกตีกลับหรือใบอ่อนพุ่งแย่งอาหาร
+      </p>
+    </div>
+
+    <div class="flex flex-wrap gap-2" id="stage-tabs">
+      <button onclick="selectStage('induction')" id="stg-induction" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border tab-active transition">1. ชักนำตาดอก (กักน้ำ / PBZ)</button>
+      <button onclick="selectStage('budburst')" id="stg-budburst" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border tab-inactive transition">2. ปลุกตาดอกใต้เปลือก (ไข่ปลา–ตาปู)</button>
+      <button onclick="selectStage('pollination')" id="stg-pollination" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border tab-inactive transition">3. พัฒนาช่อดอก & ติดผลอ่อน</button>
+      <button onclick="selectStage('leafconflict')" id="stg-leafconflict" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border tab-inactive transition">4. แก้ปัญหาใบอ่อนตั้งปลีแย่งอาหาร</button>
+      <button onclick="selectStage('postharvest')" id="stg-postharvest" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border tab-inactive transition">5. ฟื้นต้นหลังเก็บเกี่ยว</button>
+    </div>
+
+    <div id="stage-content" class="grid grid-cols-1 lg:grid-cols-12 gap-6 bg-[#212631] p-6 rounded-xl border border-[#2A303C]">
+      <!-- Dynamically populated by JS -->
+    </div>
+  </section>
+
+  <!-- SECTION 4: PHYSICOCHEMICAL & NUTRIENT TRANSPORT LAB -->
+  <section id="sec-physics" class="bg-[#181B22] rounded-2xl border border-[#2A303C] p-6 sm:p-8 shadow-sm space-y-6">
+    <div class="border-b border-[#2A303C] pb-4">
+      <span class="text-xs font-bold uppercase tracking-wider text-[#60A5FA]">ส่วนที่ 4 • บทบาททางฟิสิกส์และการลำเลียงธาตุอาหาร (หลักฐานแข็งแกร่งที่สุด)</span>
+      <h2 class="text-xl sm:text-2xl font-bold text-[#E6EDF3] mt-1">ห้องปฏิบัติการจำลองค่าจุดชื้นเหลว (POD) และพันธะโบรอน–ซอร์บิทอล</h2>
+      <p class="text-[#9AA4B2] text-sm sm:text-base mt-2">
+        แม้บทบาท Signaling ของ D-Sorbitol ในทุเรียนยังเป็นสมมติฐานข้ามชนิดพืช แต่คุณสมบัติทางฟิสิกส์และเคมีสารละลายได้รับการพิสูจน์อย่างหนักแน่น ทดลองปรับความชื้นสัมพัทธ์ในสวนและอัตราผสมโบรอนด้านล่างเพื่อดูผลลัพธ์เชิงปริมาณ
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <!-- POD Interactive Chart -->
+      <div class="lg:col-span-7 bg-[#212631] p-5 rounded-xl border border-[#2A303C] space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <h3 class="font-bold text-[#E6EDF3] text-base">ค่าจุดชื้นเหลว (Point of Deliquescence: POD) เทียบความชื้นในสวน</h3>
+          <div class="flex items-center gap-2 bg-[#181B22] px-3 py-1.5 rounded-lg border border-[#2A303C]">
+            <label for="rh-slider" class="text-xs font-bold text-[#CBD5E1]">ความชื้นสัมพัทธ์สวน:</label>
+            <input type="range" id="rh-slider" min="55" max="98" value="78" oninput="updatePODChart()" class="w-24 accent-[#60A5FA]">
+            <span id="rh-value" class="text-xs font-bold text-[#60A5FA] w-12">78% RH</span>
+          </div>
+        </div>
+        <div class="chart-container">
+          <canvas id="podChart"></canvas>
+        </div>
+        <div id="pod-status-box" class="bg-[#181B22] p-3.5 rounded-lg border border-[#2A303C] text-xs text-[#CBD5E1] leading-relaxed">
+          ที่ความชื้นสัมพัทธ์ <strong class="text-[#E6EDF3]">78% RH</strong>: ปุ๋ยเกลือ 13-0-46 เดี่ยว (POD 95%) และ D-Mannitol (POD 97.7%) จะตกผลึกแห้งทันทีและเสี่ยงลวกตาดอก แต่ <strong class="text-[#E6EDF3]">D-Sorbitol (POD 72.5% RH)</strong> ยังคงสภาพเป็นฟิล์มของเหลวอุ้มความชื้น ช่วยลดจุดชื้นเหลวรวมของสารผสม (Deliquescence Lowering) และซึมผ่านช่องอากาศเปลือกไม้ (Lenticels) ได้ต่อเนื่อง
+        </div>
+      </div>
+
+      <!-- Boron-Sorbitol Stoichiometry & Transport Truth -->
+      <div class="lg:col-span-5 bg-[#212631] p-5 rounded-xl border border-[#2A303C] flex flex-col justify-between space-y-4">
+        <div class="space-y-3">
+          <h3 class="font-bold text-[#E6EDF3] text-base">⚗️ เครื่องคำนวณปริมาณสัมพันธ์เชิงโมล โบรอน : ซอร์บิทอล</h3>
+          <p class="text-xs text-[#9AA4B2] leading-relaxed">
+            การเกิดสารเชิงซ้อน <strong class="text-[#E6EDF3]">[B(Sorbitol)₂]⁻</strong> ต้องใช้อัตราส่วนโมล <strong class="text-[#E6EDF3]">Sorbitol : B อย่างน้อย 2 : 1</strong> (งานวิจัยใช้ถึง 10:1) ลองปรับอัตราผสมในถัง 200 ลิตรด้านล่าง:
+          </p>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-[#9AA4B2] mb-1">Solubor (20.5% B) กรัม:</label>
+              <input type="number" id="boron-g" value="25" min="10" max="100" oninput="updateBoronCalc()" class="w-full rounded-lg border border-[#2A303C] bg-[#181B22] text-[#E6EDF3] px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#60A5FA]">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[#9AA4B2] mb-1">D-Sorbitol 30% w/v (มล.):</label>
+              <input type="number" id="sorbitol-ml" value="300" min="100" max="1500" step="50" oninput="updateBoronCalc()" class="w-full rounded-lg border border-[#2A303C] bg-[#181B22] text-[#E6EDF3] px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#60A5FA]">
+            </div>
+          </div>
+
+          <div class="bg-[#181B22] p-4 rounded-xl border border-[#2A303C] space-y-2">
+            <div class="flex justify-between text-xs">
+              <span class="text-[#9AA4B2]">ความเข้มข้นโบรอน (B):</span>
+              <span id="calc-b-mm" class="font-bold text-[#E6EDF3]">2.37 mM</span>
+            </div>
+            <div class="flex justify-between text-xs">
+              <span class="text-[#9AA4B2]">ความเข้มข้นซอร์บิทอล:</span>
+              <span id="calc-s-mm" class="font-bold text-[#E6EDF3]">2.47 mM</span>
+            </div>
+            <div class="pt-2 border-t border-[#2A303C] flex justify-between items-center">
+              <span class="text-xs font-bold text-[#CBD5E1]">อัตราส่วนโมล Sorbitol : B</span>
+              <span id="calc-ratio" class="text-lg font-bold text-amber-400">1.04 : 1</span>
+            </div>
+            <div id="calc-ratio-alert" class="text-xs p-2.5 rounded-lg bg-amber-950/40 text-amber-300 border border-amber-500/40">
+              ⚠️ ต่ำกว่าเกณฑ์ขั้นต่ำ 2.0 : 1 (ควรเพิ่ม D-Sorbitol 30% เป็น ~580–600 มล. ต่อ Solubor 25 กรัม)
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-blue-950/35 border border-blue-500/35 p-3.5 rounded-xl text-xs text-[#CBD5E1] space-y-1.5">
+          <div class="font-bold text-[#60A5FA]">📌 ข้อค้นพบสำคัญจากงานวิจัยไอโซโทป ¹⁰B (Will et al., 2011):</div>
+          <p>
+            ในพืชกลุ่ม <strong class="text-[#E6EDF3]">ไม่ลำเลียงซอร์บิทอล (รวมถึงทุเรียน)</strong> การผสม D-Sorbitol ช่วย<strong class="text-[#E6EDF3]">เพิ่มการดูดซึมโบรอนผ่านผิวใบได้จริง 18%–25%</strong> แต่<strong class="text-[#E6EDF3]">ไม่ได้เพิ่มการเคลื่อนย้ายโบรอนระยะไกลในท่อโฟลเอ็ม</strong> (ต่างจากแอปเปิล) ดังนั้นจึง<strong class="text-[#E6EDF3]">ต้องพ่นจี้สัมผัสตาดอกและช่อดอกโดยตรง</strong> เช่นเดียวกับ Ca–Sorbitol ที่ช่วยเสริมความเหนียวขั้วดอกและลดการหลุดร่วงเมื่อพ่นสัมผัสช่อดอกโดยตรง
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 5: PATHOGEN RISK, COMPARISON TABLE & REFERENCES -->
+  <section id="sec-disease" class="bg-[#181B22] rounded-2xl border border-[#2A303C] p-6 sm:p-8 shadow-sm space-y-8">
+    <div class="border-b border-[#2A303C] pb-4">
+      <span class="text-xs font-bold uppercase tracking-wider text-[#60A5FA]">ส่วนที่ 5 • ความปลอดภัยด้านโรคพืช ตารางเปรียบเทียบ และบรรณานุกรม</span>
+      <h2 class="text-xl sm:text-2xl font-bold text-[#E6EDF3] mt-1">ความเสี่ยงเชื้อราก่อโรคในสวนทุเรียน & ตารางสรุปเชิงปฏิบัติการ</h2>
+      <p class="text-[#9AA4B2] text-sm sm:text-base mt-2">
+        การพ่นคาร์โบไฮเดรตในสภาพอากาศชื้นหรือน้ำค้างจัด (90%–100% RH) ส่งผลต่อเชื้อสาเหตุโรคพืชแตกต่างกันอย่างชัดเจน ตรวจสอบโปรไฟล์ความเสี่ยงของเชื้อโรคหลักทั้ง 3 กลุ่ม และเปรียบเทียบคุณสมบัติของสารทั้ง 4 ชนิดได้ด้านล่าง
+      </p>
+    </div>
+
+    <!-- Pathogen Risk Cards + Chart -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+      <div class="lg:col-span-5 space-y-3">
+        <div class="p-4 rounded-xl border border-[#2A303C] bg-[#212631]">
+          <div class="flex items-center justify-between gap-2">
+            <h4 class="font-bold text-[#E6EDF3] text-sm">1. ไฟทอปธอรา (<em>Phytophthora palmivora</em>)</h4>
+            <span class="px-2 py-0.5 text-xs font-bold rounded bg-emerald-950/60 border border-emerald-500/40 text-emerald-300 shrink-0">D-Sorbitol ปลอดภัยสูง</span>
+          </div>
+          <p class="text-xs text-[#CBD5E1] mt-1.5 leading-relaxed">
+            <strong class="text-[#E6EDF3]">Sucrose และ Dextrose</strong> เป็นอาหารชั้นเลิศที่เร่งการเจริญของเส้นใย สร้างอับสปอร์ และหลั่งสารพิษ <strong class="text-[#E6EDF3]">α-elicitin</strong> สูงสุด ส่วน <strong class="text-[#E6EDF3]">D-Sorbitol และ Mannitol</strong> เชื้อกลุ่ม Oomycete นี้ใช้ประโยชน์ได้ต่ำมากหรือไม่สามารถใช้ได้
+          </p>
+        </div>
+
+        <div class="p-4 rounded-xl border border-amber-500/40 bg-amber-950/25">
+          <div class="flex items-center justify-between gap-2">
+            <h4 class="font-bold text-[#E6EDF3] text-sm">2. แอนแทรคโนส (<em>Colletotrichum gloeosporioides</em>)</h4>
+            <span class="px-2 py-0.5 text-xs font-bold rounded bg-amber-950/60 border border-amber-500/40 text-amber-300 shrink-0">ต้องเฝ้าระวังเป็นพิเศษ</span>
+          </div>
+          <p class="text-xs text-[#CBD5E1] mt-1.5 leading-relaxed">
+            <strong class="text-[#E6EDF3]">Glucose/Sucrose</strong> เร่งการสร้างสปอร์สูงสุด แต่มีงานวิจัยแย้งว่าบางไอโซเลตของกลุ่มชนิดย่อย <em>C. gloeosporioides / C. aenigma</em> ใช้ <strong class="text-[#E6EDF3]">Mannitol และ Sorbitol</strong> ขยายขนาดโคโลนีได้ดี และเชื้อ Ascomycetes ใช้ Mannitol สะเทิน ROS ของพืช อีกทั้ง <strong class="text-[#E6EDF3]">ปุ๋ย 13-0-46 เองก็เร่งสปอร์แอนแทรคโนส</strong> จึงห้ามพ่นช่วงเย็นน้ำค้างจัดและต้องคุมโรคให้สงบก่อน
+          </p>
+        </div>
+
+        <div class="p-4 rounded-xl border border-[#2A303C] bg-[#212631]">
+          <div class="flex items-center justify-between gap-2">
+            <h4 class="font-bold text-[#E6EDF3] text-sm">3. ราดำ (Sooty Mold — <em>Capnodium</em> ฯลฯ)</h4>
+            <span class="px-2 py-0.5 text-xs font-bold rounded bg-emerald-950/60 border border-emerald-500/40 text-emerald-300 shrink-0">D-Sorbitol เสี่ยงต่ำมาก</span>
+          </div>
+          <p class="text-xs text-[#CBD5E1] mt-1.5 leading-relaxed">
+            <strong class="text-[#E6EDF3]">Sucrose และ Dextrose</strong> เลียนแบบมูลหวานของเพลี้ย ดึงดูดมด/เพลี้ยและเป็นอาหารโดยตรงให้ราดำคลุมใบและก้านดอก ขณะที่ D-Sorbitol อัตราต่ำ (0.045%) ไม่ทิ้งคราบเหนียวและเป็นแหล่งคาร์บอนคุณภาพด้อยสำหรับเชื้อราส่วนใหญ่
+          </p>
+        </div>
+      </div>
+
+      <div class="lg:col-span-7 bg-[#212631] p-4 rounded-xl border border-[#2A303C]">
+        <h4 class="text-sm font-bold text-[#E6EDF3] text-center mb-2">ดัชนีความเสี่ยงด้านโรคพืชและผลข้างเคียงทางสรีรวิทยา (คะแนน 1–10: ยิ่งสูงยิ่งเสี่ยง)</h4>
+        <div class="chart-container">
+          <canvas id="riskChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Comprehensive Comparison Table -->
+    <div class="space-y-3">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <h3 class="font-bold text-lg text-[#E6EDF3]">ตารางสรุปเปรียบเทียบสำหรับการจัดการสวนทุเรียน</h3>
+        <div class="flex flex-wrap gap-1.5 text-xs">
+          <button onclick="highlightCol('all')" class="px-2.5 py-1 rounded border border-[#2A303C] bg-[#212631] text-[#E6EDF3] hover:border-[#60A5FA] font-medium transition">แสดงทั้งหมด</button>
+          <button onclick="highlightCol('sorbitol')" class="px-2.5 py-1 rounded border border-emerald-500/40 bg-emerald-950/40 text-emerald-300 hover:bg-emerald-950/70 font-medium transition">เน้น D-Sorbitol</button>
+          <button onclick="highlightCol('sucrose')" class="px-2.5 py-1 rounded border border-amber-500/40 bg-amber-950/40 text-amber-300 hover:bg-amber-950/70 font-medium transition">เน้น Sucrose</button>
+          <button onclick="highlightCol('dextrose')" class="px-2.5 py-1 rounded border border-rose-500/40 bg-rose-950/40 text-rose-300 hover:bg-rose-950/70 font-medium transition">เน้น Dextrose</button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto rounded-xl border border-[#2A303C]">
+        <table class="min-w-full divide-y divide-[#2A303C] text-xs sm:text-sm" id="comparison-table">
+          <thead class="bg-[#2563EB] text-white">
+            <tr>
+              <th class="px-4 py-3 text-left font-bold w-44">มิติการประเมิน</th>
+              <th class="px-4 py-3 text-left font-bold col-sorbitol">D-Sorbitol (ซอร์บิทอล)</th>
+              <th class="px-4 py-3 text-left font-bold col-sucrose">Sucrose (ซูโครส)</th>
+              <th class="px-4 py-3 text-left font-bold col-dextrose">Dextrose / D-Glucose</th>
+              <th class="px-4 py-3 text-left font-bold col-mannitol">D-Mannitol (สาหร่ายสีน้ำตาล)</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[#2A303C] bg-[#181B22] text-[#CBD5E1]">
+            <tr>
+              <td class="px-4 py-3 font-bold text-[#E6EDF3] bg-[#212631]">กลุ่มทางเคมี</td>
+              <td class="px-4 py-3 col-sorbitol">Non-reducing Polyol (C₆H₁₄O₆)</td>
+              <td class="px-4 py-3 col-sucrose">Non-reducing Disaccharide (C₁₂H₂₂O₁₁)</td>
+              <td class="px-4 py-3 col-dextrose">Reducing Monosaccharide (C₆H₁₂O₆)</td>
+              <td class="px-4 py-3 col-mannitol">Non-reducing Polyol (C₆H₁₄O₆)</td>
+            </tr>
+            <tr>
+              <td class="px-4 py-3 font-bold text-[#E6EDF3] bg-[#212631]">กลไกสัญญาณในทุเรียน</td>
+              <td class="px-4 py-3 col-sorbitol">ทางอ้อม (สมมติฐานข้ามชนิดพืช) ผ่าน NAD-SDH ช้าๆ; ไม่จับ HXK1</td>
+              <td class="px-4 py-3 col-sucrose">ตรงระบบทุเรียน 100% ยิงเข้า T6P ⊣ SnRK1 และกด <em>BRC1</em> เปิด <em>FT/AP1</em></td>
+              <td class="px-4 py-3 col-dextrose">สูงมากฝั่ง HXK1 และ TOR จับ HXK1 โดยตรงและเปลี่ยนเป็น G6P/T6P เร็ว</td>
+              <td class="px-4 py-3 col-mannitol">ทางอ้อมต่ำ เด่นด้าน Osmoprotectant และ ROS Scavenger</td>
+            </tr>
+            <tr>
+              <td class="px-4 py-3 font-bold text-[#E6EDF3] bg-[#212631]">ข้อดีหลักในสวนทุเรียน</td>
+              <td class="px-4 py-3 col-sorbitol">อุ้มความชื้นดีเยี่ยม (POD 72.5%) กัน 13-0-46 ลวกดอก; ไม่กดใบแก่; เพิ่มดูดซึม B 18%–25% & จับ Ca; ปลอดภัยต่อไฟทอปฯ/ราดำ</td>
+              <td class="px-4 py-3 col-sucrose">กระตุ้น T6P ปลดล็อกตาดอกใต้เปลือกตรงสายพันธุ์ทุเรียนที่สุดในอัตราต่ำ; ต้นทุนต่ำ</td>
+              <td class="px-4 py-3 col-dextrose">จับ HXK1 และเปลี่ยนเป็นพลังงาน/T6P เร็วที่สุด เหมาะยิงสัญญาณเฉพาะจุดช่วงฟ้าปิดวิกฤต</td>
+              <td class="px-4 py-3 col-mannitol">ปกป้องคลอโรพลาสต์และดักจับ •OH ชะลอใบแก่ได้ดีเมื่อมากับสาหร่ายสีน้ำตาล; เพิ่มดูดซึม B 18%–25%</td>
+            </tr>
+            <tr>
+              <td class="px-4 py-3 font-bold text-[#E6EDF3] bg-[#212631]">ข้อเสียและข้อจำกัด</td>
+              <td class="px-4 py-3 col-sorbitol">Signaling ตาดอกในทุเรียนยังเป็นสมมติฐาน; สูตร 250–300 mL ต่ำกว่าเกณฑ์โมล B 2:1; ไม่เพิ่มลำเลียง B ระยะไกลในโฟลเอ็ม</td>
+              <td class="px-4 py-3 col-sucrose">เสี่ยงสูงต่อไฟทอปฯ (α-elicitin) แอนแทรคโนส ราดำ ล่อมด/เพลี้ย; อัตราสูง (3–5%) ดัน GA₃ กด ABA; กดสังเคราะห์แสงใบแก่</td>
+              <td class="px-4 py-3 col-dextrose">เสี่ยงสูงสุดในการกดยีนสังเคราะห์แสงใบแก่ (<em>rbcS</em>) ผ่าน HXK1; เร่งใบอ่อนผ่าน TOR เมื่อเจอไนเตรต; เป็นอาหารสปอร์เชื้อราทันที</td>
+              <td class="px-4 py-3 col-mannitol">ค่า POD สูงมาก (97.7% RH) ไม่ช่วยกันเกลือ 13-0-46 ลวก; แอนแทรคโนสบางไอโซเลตใช้เป็นอาหารและสะเทิน ROS ได้</td>
+            </tr>
+            <tr>
+              <td class="px-4 py-3 font-bold text-[#E6EDF3] bg-[#212631]">ตำแหน่งที่ควรพ่น</td>
+              <td class="px-4 py-3 font-semibold text-emerald-400 col-sorbitol">พ่นได้ทั้งอาบใบแก่และพ่นจี้ใต้ท้องกิ่ง (ปลอดภัยทั้งทรงพุ่ม)</td>
+              <td class="px-4 py-3 font-semibold text-amber-400 col-sucrose">พ่นจี้เฉพาะใต้ท้องกิ่ง/เบ้าตาดอกเท่านั้น (ห้ามอาบใบแก่และช่วงดอกบาน)</td>
+              <td class="px-4 py-3 font-semibold text-rose-400 col-dextrose">พ่นจี้เฉพาะใต้ท้องกิ่งร่วมกับปุ๋ย Zero-N เท่านั้น (ห้ามอาบใบแก่/ผสม 13-0-46)</td>
+              <td class="px-4 py-3 font-semibold text-[#9AA4B2] col-mannitol">พ่นผ่านใบหรือท้องกิ่งในรูปสารสกัดสาหร่ายสีน้ำตาล (คุมแอนแทรคโนสก่อนพ่น)</td>
+            </tr>
+            <tr>
+              <td class="px-4 py-3 font-bold text-[#E6EDF3] bg-[#212631]">อัตราแนะนำ (ต่อน้ำ 200 ลิตร)</td>
+              <td class="px-4 py-3 col-sorbitol"><strong class="text-[#E6EDF3]">สูตร 30% w/v: 250–300 mL</strong> (2.06–2.47 mM) หรือเพิ่มเป็น <strong class="text-[#E6EDF3]">500–600 mL</strong> เมื่อคู่ Solubor 25 g</td>
+              <td class="px-4 py-3 col-sucrose"><strong class="text-[#E6EDF3]">200–300 กรัม</strong> (2.92–4.38 mM) พ่นเช้าแดดออก + สารกันรา + 0-52-34</td>
+              <td class="px-4 py-3 col-dextrose"><strong class="text-[#E6EDF3]">200–300 กรัม</strong> (5.0–7.6 mM; สูงสุดไม่เกิน 500 g เฉพาะท้องกิ่ง) + สารกันรา</td>
+              <td class="px-4 py-3 col-mannitol"><strong class="text-[#E6EDF3]">100–200 กรัม</strong> (2.75–5.49 mM) หรือสารสกัดสาหร่าย <em>Laminaria</em> 200 g/200 ลิตร</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Searchable Academic References -->
+    <div class="pt-6 border-t border-[#2A303C] space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h3 class="font-bold text-lg text-[#E6EDF3]">📚 บรรณานุกรมงานวิจัยอ้างอิงคัดกรอง (Peer-Reviewed & Institutional Reports)</h3>
+          <p class="text-xs text-[#9AA4B2]">ค้นหาตามชื่อผู้แต่ง หัวข้อ หรือกลไก (เช่น Durian, T6P, Sorbitol, POD, Phytophthora, Colletotrichum, Boron)</p>
+        </div>
+        <input type="text" id="ref-search" oninput="filterReferences()" placeholder="🔍 พิมพ์คำค้นหางานวิจัย..." class="w-full sm:w-72 rounded-lg border border-[#2A303C] bg-[#212631] text-[#E6EDF3] placeholder-[#9AA4B2] px-3.5 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#60A5FA]">
+      </div>
+      <div id="ref-list" class="max-h-72 overflow-y-auto bg-[#212631] p-4 rounded-xl border border-[#2A303C] space-y-2 text-xs text-[#CBD5E1]">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="bg-[#181B22] border-t border-[#2A303C] text-[#9AA4B2] py-6 mt-12 text-center text-xs">
+  <div class="max-w-7xl mx-auto px-4">
+    <p>สังเคราะห์ข้อมูลเชิงวิชาการทางสรีรวิทยาและชีวเคมีพืชสำหรับทุเรียน (<em>Durio zibethinus</em> Murr.) — บูรณาการงานวิจัยไทย อาเซียน และอณูชีววิทยาสากล</p>
+  </div>
+</footer>
+
+<script>
+const soluteData = {
+  sorbitol_300: {
+    name: "D-Sorbitol 30% (300 mL)",
+    gramsInTank: 90,
+    mw: 182.17,
+    iFactor: 1,
+    note: "ที่ 2.47 mM ความเข้มข้นอยู่ในช่วงกระตุ้นตัวรับสัญญาณระดับเซลล์และช่วยลดจุดชื้นเหลว (POD 72.5%) ของปุ๋ยผสม โดยไม่ก่อให้เกิดภาวะเซลล์เหี่ยว (Plasmolysis เกิดที่ >100–200 mM)"
+  },
+  sorbitol_600: {
+    name: "D-Sorbitol 30% (600 mL)",
+    gramsInTank: 180,
+    mw: 182.17,
+    iFactor: 1,
+    note: "ที่ 4.94 mM เพียงพอต่อการสร้างสารเชิงซ้อน [B(Sorbitol)₂]⁻ อัตราส่วน 2:1 ร่วมกับ Solubor 25 กรัม และยังคงค่าศักย์ออสโมซิสที่ปลอดภัยมากต่อตาดอก"
+  },
+  sucrose_250: {
+    name: "Sucrose (250 g)",
+    gramsInTank: 250,
+    mw: 342.30,
+    iFactor: 1,
+    note: "ที่ 3.65 mM เข้าสู่แกนสัญญาณ T6P–SnRK1 และกดยีน BRC1 ในทุเรียนได้ตรงสายพันธุ์ 100% แต่ควรพ่นจี้เฉพาะใต้ท้องกิ่งและหลีกเลี่ยงช่วงชื้นแฉะเพื่อป้องกันเชื้อรา"
+  },
+  dextrose_300: {
+    name: "Dextrose Mono. (300 g)",
+    gramsInTank: 300,
+    mw: 198.17,
+    iFactor: 1,
+    note: "ที่ 7.57 mM เข้าจับตัวรับ HXK1 โดยตรงได้รวดเร็ว เหมาะยิงสัญญาณเฉพาะใต้ท้องกิ่งในสภาพฟ้าปิด แต่ห้ามพ่นอาบใบแก่หรือผสม 13-0-46 หากไม่ต้องการใบอ่อน"
+  },
+  dextrose_500: {
+    name: "Dextrose Mono. (500 g)",
+    gramsInTank: 500,
+    mw: 198.17,
+    iFactor: 1,
+    note: "ที่ 12.62 mM (Ψs = -0.0318 MPa) เป็นเพดานสูงสุดที่ปลอดภัยต่อแรงดันออสโมซิสของตาดอกใต้เปลือก แต่ต้องจำกัดการพ่นเฉพาะใต้ท้องกิ่งเท่านั้น"
+  },
+  kno3_1500: {
+    name: "ปุ๋ยเกลือ 13-0-46 (1,500 g)",
+    gramsInTank: 1500,
+    mw: 101.10,
+    iFactor: 2,
+    note: "ปุ๋ยเกลือแตกตัวเป็น 2 ไอออน (i=2) สร้างความเข้มข้น 74.18 mM และ Ψs = -0.3739 MPa (แรงกว่า D-Sorbitol 60 เท่า) จึงต้องผสม D-Sorbitol เพื่อชะลอการตกผลึกลวกตาดอก"
+  }
+};
+
+let massChartInstance = null;
+let podChartInstance = null;
+let riskChartInstance = null;
+
+function updateMassSimulator() {
+  const key = document.getElementById('solute-select').value;
+  const trees = Math.max(1, parseFloat(document.getElementById('trees-per-tank').value) || 15);
+  const uptakePct = Math.min(100, Math.max(1, parseFloat(document.getElementById('uptake-pct').value) || 15));
+  const data = soluteData[key];
+
+  const wv = (data.gramsInTank / 200000) * 100;
+  const molarity = (data.gramsInTank / data.mw) / 200 * 1000;
+  const R = 0.0083145;
+  const T = 303.15;
+  const psi = -(data.iFactor * (molarity / 1000) * R * T);
+
+  const sprayPerTree = data.gramsInTank / trees;
+  const uptakePerTree = sprayPerTree * (uptakePct / 100);
+  const pctResp = (uptakePerTree / 750) * 100;
+
+  document.getElementById('sim-molarity').textContent = molarity.toFixed(2) + " mM";
+  document.getElementById('sim-w-v').textContent = wv.toFixed(3) + "% w/v";
+  document.getElementById('sim-osmotic').textContent = psi.toFixed(4) + " MPa";
+  document.getElementById('sim-osmotic-note').textContent = Math.abs(psi) < 0.05 ? "อ่อนโยนมาก (ปลอดภัย)" : "แรงดันเกลือสูง (ต้องระวังตกผลึก)";
+  document.getElementById('sim-osmotic-note').className = Math.abs(psi) < 0.05 ? "text-xs text-emerald-400" : "text-xs text-amber-400 font-semibold";
+
+  document.getElementById('sim-spray-g').textContent = sprayPerTree.toFixed(1);
+  document.getElementById('sim-uptake-g').textContent = uptakePerTree.toFixed(2) + " กรัม/ต้น";
+  document.getElementById('sim-pct-resp').textContent = pctResp.toFixed(2) + "%";
+  document.getElementById('sim-interpretation').textContent = data.note;
+
+  if (massChartInstance) {
+    massChartInstance.data.datasets[0].data = [852, 750, sprayPerTree, uptakePerTree];
+    massChartInstance.update();
+  }
+}
+
+function initCharts() {
+  Chart.defaults.color = '#9AA4B2';
+  Chart.defaults.borderColor = '#2A303C';
+
+  const ctxMass = document.getElementById('massBalanceChart').getContext('2d');
+  massChartInstance = new Chart(ctxMass, {
+    type: 'bar',
+    data: {
+      labels: [
+        ['กลูโคสสร้างผล', 'ทุเรียน 1 ผล (3 กก.)'],
+        ['การหายใจดำรงชีพ', 'ของต้น/วัน (เฉลี่ย)'],
+        ['ละอองน้ำตาลที่พ่น', 'ลงบนต้น (ต่อต้น)'],
+        ['เนื้อน้ำตาลซึมเข้า', 'เนื้อเยื่อจริง (ต่อต้น)']
+      ],
+      datasets: [{
+        label: 'ปริมาณคาร์โบไฮเดรต (กรัม)',
+        data: [852, 750, 6.0, 0.90],
+        backgroundColor: ['#3B82F6', '#10B981', '#F59E0B', '#38BDF8'],
+        borderRadius: 6
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: (ctx) => ` ${ctx.parsed.y.toFixed(2)} กรัม`
+          }
+        }
+      },
+      scales: {
+        x: {
+          grid: { color: '#2A303C' },
+          ticks: { color: '#CBD5E1' }
+        },
+        y: {
+          type: 'logarithmic',
+          grid: { color: '#2A303C' },
+          title: { display: true, text: 'ปริมาณคาร์โบไฮเดรต (กรัม - สเกลลอการิทึม)', color: '#9AA4B2' },
+          ticks: {
+            color: '#9AA4B2',
+            callback: function(value) {
+              if ([0.1, 1, 10, 100, 1000].includes(value)) return value + ' g';
+              return '';
+            }
+          }
+        }
+      }
+    }
+  });
+
+  const ctxPOD = document.getElementById('podChart').getContext('2d');
+  podChartInstance = new Chart(ctxPOD, {
+    type: 'bar',
+    data: {
+      labels: [
+        'D-Sorbitol (ซอร์บิทอล)',
+        'Sucrose (ซูโครส)',
+        'D-Glucose (เดกซ์โทรส)',
+        '13-0-46 (KNO₃)',
+        '0-52-34 (MKP)',
+        'D-Mannitol (แมนนิทอล)'
+      ],
+      datasets: [{
+        label: 'จุดชื้นเหลว POD (% RH)',
+        data: [72.5, 85.0, 88.0, 95.0, 97.0, 97.7],
+        backgroundColor: ['#10B981', '#F59E0B', '#FB923C', '#EF4444', '#DC2626', '#B91C1C'],
+        borderRadius: 6
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: (ctx) => ` จุดชื้นเหลว (POD): ${ctx.parsed.x}% RH`
+          }
+        }
+      },
+      scales: {
+        x: {
+          min: 50,
+          max: 100,
+          grid: { color: '#2A303C' },
+          ticks: { color: '#9AA4B2' },
+          title: { display: true, text: 'ความชื้นสัมพัทธ์ต่ำสุดที่สารยังคงเป็นของเหลว (% RH)', color: '#9AA4B2' }
+        },
+        y: {
+          grid: { color: '#2A303C' },
+          ticks: { color: '#CBD5E1' }
+        }
+      }
+    }
+  });
+
+  const ctxRisk = document.getElementById('riskChart').getContext('2d');
+  riskChartInstance = new Chart(ctxRisk, {
+    type: 'bar',
+    data: {
+      labels: [
+        ['กระตุ้นเชื้อ', 'Phytophthora'],
+        ['กระตุ้นสปอร์', 'แอนแทรคโนส'],
+        ['เกิดราดำ &', 'ล่อมด/เพลี้ย'],
+        ['กดสังเคราะห์แสง', 'ใบแก่ (HXK1)'],
+        ['ดันใบอ่อนพุ่ง', '(TOR + ไนเตรต)']
+      ],
+      datasets: [
+        {
+          label: 'D-Sorbitol',
+          data: [1.5, 3.5, 1.5, 1.0, 2.0],
+          backgroundColor: '#10B981',
+          borderRadius: 4
+        },
+        {
+          label: 'Sucrose',
+          data: [9.0, 8.5, 9.5, 6.5, 7.0],
+          backgroundColor: '#F59E0B',
+          borderRadius: 4
+        },
+        {
+          label: 'Dextrose / Glucose',
+          data: [9.5, 9.5, 9.0, 9.5, 9.5],
+          backgroundColor: '#EF4444',
+          borderRadius: 4
+        },
+        {
+          label: 'D-Mannitol',
+          data: [1.5, 6.5, 2.0, 1.0, 1.5],
+          backgroundColor: '#38BDF8',
+          borderRadius: 4
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          position: 'bottom',
+          labels: { color: '#CBD5E1' }
+        }
+      },
+      scales: {
+        x: {
+          grid: { color: '#2A303C' },
+          ticks: { color: '#CBD5E1' }
+        },
+        y: {
+          min: 0,
+          max: 10,
+          grid: { color: '#2A303C' },
+          ticks: { color: '#9AA4B2' },
+          title: { display: true, text: 'ระดับความเสี่ยง (1 = ต่ำมาก, 10 = สูงมาก)', color: '#9AA4B2' }
+        }
+      }
+    }
+  });
+}
+
+function updatePODChart() {
+  const rh = parseInt(document.getElementById('rh-slider').value);
+  document.getElementById('rh-value').textContent = rh + "% RH";
+  const pods = [72.5, 85.0, 88.0, 95.0, 97.0, 97.7];
+  const colors = pods.map(p => rh >= p ? '#10B981' : '#EF4444');
+  podChartInstance.data.datasets[0].backgroundColor = colors;
+  podChartInstance.update();
+
+  const statusBox = document.getElementById('pod-status-box');
+  if (rh < 72.5) {
+    statusBox.innerHTML = `ที่ความชื้นสัมพัทธ์ <strong class="text-[#E6EDF3]">${rh}% RH (อากาศแห้งจัด)</strong>: สารทุกชนิดมีโอกาสระเหยแห้งเร็ว แม้แต่ D-Sorbitol (72.5%) ก็เริ่มเข้าใกล้จุดอิ่มตัว จึงควรพ่นช่วงเช้าตรู่ที่มีน้ำค้างหรือความชื้นสูงกว่า 75% RH ร่วมกับสารลดแรงตึงผิว`;
+  } else if (rh < 85.0) {
+    statusBox.innerHTML = `ที่ความชื้นสัมพัทธ์ <strong class="text-[#E6EDF3]">${rh}% RH</strong>: <span class="text-emerald-400 font-bold">มีเพียง D-Sorbitol (POD 72.5%) ที่ยังคงเป็นฟิล์มของเหลว</span> ขณะที่ปุ๋ย 13-0-46 (95%), 0-52-34 (97%) และ D-Mannitol (97.7%) ตกผลึกแห้งหมดแล้ว การผสม D-Sorbitol จึงจำเป็นอย่างยิ่งเพื่อลดจุดชื้นเหลวรวมและกันเกลือลวกตาดอก`;
+  } else {
+    statusBox.innerHTML = `ที่ความชื้นสัมพัทธ์ <strong class="text-[#E6EDF3]">${rh}% RH (อากาศชื้น)</strong>: ฟิล์มสารละลายอยู่บนผิวพืชได้นานขึ้น แต่หากความชื้นสูงเกิน 90%–95% RH ควรหลีกเลี่ยง Sucrose และ Dextrose เพื่อลดความเสี่ยงการงอกสปอร์ของเชื้อราโรคพืช`;
+  }
+}
+
+function updateBoronCalc() {
+  const bGrams = Math.max(1, parseFloat(document.getElementById('boron-g').value) || 25);
+  const sMl = Math.max(10, parseFloat(document.getElementById('sorbitol-ml').value) || 300);
+
+  const bPureGrams = bGrams * 0.205;
+  const bMm = (bPureGrams / 10.81) / 200 * 1000;
+  const sPureGrams = sMl * 0.30;
+  const sMm = (sPureGrams / 182.17) / 200 * 1000;
+  const ratio = sMm / bMm;
+
+  document.getElementById('calc-b-mm').textContent = bMm.toFixed(2) + " mM";
+  document.getElementById('calc-s-mm').textContent = sMm.toFixed(2) + " mM";
+  document.getElementById('calc-ratio').textContent = ratio.toFixed(2) + " : 1";
+
+  const alertBox = document.getElementById('calc-ratio-alert');
+  if (ratio >= 2.0) {
+    document.getElementById('calc-ratio').className = "text-lg font-bold text-emerald-400";
+    alertBox.className = "text-xs p-2.5 rounded-lg bg-emerald-950/40 text-emerald-300 border border-emerald-500/40";
+    alertBox.textContent = "✅ ถึงเกณฑ์ขั้นต่ำ 2.0 : 1 แล้ว เพียงพอต่อการเกิดสารเชิงซ้อน [B(Sorbitol)₂]⁻ (เพิ่มดูดซึมโบรอนผ่านผิวตาดอก 18%–25%)";
+  } else {
+    const neededMl = Math.ceil((bMm * 2 * 200 / 1000 * 182.17) / 0.30);
+    document.getElementById('calc-ratio').className = "text-lg font-bold text-amber-400";
+    alertBox.className = "text-xs p-2.5 rounded-lg bg-amber-950/40 text-amber-300 border border-amber-500/40";
+    alertBox.textContent = `⚠️ ต่ำกว่าเกณฑ์ขั้นต่ำ 2.0 : 1 (ควรเพิ่ม D-Sorbitol 30% เป็นประมาณ ${neededMl} มล. ต่อ Solubor ${bGrams} กรัม)`;
+  }
+}
+
+const pathwayDetails = {
+  t6p: {
+    badge: "วิถี T6P – SnRK1 – FT",
+    evidence: "ตรวจพบ T6P และยีน DzFT ในทุเรียนแล้ว",
+    title: "Trehalose-6-Phosphate (T6P): 'อินซูลินของพืช' ควบคุมการออกดอก",
+    desc: "ระดับ T6P ในไซโทซอลแปรผันตรงตามปริมาณซูโครส เมื่อ T6P สูงขึ้นจะยับยั้งการทำงานของเอนไซม์ SnRK1 (สวิตช์แจ้งเตือนภาวะอดอยากและเบรกการเติบโต) ส่งผลให้พืชเปิดการแสดงออกของยีนออกดอก FLOWERING LOCUS T (DzFT) และยีนสร้างโครงสร้างดอก (SPL, AP1) หากระดับ T6P ต่ำ ตาดอกจะชะงักหรือฝ่อ",
+    sugarFit: "Sucrose & Dextrose: เข้าจับและกระตุ้นระบบ T6P–SnRK1 ได้ตรงกลไก 100% | D-Sorbitol: เข้าสู่ระบบนี้ได้ทางอ้อมและช้ากว่าผ่านเอนไซม์ NAD-SDH ระดับพื้นฐานในทุเรียน (สถานะ: สมมติฐานข้ามชนิดพืช)"
+  },
+  brc1: {
+    badge: "วิถี Sucrose ⊣ BRC1",
+    evidence: "กลไกหลักในไม้ผล & พืชดอก (Mason et al., 2014)",
+    title: "การปลดเบรกยีนพักตัว BRANCHED1 (BRC1) เพื่อปลุกตาดอกใต้เปลือก",
+    desc: "ความพร้อมของซูโครสและ T6P (ไม่ใช่การลดลงของออกซินเพียงอย่างเดียว) คือสัญญาณแรกสุดที่สั่งปลดล็อกตาพักตัว โดยซูโครสเข้าไปกดการแสดงออกของยีน BRC1 ซึ่งเป็นโปรตีนเบรกการแตกตา และเปิดทางให้ฮอร์โมนไซโตไคนินกระตุ้นการแบ่งเซลล์ของตุ่มตาก่อนที่ตาจะต้องการมวลคาร์โบไฮเดรตปริมาณมาก",
+    sugarFit: "Sucrose: เป็นตัวส่งสัญญาณหลักที่กดยีน BRC1 ได้ตรงที่สุด | D-Sorbitol: ทำหน้าที่เสริมความชื้นและร่วมกับไซโตไคนิน/สาหร่ายสกัดในการปลุกตาที่อั้นอยู่ใต้เปลือก"
+  },
+  hxk1: {
+    badge: "วิถี Glucose → HXK1",
+    evidence: "จำเพาะโครงสร้าง 3 มิติต่อ D-Glucose เท่านั้น",
+    title: "ตัวรับสัญญาณกลูโคส Hexokinase 1 (HXK1) และความเสี่ยงใบแก่เสื่อมเร็ว",
+    desc: "เอนไซม์ HXK1 ในไซโทซอลทำหน้าที่เป็นโปรตีนเซนเซอร์ส่งสัญญาณเข้าสู่นิวเคลียสโดยตรง เมื่อกลูโคสสะสมในใบแก่ HXK1 จะส่งสัญญาณยับยั้งการถอดรหัสยีนสังเคราะห์แสง (rbcS, CAB) แบบย้อนกลับ และเร่งการเสื่อมสภาพของใบแก่ (Sugar-Induced Leaf Senescence) เมื่อไนโตรเจนต่ำช่วงกักน้ำ",
+    sugarFit: "D-Glucose / Dextrose: จับ HXK1 โดยตรง (ห้ามพ่นอาบม่านใบแก่พุ่มนอก) | D-Sorbitol: ไม่จับกับ HXK1 จึงปลอดภัยต่อการพ่นอาบใบแก่ 100%"
+  },
+  tor: {
+    badge: "วิถี Sugar + Nitrate → TOR Kinase",
+    evidence: "ศูนย์บัญชาการ Mitosis (Xiong et al., 2013)",
+    title: "แกนบูรณาการพลังงานและไนโตรเจน TOR Kinase: ตัวเร่งใบอ่อนหากใช้ผิดจังหวะ",
+    desc: "สัญญาณกลูโคสหรือซูโครสเมื่อทำงานร่วมกับไนเตรต (NO₃⁻) หรือกรดอะมิโนจะเปิดสวิตช์โปรตีน TOR (Target of Rapamycin) Kinase เต็มกำลัง เร่งการแบ่งเซลล์ของเนื้อเยื่อเจริญปลายยอดและปลายราก หากพ่นน้ำตาล+13-0-46 โดนใบอ่อนระยะตั้งปลี จะเร่งให้ใบอ่อนดึงอาหารแข่งกับช่อดอกรุนแรงขึ้น",
+    sugarFit: "Dextrose/Sucrose + 13-0-46: เปิดสวิตช์ TOR แรงมาก (ต้องหลีกเลี่ยงหากมีใบอ่อน) | หากต้องการยิงสัญญาณน้ำตาลโดยไม่กระตุ้น TOR ให้ใช้คู่ปุ๋ย Zero-N เช่น 0-52-34"
+  },
+  cwinv: {
+    badge: "วิถี Cytokinin + Glucose → cwINV",
+    evidence: "ยืนยันบทบาท Invertase ในทุเรียน (Sangpong et al., 2021)",
+    title: "เอนไซม์ Cell Wall Invertase (cwINV): ตัวสร้างแรงดึงอาหารเฉพาะจุด (Sink Strength)",
+    desc: "เอนไซม์ cwINV (pH เหมาะสม 5–6) สลายซูโครสในช่องว่างระหว่างเซลล์เป็นกลูโคสและฟรุกโตส ฮอร์โมนไซโตไคนินและกลูโคสกระตุ้นยีน cwINV ทำให้เกิดความต่างศักย์ออสโมซิส ดึงซูโครสจากท่อโฟลเอ็มเข้าสู่เบ้าตาดอกใต้เปลือกที่กำลังแบ่งตัวแข่งกับยอดอ่อน",
+    sugarFit: "การจับคู่ 6-BA (10–15 ppm) + น้ำตาลอัตราต่ำ + ปุ๋ยบัฟเฟอร์ pH 5.5 (0-52-34) พ่นจี้ใต้ท้องกิ่ง ช่วยสร้างแรงดึงอาหารเฉพาะเบ้าตาดอกได้ตรงกลไก"
+  }
+};
+
+function selectPathway(key) {
+  ['t6p', 'brc1', 'hxk1', 'tor', 'cwinv'].forEach(k => {
+    const el = document.getElementById('node-' + k);
+    const labelEl = el.querySelector('div:first-child');
+    if (k === key) {
+      el.className = "pathway-node text-left p-4 rounded-xl border-2 border-[#60A5FA] bg-blue-950/35";
+      if (labelEl) labelEl.className = "text-xs font-bold text-[#60A5FA]";
+    } else {
+      el.className = "pathway-node text-left p-4 rounded-xl border border-[#2A303C] bg-[#212631]";
+      if (labelEl) labelEl.className = "text-xs font-bold text-[#9AA4B2]";
+    }
+  });
+  const d = pathwayDetails[key];
+  document.getElementById('pw-badge').textContent = d.badge;
+  document.getElementById('pw-evidence').textContent = d.evidence;
+  document.getElementById('pw-title').textContent = d.title;
+  document.getElementById('pw-desc').textContent = d.desc;
+  document.getElementById('pw-sugar-fit').textContent = d.sugarFit;
+}
+
+function setSpeciesMode(mode) {
+  const btnD = document.getElementById('btn-durian');
+  const btnA = document.getElementById('btn-apple');
+  const header = document.getElementById('species-header');
+  const box = document.getElementById('species-box');
+
+  if (mode === 'durian') {
+    btnD.className = "px-3.5 py-2 rounded-lg text-xs font-bold border tab-active transition";
+    btnA.className = "px-3.5 py-2 rounded-lg text-xs font-bold border tab-inactive transition";
+    header.textContent = "เปรียบเทียบสรีรวิทยา: ทุเรียน (Durio zibethinus)";
+    box.innerHTML = `
+      <p><strong class="text-[#E6EDF3]">น้ำตาลหลักในท่อโฟลเอ็ม:</strong> ซูโครส (Sucrose) ร่วมกับกลูโคสและฟรุกโตส</p>
+      <p><strong class="text-[#E6EDF3]">กิจกรรมเอนไซม์ NAD-SDH:</strong> ตรวจพบในระดับพื้นฐาน (Basal cytosolic activity) จึงเปลี่ยน D-Sorbitol เป็น Fructose/T6P ได้ช้า</p>
+      <p><strong class="text-[#E6EDF3]">ข้อได้เปรียบเชิงปฏิบัติของ D-Sorbitol ในทุเรียน:</strong> เพราะไม่เข้าจับ HXK1 และไม่กระตุ้น TOR รุนแรง จึงพ่นอาบใบแก่ได้ปลอดภัย ไม่กดการสังเคราะห์แสง และเด่นด้านฟิสิกส์อุ้มความชื้น/นำพาธาตุอาหาร</p>
+    `;
+  } else {
+    btnA.className = "px-3.5 py-2 rounded-lg text-xs font-bold border tab-active transition";
+    btnD.className = "px-3.5 py-2 rounded-lg text-xs font-bold border tab-inactive transition";
+    header.textContent = "เปรียบเทียบสรีรวิทยา: แอปเปิล / วงศ์ Rosaceae";
+    box.innerHTML = `
+      <p><strong class="text-[#E6EDF3]">น้ำตาลหลักในท่อโฟลเอ็ม:</strong> ซอร์บิทอล (Sorbitol) เป็นน้ำตาลลำเลียงหลัก</p>
+      <p><strong class="text-[#E6EDF3]">กิจกรรมเอนไซม์ NAD-SDH:</strong> มีความเข้มข้นและกิจกรรมสูงมาก เปลี่ยน Sorbitol → Fructose → T6P ได้ทันที และควบคุมเกสรตัวผู้ผ่านยีน <em>MdMYB39L</em></p>
+      <p><strong class="text-[#E6EDF3]">ข้อควรระวังการเทียบข้ามพืช:</strong> แอปเปิลมีตัวพา Sorbitol ในท่อโฟลเอ็มจึงเคลื่อนย้ายโบรอนระยะไกลได้จริง ต่างจากทุเรียนที่เพิ่มการดูดซึมโบรอนเฉพาะจุดสัมผัสผิว (18%–25%)</p>
+    `;
+  }
+}
+
+const stageData = {
+  induction: {
+    title: "ระยะที่ 1: การชักนำตาดอก (Floral Induction — ช่วงกักน้ำ / หลังลงสาร PBZ)",
+    role: "ปัจจัยชี้ขาด 80%–85% คือความพร้อมของใบแก่ (C/N สูง, GA ต่ำ) + ช่วงแล้ง 7–14 วัน (Ψleaf -0.8 ถึง -1.5 MPa) หรือใช้ PBZ ลดช่วงแล้งเหลือ 3–7 วัน",
+    recipe: "ยังไม่มีหลักฐานว่าการพ่นน้ำตาลเดี่ยวบนเปลือกกิ่งสามารถเปลี่ยนตาใบเป็นตาดอกได้หากต้นยังได้รับน้ำมากหรือฝนตกชุก (>35 มม./วัน) บทบาทในช่วงนี้คือการใช้ D-Sorbitol (250–300 mL/200 ลิตร) ร่วมกับสาหร่ายสีน้ำตาลเป็น Osmoprotectant และดักจับอนุมูลอิสระ •OH ปกป้องใบแก่ช่วงกักน้ำ",
+    trap: "ห้ามพ่นน้ำตาลอิสระความเข้มข้นสูง (เช่น ซูโครส 3%–5%) ในระยะรอชักนำตาดอก เพราะงานวิจัยพบว่าน้ำตาลเข้มข้นสูงดันระดับ GA₃ พุ่งและกด ABA ทำให้ตาดอกตีกลับเป็นใบอ่อนได้"
+  },
+  budburst: {
+    title: "ระยะที่ 2: ปลุกตาดอกใต้เปลือก (ระยะไข่ปลา – ตาปู เมื่อตาดอกออกต่ำกว่า 60% ของกิ่ง)",
+    role: "ปลดล็อกตาดอกที่ล็อกพันธุกรรมแล้วแต่ยังอั้นอยู่ใต้เปลือก เพิ่มความหนาแน่นช่อดอกให้เกิน 3 ช่อ/เมตรกิ่ง",
+    recipe: "ทางเลือก A (พ่นรวมทรงพุ่ม/ท้องกิ่ง): 13-0-46 (1.0–1.5 กก.) + สารสกัดสาหร่าย Laminaria (200 g) + D-Sorbitol 30% (250–300 mL) ต่อน้ำ 200 ลิตร ซอร์บิทอลลด POD กันเกลือ 13-0-46 ลวกตาดอก | ทางเลือก B (สูตรไร้ไนโตรเจนพ่นจี้ท้องกิ่ง): 0-52-34 (300–500 g) + Sucrose/Dextrose (200–300 g) หรือ 6-BA (10–15 ppm) + D-Sorbitol + โบรอน",
+    trap: "ต้องลดอัตรา 13-0-46 ลงตามลำดับ (Step-Down) และหยุดใช้ทันทีเมื่อเข้าสู่ระยะเหยียดตีนหนูเต็มที่ มิฉะนั้นไนเตรตสะสมจะกระตุ้นแขนงในและใบอ่อนแทรกขึ้นมาชนช่วงดอกบาน"
+  },
+  pollination: {
+    title: "ระยะที่ 3: พัฒนาช่อดอก ผสมเกสร และติดผลอ่อนระยะแรก",
+    role: "แก้ไขสมดุล Ca:B ในใบทุเรียน (มักเสียสมดุลที่ 337:1 เทียบเกณฑ์ 200:1) เสริมความเหนียวขั้วดอกและเลี้ยงผลอ่อน 30 วันแรก",
+    recipe: "พ่นจี้สัมผัสช่อดอกโดยตรงด้วย Ca–B คีเลตน้ำตาลแอลกอฮอล์ หรือผสม Solubor 25 กรัม + D-Sorbitol 30% อัตรา 550–600 มล./200 ลิตร (เพื่อให้ถึงเกณฑ์โมล 2:1) ช่วยเพิ่มการดูดซึมโบรอนผิวสัมผัส 18%–25% และเพิ่มการสะสมคาร์โบไฮเดรตในกิ่งช่อดอก",
+    trap: "ห้ามพ่น Sucrose หรือ Dextrose อาบช่อดอกช่วงดอกบาน เพราะเป็นอาหารชั้นดีของเชื้อราแอนแทรคโนส ไฟทอปธอรา และราดำ รวมถึงล่อมดและเพลี้ยเข้ามาทำลายดอก"
+  },
+  leafconflict: {
+    title: "ระยะที่ 4: จัดการปัญหาใบอ่อนระยะตั้งปลีแย่งอาหารช่อดอก",
+    role: "ใบอ่อนระยะหางปลาทู–ตั้งปลี (กาง <50%–60%) คือ Priority #1 Net Sink ที่ดูดซูโครสแข่งกับช่อดอกรุนแรงที่สุด",
+    recipe: "ไม่พ่นน้ำตาลหลอกใบอ่อน แต่ใช้วิธีย่นระยะเวลาการเป็น Sink ด้วย Mg-EDTA + Zn + กรดอะมิโนอัตราต่ำ เพื่อเร่งให้ใบกางพ้นจุดเปลี่ยน 50%–60% เร็วที่สุด จากนั้นตัดไนโตรเจนเป็นศูนย์ (Zero-N) ตามด้วย 0-52-34 + 0-0-50 บังคับเข้าแก่ก่อนดอกบาน ควบคู่การรูดแขนงในด้วยมือ",
+    trap: "ความเชื่อที่ว่า 'พ่นน้ำตาลใส่ใบอ่อนจะช่วยหลอกเซนเซอร์ให้หยุดแย่งอาหาร' ผิดหลักชีวเคมี เพราะน้ำตาล 2–3 กรัมไม่พอเลี้ยงใบอ่อนทั้งพุ่ม และหากพ่น Glucose/Sucrose โดนใบอ่อนร่วมกับไนเตรต จะเปิดสวิตช์ TOR Kinase เร่งใบอ่อนดึงอาหารหนักกว่าเดิม"
+  },
+  postharvest: {
+    title: "ระยะที่ 5: ฟื้นต้นหลังเก็บเกี่ยว (Post-Harvest NSC & Root Recovery)",
+    role: "ฟื้นฟูภาวะพร่องคาร์โบไฮเดรตสะสม (NSC Depletion) รากฝอยเสื่อมสภาพ และความเครียดออกซิเดชัน",
+    recipe: "ใช้ D-Sorbitol หรือสารสกัดสาหร่ายสีน้ำตาล (มี Mannitol/Alginate/Betaine) ชะลอการสลายคลอโรพลาสต์และดักจับ •OH ในใบแก่ ร่วมกับกรดอะมิโนอิสระ (L-Glutamate, Glycine) และราดโคนด้วย K-Humate + กรดอะมิโนเพื่อฟื้นฟูปลายรากขนอ่อนให้ส่งไซโตไคนินขึ้นยอด",
+    trap: "ห้ามพ่นน้ำตาลเดี่ยวเพื่อดึงใบชุดที่ 1 เพราะน้ำตาลมีไนโตรเจนเป็นศูนย์ (Zero-N) สร้างโปรตีนใบใหม่ไม่ได้ และไม่ควรกระตุ้นใบชุดที่ 2 ซ้อนทับก่อนใบชุดที่ 1 กางเกิน 80%–90%"
+  }
+};
+
+function selectStage(key) {
+  ['induction', 'budburst', 'pollination', 'leafconflict', 'postharvest'].forEach(k => {
+    const el = document.getElementById('stg-' + k);
+    el.className = k === key
+      ? "px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border tab-active transition"
+      : "px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border tab-inactive transition";
+  });
+
+  const s = stageData[key];
+  document.getElementById('stage-content').innerHTML = `
+    <div class="lg:col-span-7 space-y-4">
+      <h3 class="text-lg font-bold text-[#60A5FA]">${s.title}</h3>
+      <div class="bg-[#181B22] p-4 rounded-xl border border-[#2A303C] space-y-2">
+        <div class="text-xs font-bold uppercase text-[#9AA4B2]">เป้าหมายทางสรีรวิทยา (Physiological Objective)</div>
+        <p class="text-sm text-[#CBD5E1] leading-relaxed">${s.role}</p>
+      </div>
+      <div class="bg-emerald-950/35 p-4 rounded-xl border border-emerald-500/40 space-y-2">
+        <div class="text-xs font-bold uppercase text-emerald-400">✅ แนวทางปฏิบัติและสูตรร่วมที่สอดคล้องกับงานวิจัย</div>
+        <p class="text-sm text-[#CBD5E1] leading-relaxed">${s.recipe}</p>
+      </div>
+    </div>
+    <div class="lg:col-span-5 flex flex-col justify-center">
+      <div class="bg-amber-950/35 border-l-4 border-amber-500 p-5 rounded-r-xl space-y-2">
+        <div class="text-xs font-bold uppercase text-amber-400 flex items-center gap-1.5">
+          <span>⚠️ กับดักทางชีวเคมีและข้อห้ามสำคัญ</span>
+        </div>
+        <p class="text-sm text-[#CBD5E1] leading-relaxed">${s.trap}</p>
+      </div>
+    </div>
+  `;
+}
+
+function highlightCol(col) {
+  const cols = ['sorbitol', 'sucrose', 'dextrose', 'mannitol'];
+  cols.forEach(c => {
+    const cells = document.querySelectorAll('.col-' + c);
+    cells.forEach(cell => {
+      if (col === 'all') {
+        cell.classList.remove('opacity-30', 'bg-blue-950/35');
+      } else if (c === col) {
+        cell.classList.remove('opacity-30');
+        if (cell.tagName === 'TD') cell.classList.add('bg-blue-950/35');
+      } else {
+        cell.classList.add('opacity-30');
+        cell.classList.remove('bg-blue-950/35');
+      }
+    });
+  });
+}
+
+const references = [
+  "Aguayo, M. F., et al. (2013). Sorbitol dehydrogenase is a cytosolic protein required for sorbitol metabolism in Arabidopsis thaliana. Plant Science, 205–206, 63–75.",
+  "Battacharyya, D., Babgohari, M. Z., & Rathor, P. (2015). Seaweed extracts as biostimulants in horticulture. Scientia Horticulturae, 196, 39–48.",
+  "Brown, P. H., & Hu, H. (1996). Phloem mobility of boron is species dependent: Evidence for phloem mobility in sorbitol-rich species. Annals of Botany, 77, 497–505.",
+  "Chaikiattiyos, S., Menzel, C. M., & Rasmussen, T. S. (1994). Floral induction in tropical fruit trees: Effects of temperature and water supply. Journal of Horticultural Science, 69(3), 397–415.",
+  "Chandraparnik, S., Hiranpradit, H., Salakpetch, S., & Punnachit, U. (1992). Influence of thiourea and paclobutrazol on flower bud burst and induction in durian. Acta Horticulturae, 321, 282–355.",
+  "Dobrenel, T., et al. (2016). TOR signaling and nutrient sensing. Annual Review of Plant Biology, 67, 261–285.",
+  "Fernández, V., & Eichert, T. (2009). Uptake of hydrophilic solutes through plant leaves. Critical Reviews in Plant Sciences, 28(1–2), 36–68.",
+  "Fichtner, F., et al. (2017). Trehalose 6-phosphate is involved in triggering axillary bud outgrowth in garden pea. The Plant Journal, 92(4), 611–623.",
+  "Guirao, A., et al. (2024, 2025). Role of pre-harvest sorbitol–calcium treatments in controlling berry drop and enhancing calcium transport in table grapes. Horticulturae, 11(11), 1320.",
+  "IPB University Repository. (2010). Pengaruh Aplikasi Paklobutrazol dan KNO₃ Terhadap Pertumbuhan dan Pembungaan Durian cv. Monthong. Bogor Agricultural University, Indonesia.",
+  "Jutamanee, K., Eoomkham, S., Pichakum, A., Krisanapook, K., & Phavaphutanon, L. (2002). Effects of calcium, boron and sorbitol on pollination and fruit set in mango cv. Namdokmai. Acta Horticulturae, 575, 829–834.",
+  "Khairum, A., Poolsawat, O., Pornbungkerd, P., & Tantasawat, P. A. (2018). Effects of culture media on Phytophthora palmivora growth, α-elicitin production and toxicity. Notulae Botanicae Horti Agrobotanici.",
+  "Kozai, N., Higuchi, H., Ogata, T., et al. (2024). Effects of paclobutrazol application and soil mulching on flower induction and physiological conditions in durian trees. JARQ, 58(2), 121–128.",
+  "Lendzian, K. J. (2006). Barrier properties of phellems and lenticels towards water, oxygen, and carbon dioxide. Journal of Experimental Botany, 57(11), 2535–2546.",
+  "Li, T., Wei, Q., Sun, W., et al. (2022). Spraying sorbitol-chelated calcium affected foliar calcium absorption and promoted the yield of peanut. Frontiers in Plant Science, 13, 1075488.",
+  "Mason, M. G., et al. (2014). Sugar demand, not auxin, is the initial regulator of apical dominance (BRC1). PNAS, 111(16), 6092–6097.",
+  "Meng, D., et al. (2018a, 2018b). Sorbitol synthesis regulates pollen tube growth via MdMYB39L and NLR resistance in apple. New Phytologist, 217, 641–656 / The Plant Cell, 30(7), 1562–1581.",
+  "Moore, B., et al. (2003). Role of the Arabidopsis glucose sensor HXK1 in nutrient, light, and hormonal signaling. Science, 300(5617), 332–336.",
+  "Patel, T. K., & Williamson, J. D. (2016). Mannitol in plants, fungi, and plant–fungal interactions. Trends in Plant Science.",
+  "Pleyerová, I., et al. (2022). Versatile roles of sorbitol in higher plants: Luxury resource, effective defender or something else? Planta, 256(1), 13.",
+  "Roitsch, T., & Ehneß, R. (2000). Cytokinin-mediated induction of cell wall invertase and sink-source regulation.",
+  "Salakpetch, S. (2005). Durian flowering: Physiology and manipulation. Acta Horticulturae, 694, 115–124. (Chanthaburi Horticultural Research Center).",
+  "Salameh, A. K., Mauer, L. J., & Taylor, L. S. (2006). Deliquescence lowering in food ingredient mixtures (Point of Deliquescence POD).",
+  "Sangeetha, C. G., & Rawal, R. D. (2009). Nutritional studies of Colletotrichum gloeosporioides, the incitant of mango anthracnose.",
+  "Sangpong, L., Khaksar, G., Sirikantaramas, S., et al. (2021). Assessing dynamic changes of taste-related primary metabolism during ripening of durian pulp using metabolomic and transcriptomic analyses (T6P & NAD-SDH). Frontiers in Plant Science, 12, 687799.",
+  "Smirnoff, N., & Cumbes, Q. J. (1989). Hydroxyl radical scavenging activity of compatible solutes. Phytochemistry, 28, 1057–1060.",
+  "Study of Colletotrichum aenigma carbon and nitrogen source utilization (2024). Forests, 15(1), 117.",
+  "Tran, V. H., & Tran, S. H. (2017/2018). Off-season production of durian in the Mekong Delta, Viet Nam. Acta Horticulturae, 1186, 85–98.",
+  "Turgeon, R. (1989, 2006). The sink-source transition in leaves / Phloem loading. Annual Review of Plant Physiology / BioScience, 56(1), 15–24.",
+  "Wahl, V., et al. (2013). Regulation of flowering by trehalose-6-phosphate signaling in Arabidopsis thaliana. Science, 339(6120), 704–707.",
+  "Wang, X., et al. (2022). Exogenous sucrose supply regulates physiological index levels (GA3 & ABA) before flower blooming. HortScience, 57(11), 1397–1408.",
+  "Will, S., Eichert, T., Fernández, V., et al. (2011). Absorption and mobility of foliar-applied boron in soybean as affected by application as a polyol complex. Plant and Soil, 344(1–2), 283–293.",
+  "Wingler, A., et al. (2009). Sugars, senescence, and ageing in plants. Journal of Experimental Botany.",
+  "Xiong, Y., et al. (2013). Glucose-TOR signalling reprograms the transcriptome and activates meristems. Nature, 496(7444), 181–186.",
+  "วีรศิลป์ สอนจรูญ และคณะ (2567/2024). ความสัมพันธ์ระหว่างปริมาณคาร์โบไฮเดรตในใบและดอกต่อการหลุดร่วงของดอกและผลผลิตทุเรียนพันธุ์หมอนทอง. วารสารแก่นเกษตร, 52(5), 950–963.",
+  "สุมิตรา ภู่วโรดม (2557). การจัดการธาตุอาหารทุเรียน. ศูนย์วิจัยเทคโนโลยีชีวภาพการเกษตร มหาวิทยาลัยเกษตรศาสตร์.",
+  "สำนักงานพัฒนาการวิจัยการเกษตร (ARDA). รายงานวิจัยความต้องการคาร์โบไฮเดรตและความสามารถในการสังเคราะห์แสงของทุเรียนภายใต้อุณหภูมิต่างๆ."
+];
+
+function filterReferences() {
+  const q = document.getElementById('ref-search').value.toLowerCase();
+  const list = document.getElementById('ref-list');
+  const filtered = references.filter(r => r.toLowerCase().includes(q));
+  list.innerHTML = filtered.length
+    ? filtered.map((r, i) => `<div class="p-2 rounded bg-[#181B22] border border-[#2A303C] text-[#CBD5E1]"><span class="font-bold text-[#60A5FA]">[${i+1}]</span> ${r}</div>`).join('')
+    : `<div class="text-center text-[#9AA4B2] py-4">ไม่พบเอกสารอ้างอิงที่ตรงกับคำค้นหา</div>`;
+}
+
+function scrollToSection(id) {
+  document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  initCharts();
+  updateMassSimulator();
+  selectPathway('t6p');
+  selectStage('induction');
+  filterReferences();
+});
+</script>
+</body>
+</html>

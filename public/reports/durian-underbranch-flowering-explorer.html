@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>การพ่นท้องกิ่งชักนำตาดอกทุเรียน — Interactive Physiology & Field Explorer</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  body {
+    font-family: 'Noto Sans Thai', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background-color: #111318;
+    color: #E6EDF3;
+  }
+  .chart-container {
+    position: relative;
+    width: 100%;
+    max-width: 680px;
+    margin-left: auto;
+    margin-right: auto;
+    height: 310px;
+    max-height: 390px;
+  }
+  @media (min-width: 768px) {
+    .chart-container {
+      height: 350px;
+    }
+  }
+  .tab-active {
+    background-color: #2563EB;
+    color: #FFFFFF;
+    border-color: #2563EB;
+  }
+  .tab-inactive {
+    background-color: #212631;
+    color: #9AA4B2;
+    border-color: #2A303C;
+  }
+  .tab-inactive:hover {
+    background-color: #282F3D;
+    color: #E6EDF3;
+    border-color: #60A5FA;
+  }
+  .node-card {
+    transition: all 0.2s ease;
+  }
+  .node-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px -3px rgba(96, 165, 250, 0.14);
+  }
+</style>
+</head>
+<body class="antialiased selection:bg-blue-500/30 selection:text-blue-100">
+
+<header class="bg-[#181B22] text-[#E6EDF3] border-b border-[#2A303C]">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2 text-[#60A5FA] text-xs font-semibold uppercase tracking-wider">
+          <span>🌸 Cauliflory Floral Evocation</span>
+          <span>•</span>
+          <span>Under-branch Direct Spray</span>
+        </div>
+        <h1 class="text-xl sm:text-2xl font-bold tracking-tight mt-1 text-[#E6EDF3]">
+          การพ่นท้องกิ่งชักนำตาดอกทุเรียนหมอนทอง: คาร์โบไฮเดรต, 13-0-46 &amp; ไซโทไคนิน
+        </h1>
+      </div>
+      <nav class="flex flex-wrap gap-1.5 text-xs sm:text-sm">
+        <button onclick="scrollToSection('sec-pathway')" class="px-3 py-1.5 rounded-lg bg-[#212631] hover:bg-[#2563EB] hover:text-white border border-[#2A303C] text-[#E6EDF3] transition font-medium">1. กลไกเลนติเซลล์ &amp; TOR</button>
+        <button onclick="scrollToSection('sec-osmotic-sugar')" class="px-3 py-1.5 rounded-lg bg-[#212631] hover:bg-[#2563EB] hover:text-white border border-[#2A303C] text-[#E6EDF3] transition font-medium">2. ออสโมติก &amp; น้ำตาล 4 ชนิด</button>
+        <button onclick="scrollToSection('sec-readiness')" class="px-3 py-1.5 rounded-lg bg-[#212631] hover:bg-[#2563EB] hover:text-white border border-[#2A303C] text-[#E6EDF3] transition font-medium">3. เช็กความพร้อมก่อนพ่น</button>
+        <button onclick="scrollToSection('sec-protocol')" class="px-3 py-1.5 rounded-lg bg-[#212631] hover:bg-[#2563EB] hover:text-white border border-[#2A303C] text-[#E6EDF3] transition font-medium">4. สูตรถังพ่น &amp; แก้ฉุกเฉิน</button>
+        <button onclick="scrollToSection('sec-evodevo')" class="px-3 py-1.5 rounded-lg bg-[#212631] hover:bg-[#2563EB] hover:text-white border border-[#2A303C] text-[#E6EDF3] transition font-medium">5. Evo-Devo &amp; อ้างอิง</button>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-12">
+
+  <!-- HERO SUMMARY -->
+  <section class="bg-[#181B22] rounded-2xl border border-[#2A303C] p-6 sm:p-8 shadow-sm">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+      <div class="lg:col-span-8 space-y-4">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-950/50 border border-blue-500/30 text-[#60A5FA] text-xs font-semibold">
+          <span>🎯 ยุทธวิธีปลุกตาดอกระยะไข่ปลา–ตาปู (Bud Emergence Stage)</span>
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-bold text-[#E6EDF3] leading-snug">
+          สร้าง Sink Strength เฉพาะจุดใต้ท้องกิ่งด้วย "Sorbitol + 13-0-46 + Cytokinin" โดยไม่ทำลายสมดุลออสโมติก
+        </h2>
+        <p class="text-[#CBD5E1] leading-relaxed text-base">
+          ทุเรียนออกดอกตามเปลือกกิ่ง (<strong class="text-[#E6EDF3]">Cauliflory</strong>) การพ่นเข้าท้องกิ่งโดยตรงอาศัยช่อง <strong class="text-[#60A5FA]">เลนติเซลล์ (Lenticels)</strong> ทะลุชั้นคอร์กเข้าสู่อะโพพลาสต์เพื่อสร้างแรงดึงดูดสารอาหารเฉพาะจุด (Localized NSC) และเร่งการแบ่งเซลล์ดอก แต่สูตรนี้เปรียบเสมือนมีดผ่าตัด: <strong class="text-amber-400">ต้องพ่นเฉพาะเมื่อใบแก่จัดและกักน้ำถึงเกณฑ์</strong>
+        </p>
+      </div>
+      <div class="lg:col-span-4 grid grid-cols-2 gap-3">
+        <div class="bg-[#212631] border border-[#2A303C] p-4 rounded-xl text-center">
+          <div class="text-xs text-[#9AA4B2] font-medium">13-0-46 จุดปลอดภัย</div>
+          <div class="text-2xl font-bold text-[#60A5FA] mt-1">0.5–1.0%</div>
+          <div class="text-xs text-[#9AA4B2] mt-0.5">1.5–2.0 กก./200 ลิตร</div>
+        </div>
+        <div class="bg-[#212631] border border-[#2A303C] p-4 rounded-xl text-center">
+          <div class="text-xs text-[#9AA4B2] font-medium">Ψs ของ 13-0-46 (2 กก.)</div>
+          <div class="text-2xl font-bold text-emerald-400 mt-1">-0.48 MPa</div>
+          <div class="text-xs text-[#9AA4B2] mt-0.5">สูงกว่าตา (-0.8 ถึง -1.2)</div>
+        </div>
+        <div class="bg-[#212631] border border-[#2A303C] p-4 rounded-xl text-center">
+          <div class="text-xs text-[#9AA4B2] font-medium">RH ที่เหมาะสมพ่น</div>
+          <div class="text-2xl font-bold text-amber-400 mt-1">50–60%</div>
+          <div class="text-xs text-[#9AA4B2] mt-0.5">ห้ามพ่นเมื่อ RH &gt; 80%</div>
+        </div>
+        <div class="bg-[#212631] border border-[#2A303C] p-4 rounded-xl text-center">
+          <div class="text-xs text-[#9AA4B2] font-medium">เวลาพ่น &amp; อุณหภูมิ</div>
+          <div class="text-2xl font-bold text-sky-400 mt-1">06–09 น.</div>
+          <div class="text-xs text-[#9AA4B2] mt-0.5">ผิวเปลือก ≤ 29°C</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 1: INTERACTIVE ANATOMY & SUGAR-CYTOKININ-NITRATE PATHWAY -->
+  <section id="sec-pathway" class="bg-[#181B22] rounded-2xl border border-[#2A303C] p-6 sm:p-8 shadow-sm space-y-6">
+    <div class="border-b border-[#2A303C] pb-4">
+      <span class="text-xs font-bold uppercase tracking-wider text-[#60A5FA]">ส่วนที่ 1 • แผนภาพกลไกระดับเนื้อเยื่อและโมเลกุล</span>
+      <h2 class="text-xl sm:text-2xl font-bold text-[#E6EDF3] mt-1">คลิกสำรวจกลไกจากผิวเปลือกไม้สู่การแบ่งเซลล์ตาดอก (5 ขั้นตอน)</h2>
+      <p class="text-[#9AA4B2] text-sm sm:text-base mt-2">
+        คลิกแต่ละขั้นตอนด้านล่างเพื่อดูการทำงานร่วมกันของช่องเลนติเซลล์, น้ำตาล, ไซโทไคนิน (TOR vs SnRK1), โพแทสเซียม (`K⁺`) และไนเตรต (`NO₃⁻`)
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3" id="mech-nodes">
+      <button onclick="selectMech(0)" id="mech-0" class="node-card text-left p-4 rounded-xl border-2 border-[#60A5FA] bg-blue-950/35">
+        <div class="text-xs font-bold text-[#60A5FA]">ขั้นที่ 1 • ประตูทางเข้า</div>
+        <div class="font-bold text-[#E6EDF3] mt-1">Lenticels &amp; Apoplast</div>
+        <div class="text-xs text-[#9AA4B2] mt-1">ทะลุชั้นคอร์กที่มี Suberin</div>
+      </button>
+      <button onclick="selectMech(1)" id="mech-1" class="node-card text-left p-4 rounded-xl border border-[#2A303C] bg-[#212631]">
+        <div class="text-xs font-bold text-[#9AA4B2]">ขั้นที่ 2 • แรงดึงอาหาร</div>
+        <div class="font-bold text-[#E6EDF3] mt-1">CWIN &amp; Sink Strength</div>
+        <div class="text-xs text-[#9AA4B2] mt-1">เพิ่ม NSC ดึงอาหารสู่ตาไข่ปลา</div>
+      </button>
+      <button onclick="selectMech(2)" id="mech-2" class="node-card text-left p-4 rounded-xl border border-[#2A303C] bg-[#212631]">
+        <div class="text-xs font-bold text-[#9AA4B2]">ขั้นที่ 3 • วงจรแบ่งเซลล์</div>
+        <div class="font-bold text-[#E6EDF3] mt-1">TOR ⊣ SnRK1 + Cytokinin</div>
+        <div class="text-xs text-[#9AA4B2] mt-1">กระตุ้น CycD3 / E2F → G1→S</div>
+      </button>
+      <button onclick="selectMech(3)" id="mech-3" class="node-card text-left p-4 rounded-xl border border-[#2A303C] bg-[#212631]">
+        <div class="text-xs font-bold text-[#9AA4B2]">ขั้นที่ 4 • ปลุกตาพักตัว</div>
+        <div class="font-bold text-[#E6EDF3] mt-1">K⁺ (Turgor) + NO₃⁻ (OPPP)</div>
+        <div class="text-xs text-[#9AA4B2] mt-1">ดันเกล็ดตาแตก &amp; สร้าง NADPH</div>
+      </button>
+      <button onclick="selectMech(4)" id="mech-4" class="node-card text-left p-4 rounded-xl border border-[#2A303C] bg-[#212631]">
+        <div class="text-xs font-bold text-[#9AA4B2]">ขั้นที่ 5 • จุดอันตราย</div>
+        <div class="font-bold text-[#E6EDF3] mt-1">C/N Ratio ล่ม → GA พุ่ง</div>
+        <div class="text-xs text-[#9AA4B2] mt-1">ดอกฝ่อกลายเป็นใบแขนง!</div>
+      </button>
+    </div>
+
+    <div id="mech-detail" class="bg-[#212631] p-6 rounded-xl border border-[#2A303C]">
+      <!-- Populated by JS -->
+    </div>
+  </section>
+
+  <!-- SECTION 2: OSMOTIC SIMULATOR & SUGAR RADAR CHART -->
+  <section id="sec-osmotic-sugar" class="bg-[#181B22] rounded-2xl border border-[#2A303C] p-6 sm:p-8 shadow-sm space-y-8">
+    <div class="border-b border-[#2A303C] pb-4">
+      <span class="text-xs font-bold uppercase tracking-wider text-[#60A5FA]">ส่วนที่ 2 • เทอร์โมไดนามิกส์ถังผสม &amp; โปรไฟล์น้ำตาล 4 ชนิด</span>
+      <h2 class="text-xl sm:text-2xl font-bold text-[#E6EDF3] mt-1">จำลองแรงดันออสโมติกถังพ่น &amp; เปรียบเทียบสมรรถนะแหล่งน้ำตาล</h2>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <!-- Osmotic Tank Simulator + Chart -->
+      <div class="lg:col-span-6 bg-[#212631] p-5 rounded-xl border border-[#2A303C] space-y-4">
+        <h3 class="font-bold text-[#E6EDF3] text-base">⚗️ ตัวจำลองความดันออสโมติกในถัง 200 ลิตร (เทียบตาดอกช่วงกักน้ำ)</h3>
+        <div class="space-y-3">
+          <div>
+            <div class="flex justify-between text-xs font-semibold mb-1">
+              <span class="text-[#CBD5E1]">ปริมาณปุ๋ย 13-0-46 ต่อน้ำ 200 ลิตร:</span>
+              <span id="kno3-kg-val" class="text-[#60A5FA]">2.0 กก. (1.0% w/v)</span>
+            </div>
+            <input type="range" id="kno3-slider" min="0.5" max="4.5" step="0.25" value="2.0" oninput="updateOsmoticSim()" class="w-full accent-[#60A5FA]">
+          </div>
+          <label class="flex items-center gap-2 text-xs text-[#CBD5E1] cursor-pointer">
+            <input type="checkbox" id="extra-salt-check" onchange="updateOsmoticSim()" class="rounded accent-rose-500">
+            <span>จำลองการผสมปุ๋ยเกลือเพิ่ม (เช่น 0-52-34 หรือ 0-20-44 + น้ำตาลเข้มข้นจัด)</span>
+          </label>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 text-xs">
+          <div class="bg-[#181B22] p-3 rounded-lg border border-[#2A303C]">
+            <div class="text-[#9AA4B2]">ความเข้มข้นโมลาร์ 13-0-46</div>
+            <div id="osm-mm" class="text-lg font-bold text-[#60A5FA]">98.9 mM</div>
+          </div>
+          <div class="bg-[#181B22] p-3 rounded-lg border border-[#2A303C]">
+            <div class="text-[#9AA4B2]">ศักย์ออสโมติกถังพ่น (Ψs)</div>
+            <div id="osm-psi" class="text-lg font-bold text-emerald-400">-0.48 MPa</div>
+          </div>
+        </div>
+
+        <div id="osm-alert" class="p-3.5 rounded-xl border text-xs leading-relaxed"></div>
+
+        <div class="chart-container" style="height: 230px;">
+          <canvas id="osmoticChart"></canvas>
+        </div>
+      </div>
+
+      <!-- 4 Sugars Radar Chart -->
+      <div class="lg:col-span-6 bg-[#212631] p-5 rounded-xl border border-[#2A303C] space-y-4">
+        <h3 class="font-bold text-[#E6EDF3] text-base text-center">🕸️ Radar เปรียบเทียบคุณสมบัติแหล่งน้ำตาล 4 ชนิดในการพ่นท้องกิ่ง</h3>
+        <div class="chart-container" style="height: 330px;">
+          <canvas id="sugarRadarChart"></canvas>
+        </div>
+        <p class="text-xs text-[#9AA4B2] text-center">
+          คะแนนยิ่งสูง = ประสิทธิภาพและความปลอดภัยยิ่งดี (Sorbitol เด่นสุดด้านซึมผ่านเปลือก, พาโบรอน และปลอดภัยจากราดำ/แมลง)
+        </p>
+      </div>
+    </div>
+
+    <!-- Sugar Comparison Table -->
+    <div class="overflow-x-auto rounded-xl border border-[#2A303C]">
+      <table class="min-w-full divide-y divide-[#2A303C] text-xs sm:text-sm">
+        <thead class="bg-[#2563EB] text-white">
+          <tr>
+            <th class="px-4 py-3 text-left font-bold">ชนิดน้ำตาล</th>
+            <th class="px-4 py-3 text-left font-bold">ซึมผ่านเปลือก/เลนติเซลล์</th>
+            <th class="px-4 py-3 text-left font-bold">ผลต่อความแข็งแรงตาดอก</th>
+            <th class="px-4 py-3 text-left font-bold">นำพาโบรอน (B)</th>
+            <th class="px-4 py-3 text-left font-bold">เสี่ยงราดำ (Sooty Mold)</th>
+            <th class="px-4 py-3 text-left font-bold">เสี่ยงล่อแมลง/มด</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-[#2A303C] bg-[#181B22] text-[#CBD5E1]">
+          <tr>
+            <td class="px-4 py-3 font-bold text-[#E6EDF3] bg-[#212631]">Dextrose Monohydrate (D-Glucose)</td>
+            <td class="px-4 py-3">ปานกลาง (มีขั้วสูง ผ่านซูเบอรินช้า)</td>
+            <td class="px-4 py-3">ดี-เร็วมาก (เข้า Glycolysis ทันที)</td>
+            <td class="px-4 py-3 text-rose-400">ต่ำ</td>
+            <td class="px-4 py-3 text-rose-400 font-semibold">สูงมาก (Critical — อาหารชั้นดีของเชื้อรา)</td>
+            <td class="px-4 py-3 text-rose-400 font-semibold">สูงมาก (ล่อมด เพลี้ย ไรแดง)</td>
+          </tr>
+          <tr>
+            <td class="px-4 py-3 font-bold text-[#E6EDF3] bg-[#212631]">Sucrose (น้ำตาลทรายบริสุทธิ์)</td>
+            <td class="px-4 py-3">ต่ำ-ปานกลาง (โมเลกุลคู่ ซึมช้า)</td>
+            <td class="px-4 py-3">ปานกลาง-สูง (ต้องใช้ CWIN ย่อยก่อน)</td>
+            <td class="px-4 py-3">ปานกลาง (คอขวดที่เปลือกหนาม)</td>
+            <td class="px-4 py-3 text-amber-400 font-semibold">สูง (จุลินทรีย์ย่อยสลายเป็นอาหารได้)</td>
+            <td class="px-4 py-3 text-amber-400">สูง (แมลงปากดูดชื่นชอบ)</td>
+          </tr>
+          <tr>
+            <td class="px-4 py-3 font-bold text-emerald-400 bg-[#212631]">Sorbitol (Polyol — แนะนำ!)</td>
+            <td class="px-4 py-3 text-emerald-400 font-semibold">สูงมาก (ไร้ประจุ ผ่านเยื่อหุ้มและเลนติเซลล์ตรง)</td>
+            <td class="px-4 py-3 text-emerald-400">สูงมาก (Osmolyte รักษาสมดุลน้ำ)</td>
+            <td class="px-4 py-3 text-emerald-400 font-semibold">สูงที่สุด (เกิด Sorbitol-Borate Complex)</td>
+            <td class="px-4 py-3 text-emerald-400 font-semibold">ต่ำมาก (ปลอดภัย เชื้อราขาดเอนไซม์ย่อย)</td>
+            <td class="px-4 py-3 text-emerald-400 font-semibold">ต่ำมาก (ไม่ดึงดูดเพลี้ย/ไร)</td>
+          </tr>
+          <tr>
+            <td class="px-4 py-3 font-bold text-sky-400 bg-[#212631]">Sugar Beet Extract (Glycine Betaine)</td>
+            <td class="px-4 py-3">สูง (Zwitterionic โมเลกุลเล็ก)</td>
+            <td class="px-4 py-3 text-sky-400">สูงมากด้านภูมิคุ้มกัน (Osmoprotectant / ROS)</td>
+            <td class="px-4 py-3">ต่ำ-ปานกลาง (ช่วยเยื่อหุ้มเซลล์)</td>
+            <td class="px-4 py-3">ปานกลาง-ต่ำ (Betaine ไม่ใช่แหล่งอาหารรา)</td>
+            <td class="px-4 py-3 text-emerald-400">ต่ำ (ไม่ล่อแมลง)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- SECTION 3: PRE-SPRAY READINESS & ENVIRONMENTAL TRIGGERS -->
+  <section id="sec-readiness" class="bg-[#181B22] rounded-2xl border border-[#2A303C] p-6 sm:p-8 shadow-sm space-y-6">
+    <div class="border-b border-[#2A303C] pb-4">
+      <span class="text-xs font-bold uppercase tracking-wider text-[#60A5FA]">ส่วนที่ 3 • เช็กความพร้อมหน้าสวนก่อนพ่นท้องกิ่ง</span>
+      <h2 class="text-xl sm:text-2xl font-bold text-[#E6EDF3] mt-1">ประเมินสถานะใบ + ดิน + อากาศ (ป้องกันตาดอกตีกลับเป็นใบแขนง)</h2>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div class="lg:col-span-7 bg-[#212631] p-5 rounded-xl border border-[#2A303C] grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs sm:text-sm">
+        <div>
+          <label class="block text-xs font-bold text-[#9AA4B2] mb-1.5">1. สถานะใบทั้งทรงพุ่ม</label>
+          <select id="chk-leaf" onchange="evaluateReadiness()" class="w-full rounded-lg border border-[#2A303C] bg-[#181B22] text-[#E6EDF3] px-3 py-2">
+            <option value="mature">ใบแก่จัดดำมัน 100% (หลัง PBZ 30–45 วัน)</option>
+            <option value="young">ยังมีใบอ่อนประปราย / เพสลาดตอนต้น</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-[#9AA4B2] mb-1.5">2. สภาพความชื้นหน้าดิน (Soil Tension)</label>
+          <select id="chk-soil" onchange="evaluateReadiness()" class="w-full rounded-lg border border-[#2A303C] bg-[#181B22] text-[#E6EDF3] px-3 py-2">
+            <option value="dry">กักน้ำแล้ง 7–14 วัน (Ψleaf -0.8 ถึง -1.2 MPa)</option>
+            <option value="wet">ดินชุ่ม / ฝนตกหนัก / เพิ่งให้น้ำมาก</option>
+          </select>
+        </div>
+        <div>
+          <div class="flex justify-between text-xs font-bold text-[#9AA4B2] mb-1.5">
+            <span>3. ความชื้นสัมพัทธ์อากาศ (RH%)</span>
+            <span id="chk-rh-val" class="text-[#60A5FA]">55%</span>
+          </div>
+          <input type="range" id="chk-rh" min="40" max="95" value="55" oninput="evaluateReadiness()" class="w-full accent-[#60A5FA]">
+          <div class="flex justify-between text-[11px] text-[#9AA4B2] mt-1"><span>แห้ง (50–60% ดี)</span><span>ชื้นจัด (&gt;80% เสี่ยง!)</span></div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-[#9AA4B2] mb-1.5">4. เวลาพ่น &amp; อุณหภูมิผิวเปลือก</label>
+          <select id="chk-time" onchange="evaluateReadiness()" class="w-full rounded-lg border border-[#2A303C] bg-[#181B22] text-[#E6EDF3] px-3 py-2">
+            <option value="morning">เช้าตรู่ 06:00–09:00 น. (เปลือก ≤ 29°C, ไม่มีหมอก/ฝน)</option>
+            <option value="noon">สาย/บ่ายแดดจัด (เปลือก &gt; 29°C)</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="readiness-verdict" class="lg:col-span-5 p-6 rounded-xl border space-y-3">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 4: FIELD PROTOCOL CALCULATOR & EMERGENCY ALARMS -->
+  <section id="sec-protocol" class="bg-[#181B22] rounded-2xl border border-[#2A303C] p-6 sm:p-8 shadow-sm space-y-6">
+    <div class="border-b border-[#2A303C] pb-4 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-wider text-[#60A5FA]">ส่วนที่ 4 • สูตรผสมภาคสนาม &amp; การรับมือเหตุฉุกเฉิน</span>
+        <h2 class="text-xl sm:text-2xl font-bold text-[#E6EDF3] mt-1">ตารางตวงสารตามขนาดถังพ่น &amp; วิธีแก้ไขอาการผิดปกติ (3–7 วันหลังพ่น)</h2>
+      </div>
+      <div class="flex gap-2">
+        <button onclick="setTankSize(200)" id="tank-200" class="px-3.5 py-2 rounded-lg text-xs font-bold border tab-active transition">ถัง 200 ลิตร</button>
+        <button onclick="setTankSize(1000)" id="tank-1000" class="px-3.5 py-2 rounded-lg text-xs font-bold border tab-inactive transition">ถัง 1,000 ลิตร</button>
+      </div>
+    </div>
+
+    <div class="overflow-x-auto rounded-xl border border-[#2A303C]">
+      <table class="min-w-full divide-y divide-[#2A303C] text-xs sm:text-sm">
+        <thead class="bg-[#2563EB] text-white">
+          <tr>
+            <th class="px-4 py-3 text-left font-bold">ลำดับผสม &amp; องค์ประกอบ</th>
+            <th class="px-4 py-3 text-left font-bold" id="tank-col-header">อัตราสำหรับน้ำ 200 ลิตร</th>
+            <th class="px-4 py-3 text-left font-bold">บทบาททางชีวเคมี / ข้อควรระวัง</th>
+          </tr>
+        </thead>
+        <tbody id="tank-tbody" class="divide-y divide-[#2A303C] bg-[#181B22] text-[#CBD5E1]">
+          <!-- Populated by JS -->
+        </tbody>
+      </table>
+    </div>
+    <p class="text-xs text-rose-300 bg-rose-950/30 border border-rose-500/35 p-3 rounded-lg">
+      🚫 <strong>ข้อห้ามเด็ดขาด:</strong> ห้ามผสมสารที่มีค่าดัชนีเกลือสูงชนิดอื่น (เช่น ปุ๋ยเกล็ด 0-52-34 ฯลฯ) ลงในถังนี้อีก เพื่อจำกัดแรงดันออสโมติกรวมให้ปลอดภัยต่อตาไข่ปลา
+    </p>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+      <div class="bg-rose-950/25 border border-rose-500/40 p-5 rounded-xl space-y-2.5">
+        <div class="text-xs font-bold uppercase text-rose-400">🚨 ภัยเงียบ 1: ตาดอกอักเสบ ฝ่อ และไหม้เกรียม (Bud Scorch)</div>
+        <p class="text-xs sm:text-sm text-[#CBD5E1]"><strong class="text-[#E6EDF3]">อาการ:</strong> ตุ่มตาไข่ปลาเปลี่ยนเป็นสีน้ำตาลแดงเข้มถึงดำ แห้งกรอบ ร่วงหลุดง่ายเมื่อปัดเบาๆ</p>
+        <p class="text-xs sm:text-sm text-[#CBD5E1]"><strong class="text-[#E6EDF3]">สาเหตุ:</strong> ใส่เกลือเกิน 2.5 กก./200 ลิตร หรือฉีดจี้แช่ชุ่มเกินไปจนเกิด Plasmolysis</p>
+        <div class="bg-[#181B22] p-3 rounded-lg border border-rose-500/30 text-xs text-emerald-300">
+          <strong>วิธีแก้ฉุกเฉิน (ภายใน 24–48 ชม.):</strong> รีบล้างท้องกิ่งด้วยน้ำเปล่าละอองฝอยให้เปียกโชกเพื่อเจือจางเกลือทันที + ให้น้ำทางดินระดับปานกลาง 1 รอบเพื่อดัน Water potential ขึ้น
+        </div>
+      </div>
+
+      <div class="bg-amber-950/25 border border-amber-500/40 p-5 rounded-xl space-y-2.5">
+        <div class="text-xs font-bold uppercase text-amber-400">⚠️ ภัยหลอก 2: ตาไข่ปลากลายร่างเป็นใบแขนง (Vegetative Reversion)</div>
+        <p class="text-xs sm:text-sm text-[#CBD5E1]"><strong class="text-[#E6EDF3]">อาการ:</strong> ปลายตาเริ่มยืดยาว สีเขียวสด เกล็ดหุ้มตาเปิดออกคล้ายหางปลาทู</p>
+        <p class="text-xs sm:text-sm text-[#CBD5E1]"><strong class="text-[#E6EDF3]">สาเหตุ:</strong> C/N Ratio ไม่เสถียร เจอฝนหลงฤดู หรือรีบให้น้ำทางดินมากเกินไปหลังพ่น → GA พุ่งข่มดอก</p>
+        <div class="bg-[#181B22] p-3 rounded-lg border border-amber-500/30 text-xs text-amber-200">
+          <strong>วิธีแก้ฉุกเฉิน:</strong> ตัดวงจรน้ำงดให้น้ำทางดินทันทีเพื่อกักน้ำซ้ำ + หากเพิ่งเริ่มและยังไม่กางใบ ให้ผสม PBZ ความเข้มข้นต่ำมาก (10–20% ของโดสปกติ) พ่นหมอกโฉบเบาๆ เฉพาะใต้ท้องกิ่ง
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 5: EVO-DEVO ANALYSIS & SEARCHABLE REFERENCES -->
+  <section id="sec-evodevo" class="bg-[#181B22] rounded-2xl border border-[#2A303C] p-6 sm:p-8 shadow-sm space-y-8">
+    <div class="border-b border-[#2A303C] pb-4">
+      <span class="text-xs font-bold uppercase tracking-wider text-[#60A5FA]">ส่วนที่ 5 • บทวิเคราะห์เชิงวิวัฒนาการ (Evo-Devo) &amp; บรรณานุกรม</span>
+      <h2 class="text-xl sm:text-2xl font-bold text-[#E6EDF3] mt-1">ทำไม Sorbitol ได้ผลในทุเรียน (Malvaceae) ทั้งที่ไม่ใช่พืชวงศ์กุหลาบ (Rosaceae)?</h2>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div class="lg:col-span-5 bg-[#212631] p-5 rounded-xl border border-[#2A303C] space-y-3">
+        <div class="text-xs font-bold uppercase text-amber-400">❌ ไม่ใช่ Genetic Hack (Rosaceae)</div>
+        <h3 class="font-bold text-[#E6EDF3]">พืชวงศ์ Rosaceae (แอปเปิล, พีช, ปี่แป้)</h3>
+        <p class="text-xs sm:text-sm text-[#CBD5E1] leading-relaxed">
+          วิวัฒนาการสร้างเอนไซม์ Sorbitol-6-phosphate dehydrogenase, ตัวพา Sorbitol และวงจรผูกกับยีน <em>MADS-box (EjCAL)</em> เพื่อสั่งการออกดอกโดยตรง — <strong class="text-[#E6EDF3]">ทุเรียน (Malvaceae) ซึ่งใช้ซูโครสเป็นหลัก "ไม่มี" วงจรยีนนี้</strong>
+        </p>
+      </div>
+
+      <div class="lg:col-span-7 bg-[#212631] p-5 rounded-xl border border-blue-500/40 space-y-3">
+        <div class="text-xs font-bold uppercase text-[#60A5FA]">✅ แต่คือ Biophysical Hack (3 กลไกสากลในทุเรียน)</div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+          <div class="bg-[#181B22] p-3.5 rounded-lg border border-[#2A303C] space-y-1">
+            <div class="font-bold text-emerald-400">1. Osmoprotectant</div>
+            <p class="text-[#CBD5E1]">ทุเรียนย่อย Sorbitol ช้า จึงสะสมใน Apoplast ลดค่า Ψs ทำตัวเป็น "ฟองน้ำโมเลกุล" ล็อกน้ำไว้ในตาไข่ปลาช่วงกักน้ำไม่ให้ฝ่อดำ</p>
+          </div>
+          <div class="bg-[#181B22] p-3.5 rounded-lg border border-[#2A303C] space-y-1">
+            <div class="font-bold text-[#60A5FA]">2. Borate Chelator</div>
+            <p class="text-[#CBD5E1]">หมู่ -OH จับโบรอนเป็น Bis-sorbitol borate complex ละลายน้ำและผ่านเยื่อหุ้มเซลล์ดีเยี่ยม ช่วยให้เกล็ดหุ้มตาปริแตก</p>
+          </div>
+          <div class="bg-[#181B22] p-3.5 rounded-lg border border-[#2A303C] space-y-1">
+            <div class="font-bold text-amber-400">3. Microbial Bypass</div>
+            <p class="text-[#CBD5E1]">จุลินทรีย์และราดำบนเปลือกทุเรียนขาดเอนไซม์ย่อย Sorbitol จึงไม่แย่งอาหารหรือเกิดคราบราดำเหมือนกลูโคส/ซูโครส</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Searchable References -->
+    <div class="pt-6 border-t border-[#2A303C] space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h3 class="font-bold text-lg text-[#E6EDF3]">📚 เอกสารอ้างอิง (Works Cited — 42 รายการ)</h3>
+          <p class="text-xs text-[#9AA4B2]">พิมพ์คำค้นหาเพื่อกรองเอกสารอ้างอิง (เช่น Durian, Bark, Sorbitol, Invertase, TOR, CPPU, Boron)</p>
+        </div>
+        <input type="text" id="ref-search" oninput="filterRefs()" placeholder="🔍 ค้นหาเอกสารอ้างอิง..." class="w-full sm:w-72 rounded-lg border border-[#2A303C] bg-[#212631] text-[#E6EDF3] placeholder-[#9AA4B2] px-3.5 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#60A5FA]">
+      </div>
+      <div id="ref-list" class="max-h-72 overflow-y-auto bg-[#212631] p-4 rounded-xl border border-[#2A303C] space-y-2 text-xs">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="bg-[#181B22] border-t border-[#2A303C] text-[#9AA4B2] py-6 mt-12 text-center text-xs">
+  <div class="max-w-7xl mx-auto px-4">
+    <p>การพ่นท้องกิ่งชักนำตาดอกทุเรียน (Durio zibethinus) — Interactive Explorer สำหรับ Deep Research Notes</p>
+  </div>
+</footer>
+
+<script>
+const mechSteps = [
+  {
+    title: 'ขั้นที่ 1: การซึมผ่านเปลือกกิ่งและช่องเลนติเซลล์ (Lenticel & Bark Penetration)',
+    body: 'เปลือกชั้นนอกสุดของท้องกิ่งทุเรียนเป็นชั้นคอร์ก (Phellem) ที่เคลือบสารไขมันซูเบอริน (Suberin) กันน้ำสูง การพ่นเข้าท้องกิ่งจึงต้องอาศัยช่องว่างระหว่างเซลล์ใน "เลนติเซลล์ (Lenticels)" เพื่อซึมลงสู่ชั้นอะโพพลาสต์ (Apoplast) ของเปลือกไม้ชั้นใน',
+    keyPoint: 'Sorbitol โครงสร้างไร้ประจุไม่มีวงแหวนปิด ซึมผ่านช่องเลนติเซลล์และชั้นไขมันได้ดีกว่า Dextrose/Sucrose และไม่ถูกจุลินทรีย์บนเปลือกชิงย่อยก่อนถึงตา'
+  },
+  {
+    title: 'ขั้นที่ 2: การสร้าง Sink Strength เฉพาะจุด และเอนไซม์ Invertase (CWIN / VIN)',
+    body: 'เมื่อน้ำตาลภายนอกเพิ่มคาร์โบไฮเดรตสะสมเฉพาะจุด (Localized NSC) ในตาไข่ปลา จะกระตุ้น Cell Wall Invertase (CWIN) แตกซูโครสเป็นกลูโคส+ฟรุกโตส ทำให้ศักย์ออสโมติกในตาเป็นลบมากขึ้น เกิดแรงดูดน้ำและสารอาหารจากท่อ Phloem เข้ามาตรงตาไข่ปลาแทนที่จะถูกยอดอ่อนแย่งไป',
+    keyPoint: 'การสร้าง Sink Strength เทียมนี้ช่วยป้องกันอาการตาดอกฝ่อหลุดร่วงในกรณีที่ต้นมีใบเพสลาดหรือยอดอ่อนแทรก'
+  },
+  {
+    title: 'ขั้นที่ 3: วงจร Sugar-Cytokinin Signaling Circuit (TOR vs. SnRK1)',
+    body: '6-BA หรือสาหร่ายทะเลสกัดเย็นกระตุ้นการแตกตาข้าง แต่ต้องทำงานร่วมกับน้ำตาล: เมื่อน้ำตาลสูงจะกระตุ้นโปรตีน TOR Kinase ประสานกับ Cytokinin เปิดยีน CycD3 และ CDKs เติมฟอสเฟต E2Fa/E2Fb เร่งการจำลอง DNA (G1 → S phase) แต่ถ้าขาดน้ำตาล เอนไซม์ SnRK1 จะกดการทำงานของ TOR ทันที',
+    keyPoint: 'การใช้ Cytokinin เดี่ยวๆ โดยไม่มีแหล่งคาร์บอน/พลังงานมักล้มเหลวเพราะถูก SnRK1 เบรกไว้ (ส่วน CPPU ฤทธิ์แรงกว่า 6-BA 10–100 เท่า ต้องระวังมาก)'
+  },
+  {
+    title: 'ขั้นที่ 4: บทบาทคู่ของโพแทสเซียมไนเตรต (13-0-46: K⁺ + NO₃⁻)',
+    body: 'ไอออน K⁺ ถูกปั๊มเข้าแวคิวโอลลดศักย์ออสโมติก (Ψs) ดึงน้ำเข้าเซลล์สร้างแรงดันเต่ง (Ψp) ดันเกล็ดตาให้ปริแตกออกเป็นตาปู ส่วนไอออน NO₃⁻ ทำหน้าที่เป็นสัญญาณกระตุ้นเอนไซม์ G6PDH ในวิถี OPPP สันดาปน้ำตาลเป็น NADPH และ Ribose-5-phosphate สร้าง DNA/RNA ของตาดอกใหม่',
+    keyPoint: 'อัตราแนะนำตามงานวิจัยศูนย์วิจัยพืชสวนจันทบุรีคือ 0.5–1.0% w/v (1.0–2.0 กก./น้ำ 200 ลิตร)'
+  },
+  {
+    title: 'ขั้นที่ 5: จุดอันตราย — C/N Ratio ล่มและฮอร์โมน GA พุ่ง (Vegetative Reversion)',
+    body: 'หากใส่ 13-0-46 เกิน 2.0% w/v (>4 กก./200 ลิตร) หรือมีความชื้นในดิน/อากาศสูง รากจะดูด NO₃⁻ ขึ้นมามหาศาล ทำลายสมดุล C/N Ratio และกระตุ้นการสร้างจิบเบอเรลลิน (GA) ทำให้ตาไข่ปลาหรือตาปูกลายพันธุ์เป็น "ใบแขนง / ตาใบปนดอก" ทันที',
+    keyPoint: 'อีกความเสี่ยงคือหากผสมเกลือปุ๋ยอื่นเพิ่มจนศักย์ออสโมติกรวมต่ำกว่า -1.5 MPa จะดึงน้ำออกจากตาจนเกิด Bud Scorch (ตาไหม้)'
+  }
+];
+
+function selectMech(idx) {
+  [0, 1, 2, 3, 4].forEach(i => {
+    const el = document.getElementById('mech-' + i);
+    const lbl = el.querySelector('div:first-child');
+    if (i === idx) {
+      el.className = 'node-card text-left p-4 rounded-xl border-2 border-[#60A5FA] bg-blue-950/35';
+      lbl.className = 'text-xs font-bold text-[#60A5FA]';
+    } else {
+      el.className = 'node-card text-left p-4 rounded-xl border border-[#2A303C] bg-[#212631]';
+      lbl.className = 'text-xs font-bold text-[#9AA4B2]';
+    }
+  });
+  const m = mechSteps[idx];
+  document.getElementById('mech-detail').innerHTML = `
+    <h3 class="text-lg font-bold text-[#60A5FA] mb-2">${m.title}</h3>
+    <p class="text-sm text-[#CBD5E1] leading-relaxed mb-3">${m.body}</p>
+    <div class="bg-[#181B22] p-3.5 rounded-lg border border-[#2A303C] text-xs sm:text-sm text-emerald-300">
+      <strong>💡 ประเด็นสำคัญ:</strong> ${m.keyPoint}
+    </div>
+  `;
+}
+
+let osmoticChart = null;
+let radarChart = null;
+
+function updateOsmoticSim() {
+  const kg = parseFloat(document.getElementById('kno3-slider').value);
+  const extraSalt = document.getElementById('extra-salt-check').checked;
+  const wv = (kg * 1000 / 200000) * 100;
+  document.getElementById('kno3-kg-val').textContent = `${kg.toFixed(2)} กก. (${wv.toFixed(2)}% w/v)`;
+
+  const mM = ((kg * 1000) / 101.10) / 200 * 1000;
+  let psi = -(mM / 98.9) * 0.48;
+  if (extraSalt) psi -= 1.05;
+
+  document.getElementById('osm-mm').textContent = mM.toFixed(1) + ' mM' + (extraSalt ? ' (+เกลืออื่น)' : '');
+  document.getElementById('osm-psi').textContent = psi.toFixed(2) + ' MPa';
+
+  const alertBox = document.getElementById('osm-alert');
+  if (psi <= -1.3 || extraSalt) {
+    document.getElementById('osm-psi').className = 'text-lg font-bold text-rose-400';
+    alertBox.className = 'p-3.5 rounded-xl border border-rose-500/40 bg-rose-950/35 text-rose-200 text-xs leading-relaxed';
+    alertBox.textContent = '🚨 อันตราย! ศักย์ออสโมติกต่ำกว่าจุดปลอดภัย (ใกล้หรือต่ำกว่าเซลล์ต้นทุเรียนที่ -0.8 ถึง -1.2 MPa) เสี่ยงดึงน้ำออกจากตาไข่ปลาจนเกิดภาวะพลาสโมไลซิสและตาไหม้เกรียม';
+  } else if (kg > 2.0) {
+    document.getElementById('osm-psi').className = 'text-lg font-bold text-amber-400';
+    alertBox.className = 'p-3.5 rounded-xl border border-amber-500/40 bg-amber-950/35 text-amber-200 text-xs leading-relaxed';
+    alertBox.textContent = '⚠️ เฝ้าระวัง: เกินอัตรา Optimal (1.5–2.0 กก./200 ลิตร) และเสี่ยงส่งไนโตรเจนเกินขนาดจนตาไข่ปลากลายเป็นใบแขนง';
+  } else {
+    document.getElementById('osm-psi').className = 'text-lg font-bold text-emerald-400';
+    alertBox.className = 'p-3.5 rounded-xl border border-emerald-500/40 bg-emerald-950/35 text-emerald-200 text-xs leading-relaxed';
+    alertBox.textContent = '✅ ปลอดภัย: ศักย์น้ำของสารละลายสูงกว่าภายในเซลล์ต้นช่วงกักน้ำ (-0.8 ถึง -1.2 MPa) จึงซึมเข้าตาได้โดยไม่เกิดภาวะพลาสโมไลซิส';
+  }
+
+  if (osmoticChart) {
+    osmoticChart.data.datasets[0].data = [Math.abs(psi), 1.0, 1.5];
+    osmoticChart.data.datasets[0].backgroundColor = [
+      (psi <= -1.3 || extraSalt) ? '#EF4444' : (kg > 2.0 ? '#F59E0B' : '#10B981'),
+      '#3B82F6',
+      '#EF4444'
+    ];
+    osmoticChart.update();
+  }
+}
+
+function evaluateReadiness() {
+  const leaf = document.getElementById('chk-leaf').value;
+  const soil = document.getElementById('chk-soil').value;
+  const rh = parseInt(document.getElementById('chk-rh').value);
+  const time = document.getElementById('chk-time').value;
+  document.getElementById('chk-rh-val').textContent = rh + '%';
+
+  const issues = [];
+  if (leaf !== 'mature') issues.push('ยังมีใบอ่อน/เพสลาด: ใบอ่อนจะเป็น Active Sink ดูดปุ๋ยและฮอร์โมนย้อนกลับ (Reverse Translocation) ทำให้ตาไข่ปลาฝ่อและแตกใบแทน');
+  if (soil !== 'dry') issues.push('ดินชื้น/ฝนตก: รากดูด NO₃⁻ ขึ้นกิ่งและสร้าง GA พุ่ง แปลงตาปูเป็นใบแขนง');
+  if (rh > 80) issues.push(`RH ${rh}% (>80%): เปลือกไม้เปียกชื้นส่งเสริมการยืดเซลล์ ทำให้ตาปูกลายพันธุ์เป็นตาใบปนดอก`);
+  if (time !== 'morning') issues.push('แดดจัด (>29°C): น้ำระเหยเร็วมาก เกลือ 13-0-46 ตกผลึกเผาไหม้ตาดอก');
+
+  const box = document.getElementById('readiness-verdict');
+  if (issues.length === 0) {
+    box.className = 'lg:col-span-5 p-6 rounded-xl border border-emerald-500/40 bg-emerald-950/30 space-y-3';
+    box.innerHTML = `
+      <div class="inline-flex px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold">✅ พร้อมปฏิบัติการพ่นท้องกิ่ง!</div>
+      <h3 class="text-lg font-bold text-[#E6EDF3]">สภาพต้นและอากาศอยู่ในเกณฑ์อุดมคติ</h3>
+      <p class="text-xs sm:text-sm text-[#CBD5E1] leading-relaxed">
+        ใบแก่จัดพร้อมส่งคาร์โบไฮเดรต, ต้นผ่านความเครียดแล้ง (-0.8 ถึง -1.2 MPa) และอากาศแห้งกำลังดี เหมาะแก่การพ่นสูตร Sorbitol + 13-0-46 + ไซโทไคนินช่วง 06:00–09:00 น. (ยิ่งกลางคืนเย็น 20–22°C ยิ่งช่วยเพิ่ม C/N Ratio ให้ตาดอกระเบิดสม่ำเสมอ)
+      </p>
+    `;
+  } else {
+    box.className = 'lg:col-span-5 p-6 rounded-xl border border-rose-500/40 bg-rose-950/30 space-y-3';
+    box.innerHTML = `
+      <div class="inline-flex px-3 py-1 rounded-full bg-rose-500/20 text-rose-300 text-xs font-bold">🛑 หยุด! ยังไม่ควรพ่นในเงื่อนไขนี้ (${issues.length} ความเสี่ยง)</div>
+      <ul class="space-y-2 text-xs sm:text-sm text-[#CBD5E1] list-disc pl-4 leading-relaxed">
+        ${issues.map(i => `<li>${i}</li>`).join('')}
+      </ul>
+    `;
+  }
+}
+
+const tankRecipes = [
+  { name: '1. โพแทสเซียมไนเตรต (13-0-46)', a200: '1.5 – 2.0 กก.', a1000: '7.5 – 10.0 กก.', note: 'ละลายก่อนเป็นลำดับแรก (~1.0% w/v สร้างแรงดันเต่ง -0.48 MPa ทำลายการพักตัว)' },
+  { name: '2. สารสกัดสาหร่ายทะเลชนิดสกัดเย็น (ทางเลือก)', a200: '300 – 500 มล.', a1000: '1.5 – 2.5 ลิตร', note: 'ให้ไซโทไคนินธรรมชาตินุ่มนวลกว่า 6-BA ลดเสี่ยงตาไหม้ และมีกรดอะมิโนช่วยลดความเครียด' },
+  { name: '3. แคลเซียม-โบรอน (Ca-B)', a200: '200 – 300 มล.', a1000: '1.0 – 1.5 ลิตร', note: 'สร้าง Sorbitol-Borate Complex เคลื่อนย้ายลงเปลือก และ Ca สร้างผนังเซลล์ตาปู' },
+  { name: '4. Cytokinin (6-BA หรือ CPPU)', a200: '6-BA 5–10 ppm', a1000: '6-BA 5–10 ppm', note: 'คำนวณตาม % เนื้อสาร กระตุ้น G1 → S ร่วมกับน้ำตาล (หากใช้ CPPU ต้องลดอัตราลงมากตามฉลาก)' },
+  { name: '5. น้ำตาล Sorbitol เข้มข้น (+ สารจับใบ)', a200: '500 – 1,000 มล.', a1000: '2.5 – 5.0 ลิตร', note: 'ใส่ปิดท้ายเป็นแหล่งคาร์บอน สร้าง Borate-complex และเป็น Osmoprotectant กันช็อกเกลือ' }
+];
+
+function setTankSize(liters) {
+  document.getElementById('tank-200').className = liters === 200
+    ? 'px-3.5 py-2 rounded-lg text-xs font-bold border tab-active transition'
+    : 'px-3.5 py-2 rounded-lg text-xs font-bold border tab-inactive transition';
+  document.getElementById('tank-1000').className = liters === 1000
+    ? 'px-3.5 py-2 rounded-lg text-xs font-bold border tab-active transition'
+    : 'px-3.5 py-2 rounded-lg text-xs font-bold border tab-inactive transition';
+
+  document.getElementById('tank-col-header').textContent = `อัตราสำหรับน้ำ ${liters.toLocaleString()} ลิตร`;
+  document.getElementById('tank-tbody').innerHTML = tankRecipes.map(r => `
+    <tr>
+      <td class="px-4 py-3 font-bold text-[#E6EDF3] bg-[#212631]">${r.name}</td>
+      <td class="px-4 py-3 font-bold text-[#60A5FA] whitespace-nowrap">${liters === 200 ? r.a200 : r.a1000}</td>
+      <td class="px-4 py-3">${r.note}</td>
+    </tr>
+  `).join('');
+}
+
+const worksCited = [
+  { title: 'Nutrient content in durian (Durio zibethinus L.) branch bark', url: 'https://plant-journal.uaic.ro/docs/2017/4.pdf' },
+  { title: 'Flower induction in durian requires both internal and external factors', url: 'https://www.cabidigitallibrary.org/doi/pdf/10.5555/20123109774' },
+  { title: 'Bark and Lenticel: A Brief Discussion — Plantlet', url: 'https://plantlet.org/bark-and-lenticel-a-brief-discussion/' },
+  { title: 'Bark | Cork, Phloem & Periderm — Britannica', url: 'https://www.britannica.com/science/bark-plant-tissue' },
+  { title: 'SMART BARK — Institute of Botany, Wien (BOKU)', url: 'https://boku.ac.at/en/oekb/bota/projects-selection/smart-bark' },
+  { title: 'Tactics (Google Drive Reference)', url: 'https://drive.google.com/open?id=18n-pOZrzqi9YyBNf1zmG9skFdnyaOdKVlydQw5yJXAY' },
+  { title: 'Sorbitol production in the lens: a means of counteracting glucose — PubMed', url: 'https://pubmed.ncbi.nlm.nih.gov/3808597/' },
+  { title: 'Phloem Loading Strategies in Three Plant Species — PMC', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC2649384/' },
+  { title: 'Transgenically enhanced sorbitol synthesis facilitates phloem-boron mobility in rice — ResearchGate', url: 'https://www.researchgate.net/publication/235324962_Transgenically_enhanced_sorbitol_synthesis_facilitates_phloem-boron_mobility_in_rice' },
+  { title: 'Isolation and characterization of soluble boron complexes in higher plants — ResearchGate', url: 'https://www.researchgate.net/publication/14163834_Isolation_and_characterization_of_soluble_boron_complexes_in_higher_plants_The_mechanism_of_phloem_mobility_of_boron' },
+  { title: 'The Effect of Boron on Fruit Quality: A Review — MDPI', url: 'https://www.mdpi.com/2311-7524/11/8/992' },
+  { title: 'Successive Induction of Invertase Isoforms During Flower Development in Eustoma — ResearchGate', url: 'https://www.researchgate.net/publication/350568875_Successive_Induction_of_Invertase_Isoforms_During_Flower_Development_in_Eustoma' },
+  { title: 'Cell Wall Invertase Is Essential for Ovule Development — PubMed', url: 'https://pubmed.ncbi.nlm.nih.gov/32332089/' },
+  { title: 'Cell Wall Invertase and Sugar Transporters Are Differentially Regulated — Frontiers', url: 'https://www.frontiersin.org/journals/plant-science/articles/10.3389/fpls.2019.00506/full' },
+  { title: 'Cell Wall Invertase Is Essential for Ovule Development — PMC', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7333721/' },
+  { title: 'The critical roles of three sugar-related proteins (HXK, SnRK1, TOR) — PMC', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC11165164/' },
+  { title: 'Sugar signals pedal the cell cycle! — Frontiers', url: 'https://www.frontiersin.org/journals/plant-science/articles/10.3389/fpls.2024.1354561/pdf' },
+  { title: 'A General G1/S-Phase Cell-Cycle Control Module in the Flowering — PMC', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC3410867/' },
+  { title: 'Regulation of cell cycle components by integration of sugar-TOR-SnRK1 signalling — ResearchGate', url: 'https://www.researchgate.net/figure/Regulation-of-the-cell-cycle-components-by-integration-of-the-sugar-TOR-SnRK1-signalling_fig3_379504782' },
+  { title: 'Application Paclobutrazol and Duration of Drought Stress in Chokun Orange — ResearchGate', url: 'https://www.researchgate.net/publication/367588415_Application_Paclobutrazol_and_Duration_of_Drought_Stress_to_Flowering_Induction_in_Chokun_Orange' },
+  { title: 'Effects of paclobutrazol on flowering of juvenile durian trees (Wiangsamut B., 2022) — IJAT', url: 'http://www.ijat-aatsea.com/pdf/v18_n5_2022_September/34_IJAT_18(5)_2022_Wiangsamut%20B.pdf' },
+  { title: 'Efficiency of Gibberellin to Enhance Young Shoot Growth of Durian cv. Monthong — ResearchGate', url: 'https://www.researchgate.net/publication/359992203_Efficiency_of_Gibberellin_to_Enhance_Young_Shoot_Growth_of_Durian_Durio_zibethinus_var_\'Monthong\'' },
+  { title: 'Phloem Loading and Unloading Mechanisms — Scribd', url: 'https://www.scribd.com/document/885238408/Unit-4-Phloem-Loading-and-Unloading' },
+  { title: 'Symplasmic phloem unloading and radial post-phloem transport — PMC', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6812707/' },
+  { title: 'Symplastic and apoplastic transport of sucrose into the phloem — ResearchGate', url: 'https://www.researchgate.net/figure/Symplastic-and-apoplastic-transport-of-sucrose-into-the-phloem_fig1_343163625' },
+  { title: 'How to Use Forchlorfenuron (CPPU)', url: 'https://www.plantgrowthhormones.com/info/how-to-use-forchlorfenuron-cppu-21426211.html' },
+  { title: 'Application technology of Forchlorfenuron CPPU KT-30 on fruits', url: 'https://www.plantgrowthhormones.com/info/application-technology-of-forchlorfenuron-cppu-77895009.html' },
+  { title: 'Pesticides - Fact Sheet for Forchlorfenuron — US EPA', url: 'https://www3.epa.gov/pesticides/chem_search/reg_actions/registration/fs_PC-128819_01-Sep-04.pdf' },
+  { title: 'Schematic overview of the SnRK1-TOR-SnRK2 cascade — ResearchGate', url: 'https://www.researchgate.net/figure/Schematic-overview-of-the-SnRK1-TOR-SnRK2-cascade-in-mediating-the-crosstalk-between-ABA_fig2_355434240' },
+  { title: 'HXK, SnRK1, and TOR signaling in plants — ResearchGate', url: 'https://www.researchgate.net/publication/386456600_HXK_SnRK1_and_TOR_signaling_in_plants_Unraveling_mechanisms_of_stress_response_and_secondary_metabolism' },
+  { title: 'Convergence and Divergence of Sugar and Cytokinin Signaling — MDPI', url: 'https://www.mdpi.com/1422-0067/22/3/1282' },
+  { title: 'SnRK1 Kinase and the NAC Transcription Factor SOG1 — PMC', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6523062/' },
+  { title: 'Trehalose-6-phosphate and SnRK1 kinases in plant development — Frontiers', url: 'https://www.frontiersin.org/journals/plant-science/articles/10.3389/fpls.2014.00119/full' },
+  { title: 'Potential Impact of Gibberellin Inhibitors on Flowering Bud — HST-J', url: 'https://www.hst-j.org/articles/article/zoJy/' },
+  { title: 'Phloem B complex with sorbitol — ResearchGate', url: 'https://www.researchgate.net/figure/Phloem-B-complex-with-sorbitol_fig3_333992371' },
+  { title: 'Glycine Betaine as an Osmolyte for Plant Protection Against Abiotic Stress', url: 'https://www.sabapub.com/index.php/jcnb/article/download/1864/921' },
+  { title: 'Targeting Glycinebetaine for Abiotic Stress Tolerance in Crop Plants — CABI', url: 'https://www.cabidigitallibrary.org/doi/pdf/10.5555/20203508950' },
+  { title: 'The effects of methanol and amino acid glycine betaine — Notulae Biologicae', url: 'https://www.notulaebiologicae.ro/index.php/nsb/article/download/10949/9387/43143' },
+  { title: 'Advances in Biosynthetic Regulation and Functional Roles — MDPI', url: 'https://www.mdpi.com/1422-0067/26/16/7971' },
+  { title: 'Effects of paclobutrazol on flowering of juvenile durian trees cv — TCI ThaiJO', url: 'https://li04.tci-thaijo.org/index.php/IJAT/article/view/8731' },
+  { title: 'Cytokinins at Budburst: Smart Shortcut — GrapeCare', url: 'https://www.grapecare.au/post/cytokinins-at-budburst-the-smart-shortcut-to-better-and-crunchy-seedless-grapes' },
+  { title: 'Reducing dropping of durian small fruitlets by using biostimulant or hormone', url: 'https://www.infopertanian.com/2025/11/16/is-it-effective-in-reducing-dropping-of-durian-small-fruitlets-by-using-biostimulant-or-hormone/' }
+];
+
+function filterRefs() {
+  const q = document.getElementById('ref-search').value.toLowerCase();
+  const list = document.getElementById('ref-list');
+  const items = worksCited
+    .map((r, i) => ({ ...r, idx: i + 1 }))
+    .filter(r => r.title.toLowerCase().includes(q));
+  list.innerHTML = items.length
+    ? items.map(r => `<div class="p-2.5 rounded bg-[#181B22] border border-[#2A303C]"><span class="font-bold text-[#60A5FA]">[${r.idx}]</span> <a href="${r.url}" target="_blank" rel="noopener noreferrer" class="text-[#CBD5E1] hover:text-[#60A5FA] hover:underline">${r.title}</a></div>`).join('')
+    : `<div class="text-center text-[#9AA4B2] py-4">ไม่พบเอกสารอ้างอิงที่ตรงกับคำค้นหา</div>`;
+}
+
+function initCharts() {
+  Chart.defaults.color = '#9AA4B2';
+  Chart.defaults.borderColor = '#2A303C';
+
+  osmoticChart = new Chart(document.getElementById('osmoticChart').getContext('2d'), {
+    type: 'bar',
+    data: {
+      labels: ['สารละลายในถังพ่น', 'เซลล์ต้นช่วงกักน้ำ (ค่าเฉลี่ย)', 'จุดเสี่ยงพลาสโมไลซิส (วิกฤต)'],
+      datasets: [{
+        label: 'ความแรงของแรงดูดน้ำ (-MPa)',
+        data: [0.48, 1.0, 1.5],
+        backgroundColor: ['#10B981', '#3B82F6', '#EF4444'],
+        borderRadius: 6
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { min: 0, max: 2.5, grid: { color: '#2A303C' }, ticks: { stepSize: 0.5, color: '#9AA4B2', callback: v => '-' + v.toFixed(1) + ' MPa' } },
+        y: { grid: { color: '#2A303C' }, ticks: { color: '#CBD5E1' } }
+      }
+    }
+  });
+
+  radarChart = new Chart(document.getElementById('sugarRadarChart').getContext('2d'), {
+    type: 'radar',
+    data: {
+      labels: ['ซึมผ่านเลนติเซลล์', 'เสริมความแข็งแรงตาดอก', 'นำพาโบรอน (B)', 'ปลอดภัยจากราดำ', 'ปลอดภัยไม่ล่อแมลง'],
+      datasets: [
+        {
+          label: 'Sorbitol (แนะนำ)',
+          data: [9.5, 9.0, 9.8, 9.5, 9.5],
+          borderColor: '#10B981',
+          backgroundColor: 'rgba(16, 185, 129, 0.18)',
+          pointBackgroundColor: '#10B981'
+        },
+        {
+          label: 'Sugar Beet (Betaine)',
+          data: [8.0, 9.0, 4.5, 7.5, 8.5],
+          borderColor: '#38BDF8',
+          backgroundColor: 'rgba(56, 189, 248, 0.14)',
+          pointBackgroundColor: '#38BDF8'
+        },
+        {
+          label: 'Sucrose',
+          data: [4.5, 7.0, 5.5, 2.5, 3.0],
+          borderColor: '#F59E0B',
+          backgroundColor: 'rgba(245, 158, 11, 0.12)',
+          pointBackgroundColor: '#F59E0B'
+        },
+        {
+          label: 'Dextrose (Glucose)',
+          data: [5.5, 8.5, 2.0, 1.5, 1.5],
+          borderColor: '#EF4444',
+          backgroundColor: 'rgba(239, 68, 68, 0.12)',
+          pointBackgroundColor: '#EF4444'
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { position: 'bottom', labels: { color: '#CBD5E1', boxWidth: 12 } } },
+      scales: {
+        r: {
+          min: 0,
+          max: 10,
+          grid: { color: '#2A303C' },
+          angleLines: { color: '#2A303C' },
+          pointLabels: { color: '#CBD5E1', font: { size: 11 } },
+          ticks: { display: false }
+        }
+      }
+    }
+  });
+}
+
+function scrollToSection(id) {
+  document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  initCharts();
+  selectMech(0);
+  updateOsmoticSim();
+  evaluateReadiness();
+  setTankSize(200);
+  filterRefs();
+});
+</script>
+</body>
+</html>

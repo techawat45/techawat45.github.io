@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>คู่มือแยกโรคพืช กลุ่มสาร FRAC และข้อห้ามระดับสายพันธุ์ — Interactive Explorer</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  body {
+    font-family: 'Noto Sans Thai', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background-color: #111318;
+    color: #E6EDF3;
+  }
+  .tab-active {
+    background-color: #2563EB;
+    color: #FFFFFF;
+    border-color: #2563EB;
+  }
+  .tab-inactive {
+    background-color: #212631;
+    color: #9AA4B2;
+    border-color: #2A303C;
+  }
+  .tab-inactive:hover {
+    background-color: #282F3D;
+    color: #E6EDF3;
+    border-color: #60A5FA;
+  }
+  .chart-container {
+    position: relative;
+    width: 100%;
+    height: 320px;
+  }
+</style>
+</head>
+<body class="antialiased selection:bg-blue-500/30 selection:text-blue-100">
+
+<header class="bg-[#181B22] text-[#E6EDF3] border-b border-[#2A303C]">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2 text-[#60A5FA] text-xs font-semibold uppercase tracking-wider">
+          <span>Mardubai Study Note</span>
+          <span>•</span>
+          <span>Plant Pathology &amp; FRAC Guide</span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-bold mt-1 tracking-tight text-[#E6EDF3]">
+          คู่มือแยกโรคพืช กลุ่มสาร FRAC และข้อห้ามระดับสายพันธุ์
+        </h1>
+        <p class="text-sm text-[#9AA4B2] mt-1">
+          รวมจุดชี้ขาดแยกโรคที่หน้าตาคล้ายกัน (ทุเรียน-มะม่วง-มะละกอ-ส้ม) ตารางผสมคู่ Systemic + Contact (M) และคำเตือนสารห้ามใช้
+        </p>
+      </div>
+      <div class="flex items-center gap-2 text-xs">
+        <a href="https://www.mardubai.in.th/plant-disease" target="_blank" rel="noopener noreferrer"
+           class="bg-[#212631] hover:bg-[#282F3D] border border-[#2A303C] hover:border-[#60A5FA] text-[#E6EDF3] px-3 py-2 rounded-lg transition-colors">
+          📖 ที่มา: <span class="text-[#60A5FA] font-medium">มาร์ดูใบ (James Thirasak)</span> • หมวดโรคพืช ↗
+        </a>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap gap-2 mt-5">
+      <button id="btn-tab-diag" onclick="switchTab('diag')" class="tab-active px-4 py-2 rounded-lg text-sm font-medium border transition-colors">
+        🔍 1. แยกโรคจากอาการ &amp; สูตรรักษา
+      </button>
+      <button id="btn-tab-frac" onclick="switchTab('frac')" class="tab-inactive px-4 py-2 rounded-lg text-sm font-medium border transition-colors">
+        🧪 2. กลุ่มสาร FRAC &amp; คำเตือนยาร้อน/ดื้อยา
+      </button>
+      <button id="btn-tab-season" onclick="switchTab('season')" class="tab-inactive px-4 py-2 rounded-lg text-sm font-medium border transition-colors">
+        🌦️ 3. สภาพอากาศกระตุ้นการปะทุของโรค
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+  <!-- TAB 1: DIFFERENTIAL DIAGNOSTIC EXPLORER -->
+  <section id="tab-diag" class="space-y-5">
+    <div class="bg-[#181B22] border border-[#2A303C] rounded-xl p-4 flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+      <div class="flex flex-wrap gap-1.5" id="crop-pills"></div>
+      <input id="diag-search" type="search" oninput="renderDiseases()"
+             placeholder="ค้นหาชื่อโรค, เชื้อรา/ไวรัส, ลักษณะแผล (เช่น พิคนิเดีย, ตากบ, ใบแก่ร่วง)..."
+             class="md:w-80 bg-[#212631] border border-[#2A303C] focus:border-[#60A5FA] rounded-lg px-3.5 py-2 text-xs text-[#E6EDF3] placeholder-[#9AA4B2] outline-none" />
+    </div>
+
+    <div id="disease-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+  </section>
+
+  <!-- TAB 2: FRAC GROUPS & PHYTOTOXICITY FLAGS -->
+  <section id="tab-frac" class="hidden space-y-6">
+    <div class="bg-[#181B22] border border-[#2A303C] rounded-xl p-5 space-y-4">
+      <div>
+        <h2 class="text-lg font-semibold text-[#E6EDF3]">กลุ่มสารป้องกันกำจัดโรค (FRAC) ที่อ้างอิงในบันทึกของมาร์ดูใบ</h2>
+        <p class="text-xs text-[#9AA4B2] mt-0.5">หลักสำคัญหน้าแปลง: <strong>ผสมสารดูดซึม (`FRAC 3, 11, 27`) คู่กับสารสัมผัส (`M03, M04, M05`)</strong> และสลับด้วยสารสัมผัสเดี่ยว 1 รอบเพื่อชะลอเชื้อดื้อยา</p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5" id="frac-grid"></div>
+    </div>
+
+    <div class="bg-[#181B22] border border-rose-500/40 rounded-xl p-5 space-y-3">
+      <h2 class="text-base font-bold text-rose-300">⛔ บัญชีคำเตือน: การดื้อยา &amp; พิษต่อพันธุ์พืชจากบทความจริง</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs" id="redflag-grid"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: SEASONAL / WEATHER RISK MATRIX -->
+  <section id="tab-season" class="hidden space-y-6">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div class="lg:col-span-7 bg-[#181B22] border border-[#2A303C] rounded-xl p-5 space-y-3">
+        <h2 class="text-base font-semibold text-[#E6EDF3]">เปรียบเทียบสภาพอากาศที่ทำให้โรคปะทุเด่น (จากรายงานภาคสนามของมาร์ดูใบ)</h2>
+        <p class="text-xs text-[#9AA4B2]">ระวังความเข้าใจผิดว่า "โรคเชื้อราเกิดเฉพาะหน้าฝน" — เช่น ราแป้งมะม่วงชอบอากาศแห้งเย็น และแอนแทรคโนสทุเรียนปะทุหนักในหน้าแล้งกักน้ำ</p>
+        <div class="chart-container">
+          <canvas id="seasonChart"></canvas>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5 bg-[#181B22] border border-[#2A303C] rounded-xl p-5 space-y-3 text-xs">
+        <h2 class="text-base font-semibold text-[#E6EDF3]">กฎเหล็กจำแนกสภาพอากาศกระตุ้นโรค</h2>
+        <div class="p-3 rounded-lg bg-[#212631] border border-amber-500/30">
+          <div class="font-semibold text-amber-300">☀️ อากาศร้อนจัด + ขาดน้ำ / กักน้ำทำดอก</div>
+          <p class="text-[#9AA4B2] mt-0.5">ระดับ <strong>Phytoalexins</strong> ในใบแก่ทุเรียนลดลง ทำให้เชื้อแฝง <em>Colletotrichum</em> ปะทุเป็นโรคใบไหม้-ใบร่วง >80% ภายใน 7–10 วัน</p>
+        </div>
+        <div class="p-3 rounded-lg bg-[#212631] border border-blue-500/30">
+          <div class="font-semibold text-blue-300">❄️ อากาศแห้งและเย็นช่วงกลางวัน (20–25 °C, RH 60–70%)</div>
+          <p class="text-[#9AA4B2] mt-0.5">กระตุ้น <strong>โรคราแป้งมะม่วง</strong> ระยะแทงช่อดอก (ธ.ค.–เม.ย.) หากพบร่วมกับเพลี้ยไฟจะเกิดโรคช่อดอกดำเสียหายถึง 90%</p>
+        </div>
+        <div class="p-3 rounded-lg bg-[#212631] border border-emerald-500/30">
+          <div class="font-semibold text-emerald-300">🌧️ ฝนชุก ความชื้นสูง ทรงพุ่มทึบ</div>
+          <p class="text-[#9AA4B2] mt-0.5">เร่งการแพร่ของ <strong>โรคใบจุดสาหร่าย</strong> (สร้าง Zoospores), <strong>ราปื้นดำผลมะม่วง</strong>, <strong>ใบจุดมะละกอ</strong> และ <strong>แอนแทรคโนสมะละกอ</strong></p>
+        </div>
+        <div class="p-3 rounded-lg bg-[#212631] border border-purple-500/30">
+          <div class="font-semibold text-purple-300">🪱 เรือนเพาะชำวางถุงบนพื้นดิน &amp; น้ำขัง</div>
+          <p class="text-[#9AA4B2] mt-0.5">แพร่เชื้อ <strong>ไส้เดือนฝอยทุเรียน</strong> จนพบอาการใบด่างเลียนแบบไวรัสสูง >70% (ควรตั้งถุงชำบนแคร่ยกพื้น)</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+const CROPS = [
+  { id: 'all', label: 'ทั้งหมด (10 โรค/อาการ)' },
+  { id: 'durian', label: 'ทุเรียน' },
+  { id: 'mango', label: 'มะม่วง' },
+  { id: 'papaya', label: 'มะละกอ' },
+  { id: 'citrus', label: 'ส้ม / มะนาว / ส้มโอ' }
+];
+
+const DISEASES = [
+  {
+    name: 'โรคใบไหม้แอนแทรคโนสในทุเรียน (Anthracnose Leaf Blight)',
+    crops: ['durian'],
+    cropLabel: 'ทุเรียน',
+    pathogen: 'Colletotrichum zibethinum, C. durionis, C. gloeosporioides',
+    clue: 'มักเกิดเด่นใน "ใบแก่" มากกว่าใบอ่อน (ใบอ่อนมี Phytoalexins สูงกว่า) แผลเริ่มปลายใบมีวงซ้อน+จุดดำ Acervuli และใบร่วง 40–90% ช่วงแล้ง-กักน้ำ',
+    weather: 'แสดงอาการรุนแรงช่วงหน้าแล้ง / อากาศร้อนจัด / กักน้ำทำดอก',
+    rx: 'FRAC 3 (Prochloraz 45% 15–20 ซีซี) + FRAC M03 (Mancozeb 80% / Propineb 70% 40–60 ก.) ทุก 5–7 วัน 2–3 ครั้ง สลับ FRAC 11 + M03'
+  },
+  {
+    name: 'โรคใบจุด–ใบไหม้โพมอฟซีสในทุเรียน (Phomopsis)',
+    crops: ['durian'],
+    cropLabel: 'ทุเรียน',
+    pathogen: 'Phomopsis durionis / Phomopsis sp.',
+    clue: 'สร้างเม็ดพิคนิเดีย (Pycnidia) สีดำฝังในแผล; บนผลทำให้ร่องหนามเป็นสีดำโดย "ไม่ฉ่ำน้ำ" (ต่างจากไฟทอปธอราที่ฉ่ำน้ำ) และพบเชื้อดื้อคาร์เบนดาซิม 8–18%',
+    weather: 'ความชื้น ลมฝน และแผลจากการตัดแต่ง/แมลง',
+    rx: 'ดูดซึม (FRAC 3 เช่น Hexaconazole/Difenoconazole+Propiconazole/Prochloraz หรือ FRAC 11) + สัมผัส (M03/M04/M05) ทุก 7–10 วัน; เก็บใบเผาหรือฝังลึก 1–1.5 ม.'
+  },
+  {
+    name: 'ไส้เดือนฝอยทุเรียน (Plant-Parasitic Nematodes)',
+    crops: ['durian'],
+    cropLabel: 'ทุเรียน (เด่น 1–3 ปี)',
+    pathogen: 'Rotylenchulus, Hirschmanniella, Meloidogyne, Pratylenchus spp.',
+    clue: '4 อาการหลอกบนใบ (คล้ายขาดธาตุ/ไวรัส: เหลืองเส้นกลางใบ/ระหว่างเส้น/ด่างโมเสก) + ต้นใส่ปุ๋ยไม่กิน รากปม-เปลือกแตก เสี่ยง Phytophthora/Fusarium ซ้ำ',
+    weather: 'วางถุงชำบนพื้นดิน-น้ำขัง หรือดินแปลงปลูกใหม่',
+    rx: 'ราดดิน 2 ล./ตร.ม. ด้วย Benfuracarb / Triazophos / Fipronil / Abamectin / Fluopyram / Spirotetramat หรือเม็ด Imidacloprid 1% G (15–20 ก./ต้น)'
+  },
+  {
+    name: 'โรคใบจุดสนิม / ใบจุดสาหร่าย (Algal Spot)',
+    crops: ['durian', 'mango', 'citrus'],
+    cropLabel: 'ทุเรียน · มะม่วง · ส้ม-มะนาว',
+    pathogen: 'สาหร่ายสีเขียวปรสิต Cephaleuros virescens (ไม่ใช่เชื้อรา!)',
+    clue: 'เปลี่ยน 3 สีบนผิว: นวลขาว -> เขียว (สังเคราะห์แสง) -> กำมะหยี่สีสนิมน้ำตาลแดง (สร้างสปอร์) มักพบร่วมกับไลเคนสีเขียวในทรงพุ่มทึบ',
+    weather: 'ฤดูฝน ทรงพุ่มทึบ อับชื้น แสงส่องไม่ถึง',
+    rx: 'ตัดแต่งกิ่งหลังเก็บเกี่ยว + พ่น FRAC M01 สารคอปเปอร์ (50–60 ก./ซีซี ต่อน้ำ 20 ล.) 2–3 ครั้ง ห่าง 7–10 วัน และป้องกันต้น-ปลายฝน'
+  },
+  {
+    name: 'โรคราแป้งในมะม่วง (Mango Powdery Mildew)',
+    crops: ['mango'],
+    cropLabel: 'มะม่วง',
+    pathogen: 'Pseudoidium anacardii / Ps. mangiferae (เดิม Oidium)',
+    clue: 'ใบแก่ด่างเหลืองด้านบน+ผงแป้งขาวด้านใต้ใบ ช่อดอกมีผงแป้งแห้งและเกิดช่อดอกดำซ้ำเติม เสียหายได้ถึง 90% และสร้างสปอร์ใหม่ได้ใน 4 วัน',
+    weather: 'อากาศแห้งและเย็นกลางวัน (20–25 °C, RH 60–70%) ช่วง ธ.ค.–เม.ย.',
+    rx: 'โปรแกรม 6 ช่วง: ดูดซึม + FRAC M สลับ M เดี่ยว | ⚠️ ห้ามใช้ Prochloraz ในพันธุ์ไทยบางพันธุ์ (มันขุนศรี, หนังกลางวัน ฯลฯ) และห้ามกลุ่ม Tebu/Propiconazole ช่วงดอก-ผลอ่อน'
+  },
+  {
+    name: 'โรคราปื้นดำบนผลมะม่วง (Fruit Sooty Blotch)',
+    crops: ['mango'],
+    cropLabel: 'มะม่วง',
+    pathogen: 'Alternaria, Cladosporium, Nigrospora, Pestalotia spp.',
+    clue: 'ปื้นผงดำคล้ายเขม่าบนเปลือกผลใกล้เก็บเกี่ยว ระยะแรกเช็ดออกด้วยผ้าได้ เนื้อในไม่เน่า (หากไม่มีแอนแทรคโนสร่วม)',
+    weather: 'พุ่มทึบ ชื้นจัด สปริงเกอร์โดนผลใกล้แก่',
+    rx: 'Azoxystrobin+Difenoconazole (100–150 ซีซี) + Propineb 70% (300–500 ก. ต่อน้ำ 200 ล.) พ่นทุก 5–7 วัน 2–3 ครั้ง (PHI 7–9 วัน)'
+  },
+  {
+    name: 'แผลรูพรุนจากแมลงบั่วมะม่วงโอกินาวา (Anthracnose Mimic)',
+    crops: ['mango'],
+    cropLabel: 'มะม่วง',
+    pathogen: 'หนอนแมลงวันบั่ว Procontarinia mangicola (ไม่ใช่เชื้อรา!)',
+    clue: 'จุดฉ่ำน้ำ 2–4 มม. บนใบอ่อนคล้ายแอนแทรคโนสมาก แต่ 5–9 วันจะบุ๋มและทะลุเป็นรูพรุน (Shot-holes) จากหนอนที่กินใบแค่ 5 วัน',
+    weather: 'ระบาดเด่นในฤดูแล้งช่วงแตกใบอ่อน–เพสลาด',
+    rx: 'ตัดแต่งใบทิ้ง + พ่นยาแมลงกลุ่ม 6 (Emamectin), 1B (Dichlorvos/Triazophos/Profenofos), 4A (Acetamiprid) หรือ 15 (Lufenuron/Novaluron)'
+  },
+  {
+    name: 'โรคใบจุดมะละกอ (Corynespora vs. Cercospora ตากบ)',
+    crops: ['papaya'],
+    cropLabel: 'มะละกอ',
+    pathogen: 'Corynespora cassiicola และ Cercospora papayae',
+    clue: 'Corynespora กลางแผลขาว-เทามักฉีกขาดทะลุเป็นรูบนหน้าใบ ส่วน Cercospora (ตากบ) มีจุดขาวกลาง+วงน้ำตาลซ้อน 3–6 ชั้น',
+    weather: 'ฝนตกชุกและความชื้นสูง',
+    rx: 'Twinpo (10 ซีซี) + Propineb 70% (30–50 ก./20 ล.) 2 ครั้ง สลับพ่น Propineb เดี่ยว 1 ครั้ง (ระบาดเพิ่มเป็น 15–20 ซีซี + 50–60 ก. ทุก 4–5 วัน)'
+  },
+  {
+    name: 'โรคแอนแทรคโนส & ไวรัสจุดวงแหวนในมะละกอ (PRSV)',
+    crops: ['papaya'],
+    cropLabel: 'มะละกอ',
+    pathogen: 'เชื้อรา Colletotrichum gloeosporioides / ไวรัส PRSV (-T, -P, -W)',
+    clue: 'แอนแทรคโนส: เชื้อแฝงปะทุตอนบ่มสุก (วงซ้อน+เมือกสปอร์ชมพู) | ไวรัส PRSV: ขีดฉ่ำน้ำก้านใบ + วงแหวนบนผลแก่ + เนื้อเป็นไตแข็งขม',
+    weather: 'แอนแทรคโนส: ชื้น+ปุ๋ย N เกิน | ไวรัส PRSV: เพลี้ยอ่อนพาหะ & แตงข้างแปลง',
+    rx: 'แอนแทรคโนส: สลับ Twinpo+Propineb ↔ Prochloraz+Propineb (ห้ามผสมออยล์เพิ่มกับ Prochloraz EC) | PRSV: ถอนทิ้ง+คุมเพลี้ย (4A,2B,9B) ⚠️ ห้าม Chlorfenapyr!'
+  },
+  {
+    name: 'โรคแคงเกอร์ส้ม–มะนาว–ส้มโอ (Citrus Canker)',
+    crops: ['citrus'],
+    cropLabel: 'ส้ม / มะนาว / ส้มโอ',
+    pathogen: 'แบคทีเรีย Xanthomonas axonopodis pv. citri',
+    clue: 'แผลตกสะเก็ดนูนมีวงเหลืองล้อม — ไม่แนะนำพ่นคอปเปอร์ M01 ประจำ เพราะฤทธิ์ด่าง (pH > 7), กัดนวลใบทำให้สแคบ/ดาวกระจายซ้ำเติม และใบแข็งกระด้าง',
+    weather: 'ลมฝนพัดเสียดสีและบาดแผลแมลง (หนอนชอนใบ)',
+    rx: 'Kasugamycin 2% (FRAC 24) อัตราจริง 60 ซีซี + Bacbeat 20 ซีซี (หรือ Fourpink ZnO) + White oil 30–40 ซีซี (หรือ Paraffin+Siloxane 10–20 ซีซี) 2–3 ครั้ง ห่าง 10 วัน'
+  }
+];
+
+const FRAC_GROUPS = [
+  { code: 'FRAC 1', name: 'เบนซิมิดาโซล / ไทโอฟาเนต', actives: 'Carbendazim, Benomyl, Thiophanate-methyl', note: 'เสี่ยงเชื้อดื้อสูง (พบ Phomopsis ทุเรียนดื้อ Carbendazim 8.3–18.3%) และดื้อข้ามกลุ่มเดียวกันหมด' },
+  { code: 'FRAC 3', name: 'กลุ่มไตรอะโซล & อิมิดาโซล (DMI)', actives: 'Prochloraz, Difenoconazole, Hexaconazole, Myclobutanil, Tebuconazole, Propiconazole', note: 'ใช้คุมแอนแทรคโนส/โพมอฟซีส/ราแป้งได้ดี ต้องผสมคู่ FRAC M เสมอและเช็กข้อห้ามเฉพาะพันธุ์/ระยะดอก' },
+  { code: 'FRAC 11', name: 'สโตรบิลูริน (QoI)', actives: 'Azoxystrobin, Pyraclostrobin, Trifloxystrobin', note: 'ดูดซึม/ซึมผ่านใบดีมาก แต่เสี่ยงเชื้อดื้อเร็ว ต้องผสมคู่สารสัมผัส FRAC M และไม่พ่นเดี่ยวต่อเนื่อง' },
+  { code: 'FRAC 24', name: 'สารปฏิชีวนะฆ่าแบคทีเรีย', actives: 'Kasugamycin 2%', note: 'ใช้คุมแคงเกอร์ (60 ซีซี/20 ล.) ทดแทนคอปเปอร์เพื่อเลี่ยงการกัดนวลใบ; ห้ามผสมสารฤทธิ์ด่างหรือแบคทีเรียชีวภาพ' },
+  { code: 'FRAC 7 / 27', name: 'SDHI & ไซมอกซานิล', actives: 'Fluopyram 40% SC (FRAC 7 คุมไส้เดือนฝอย/รา), Cymoxanil (+Mancozeb, FRAC 27+M03)', note: 'ทางเลือกสลับกลุ่มสำหรับราและไส้เดือนฝอยทุเรียน' },
+  { code: 'FRAC M01 / M03 / M04 / M05', name: 'สารสัมผัสหลายตำแหน่ง (Multi-site)', actives: 'M01 Copper · M03 Propineb / Mancozeb / Zinc thiazole · M04 Captan · M05 Chlorothalonil', note: 'หัวใจกันเชื้อดื้อยา: ใช้ผสมคู่ดูดซึมทุกครั้ง และพ่นเดี่ยวคั่น 1 รอบ (Propineb เด่นเรื่องเสริม Zn ผิวผลสวย)' }
+];
+
+const RED_FLAGS = [
+  { title: '1. ห้าม Prochloraz ในมะม่วงไทยบางพันธุ์', desc: 'พันธุ์มันขุนศรี (บางขุนศรี), ทวายเดือนเก้า, หนังกลางวัน, ลิ้นงูเห่า, แก้วลืมรัง, ยายกล่ำ เกิดอาการดอก ใบ และผลไหม้' },
+  { title: '2. ห้ามกลุ่ม "โคนาโซล" บางตัวช่วงดอก–ผลเข้าไคล', desc: 'หลีกเลี่ยง Tebuconazole, Trifloxystrobin+Tebuconazole, Propiconazole, Difenoconazole+Propiconazole (ทำให้ผลมะม่วง "รัดลูก") และห้ามใช้ Myclobutanil เกินอัตราหรือเกิน 2 ครั้งติด' },
+  { title: '3. Prochloraz สูตรน้ำมัน (EC/EW) ในมะละกอ', desc: 'ต้องพ่นลองต้นตัวอย่างก่อน ห้ามพ่นแดดจัด/ลมแรง และห้ามผสมยา/สารจับใบสูตรน้ำมันอื่นลงถังร่วมกัน' },
+  { title: '4. ห้าม Chlorfenapyr (IRAC 13) ในมะละกอเด็ดขาด', desc: 'แม้มะละกอจะเป็นไวรัส PRSV ก็ห้ามใช้ Chlorfenapyr คุมแมลงในแปลงมะละกอ เพราะใบ-ดอก-ผลไหม้รุนแรง (ให้ใช้ 4A, 2B, 9B คุมเพลี้ยอ่อนแทน)' },
+  { title: '5. ลดการพ่น Copper (FRAC M01) ซ้ำถี่ในส้ม–มะนาว', desc: 'สารคอปเปอร์ 1% มี pH > 7 ทำลายยาผสมร่วม กัดไขนวลใบ (เพิ่มโรคสแคบ-ดาวกระจาย) ให้ใช้เฉพาะจำเป็น (เช่น โรคใบจุดสาหร่ายต้น-ปลายฝน) หรือใช้ Kasugamycin 60 ซีซีแทนในแคงเกอร์' },
+  { title: '6. Phomopsis ทุเรียนดื้อยา Carbendazim (FRAC 1)', desc: 'งานวิจัยในไทยพบ Phomopsis บนทุเรียนดื้อ Carbendazim แล้ว 8.26–18.34% และเสี่ยงดื้อข้ามทั้งกลุ่ม 1 (Benomyl, Thiophanate)' }
+];
+
+let activeCrop = 'all';
+let seasonChart = null;
+
+function switchTab(tab) {
+  ['diag', 'frac', 'season'].forEach(t => {
+    document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+    document.getElementById(`btn-tab-${t}`).className =
+      (t === tab ? 'tab-active' : 'tab-inactive') + ' px-4 py-2 rounded-lg text-sm font-medium border transition-colors';
+  });
+  if (tab === 'season') renderSeasonChart();
+}
+
+function selectCrop(cropId) {
+  activeCrop = cropId;
+  renderCropPills();
+  renderDiseases();
+}
+
+function renderCropPills() {
+  document.getElementById('crop-pills').innerHTML = CROPS.map(c => `
+    <button onclick="selectCrop('${c.id}')" class="px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
+      activeCrop === c.id ? 'bg-[#2563EB] text-white border-[#60A5FA]' : 'bg-[#212631] text-[#E6EDF3] border-[#2A303C] hover:border-[#60A5FA]'
+    }">${c.label}</button>`).join('');
+}
+
+function renderDiseases() {
+  const q = document.getElementById('diag-search').value.trim().toLowerCase();
+  const list = DISEASES.filter(d => {
+    const matchCrop = activeCrop === 'all' || d.crops.includes(activeCrop);
+    const blob = `${d.name} ${d.cropLabel} ${d.pathogen} ${d.clue} ${d.weather} ${d.rx}`.toLowerCase();
+    return matchCrop && (!q || blob.includes(q));
+  });
+
+  const grid = document.getElementById('disease-grid');
+  grid.innerHTML = list.length ? list.map(d => `
+    <article class="bg-[#181B22] border border-[#2A303C] rounded-xl p-4 space-y-2.5 flex flex-col justify-between">
+      <div class="space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="px-2 py-0.5 rounded bg-blue-500/15 text-[#60A5FA] border border-blue-500/35 text-[11px] font-semibold">${d.cropLabel}</span>
+          <span class="text-[11px] text-amber-300">${d.weather}</span>
+        </div>
+        <h3 class="text-base font-bold text-[#E6EDF3]">${d.name}</h3>
+        <div class="text-xs text-[#9AA4B2]"><strong>เชื้อสาเหตุ:</strong> <em class="text-[#E6EDF3]">${d.pathogen}</em></div>
+        <div class="bg-[#212631] border border-[#2A303C] rounded-lg p-3 text-xs text-[#E6EDF3] leading-relaxed">
+          <strong class="text-emerald-300">🔍 จุดชี้ขาดแยกอาการ:</strong> ${d.clue}
+        </div>
+      </div>
+      <div class="bg-blue-500/10 border border-blue-500/30 rounded-lg p-3 text-xs text-[#E6EDF3] leading-relaxed">
+        <strong class="text-[#60A5FA]">🧪 แนวทาง/สูตรสาร:</strong> ${d.rx}
+      </div>
+    </article>`).join('')
+    : '<div class="col-span-full p-8 text-center text-sm text-[#9AA4B2] bg-[#181B22] border border-[#2A303C] rounded-xl">ไม่พบโรคพืชที่ตรงกับเงื่อนไข</div>';
+}
+
+function renderFracAndFlags() {
+  document.getElementById('frac-grid').innerHTML = FRAC_GROUPS.map(f => `
+    <div class="bg-[#212631] border border-[#2A303C] rounded-lg p-3.5 space-y-1.5 text-xs">
+      <div class="font-bold text-[#60A5FA]">${f.code}</div>
+      <div class="font-semibold text-[#E6EDF3]">${f.name}</div>
+      <div class="text-emerald-300 font-mono text-[11px]">${f.actives}</div>
+      <p class="text-[#9AA4B2] leading-relaxed">${f.note}</p>
+    </div>`).join('');
+
+  document.getElementById('redflag-grid').innerHTML = RED_FLAGS.map(r => `
+    <div class="bg-[#212631] border border-rose-500/35 rounded-lg p-3.5 space-y-1">
+      <div class="font-bold text-rose-300">${r.title}</div>
+      <p class="text-[#E6EDF3] leading-relaxed">${r.desc}</p>
+    </div>`).join('');
+}
+
+function renderSeasonChart() {
+  const ctx = document.getElementById('seasonChart').getContext('2d');
+  if (seasonChart) return;
+  seasonChart = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: [
+        'ราแป้งมะม่วง',
+        'ใบไหม้แอนแทรคโนสทุเรียน',
+        'แมลงบั่วโอกินาวา (หน้าตาเหมือนโรค)',
+        'ใบจุดสาหร่าย',
+        'ราปื้นดำผลมะม่วง',
+        'ใบจุดมะละกอ (Cercospora/Corynespora)'
+      ],
+      datasets: [
+        {
+          label: 'แห้ง–เย็น (20–25°C)',
+          data: [95, 25, 40, 10, 10, 15],
+          backgroundColor: 'rgba(96, 165, 250, 0.8)'
+        },
+        {
+          label: 'ร้อนจัด–แล้ง/กักน้ำ',
+          data: [20, 95, 85, 10, 15, 10],
+          backgroundColor: 'rgba(245, 158, 11, 0.85)'
+        },
+        {
+          label: 'ฝนชุก–ความชื้นสูง',
+          data: [20, 60, 30, 95, 95, 95],
+          backgroundColor: 'rgba(16, 185, 129, 0.8)'
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        y: { min: 0, max: 105, title: { display: true, text: 'ระดับความเสี่ยงปะทุอาการ (%)', color: '#9AA4B2' }, ticks: { color: '#9AA4B2' }, grid: { color: '#2A303C' } },
+        x: { ticks: { color: '#E6EDF3', font: { size: 11 } }, grid: { color: '#2A303C' } }
+      },
+      plugins: { legend: { labels: { color: '#E6EDF3' } } }
+    }
+  });
+}
+
+renderCropPills();
+renderDiseases();
+renderFracAndFlags();
+</script>
+</body>
+</html>

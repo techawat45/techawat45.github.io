@@ -1,0 +1,138 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('posts');
+  return posts.map((post) => ({
+    params: { id: post.id },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const isInteractive = Boolean(post.data.embedHtml);
+const rendered = isInteractive ? null : await render(post);
+const Content = rendered?.Content;
+const headings = rendered?.headings || [];
+
+const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+
+// Estimate reading time for mixed Thai/English content
+const rawBody = post.body || '';
+const charCount = rawBody.replace(/\s+/g, '').length;
+const readingMinutes = Math.max(1, Math.ceil(charCount / 650));
+
+const formattedDate = post.data.date.toLocaleDateString('th-TH', {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+});
+
+const hasCredit = Boolean(post.data.author || post.data.sourceUrl);
+---
+
+<BaseLayout
+  title={`${post.data.title} — Durian Lab`}
+  description={post.data.description}
+  fullWidth={isInteractive}
+>
+  {isInteractive && post.data.embedHtml ? (
+    <>
+      <div class="report-toolbar">
+        <div class="report-toolbar-left">
+          <a href="/" class="back-link">← กลับหน้ารวมบทความ</a>
+          <span class="report-toolbar-title">{post.data.title}</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 0.5rem;">
+          {post.data.sourceUrl && (
+            <a
+              href={post.data.sourceUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="report-open-btn"
+            >
+              🔗 ต้นฉบับ ({post.data.author || post.data.source}) ↗
+            </a>
+          )}
+          <a
+            href={post.data.embedHtml}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="report-open-btn"
+          >
+            ↗ เปิดเต็มหน้าจอ
+          </a>
+        </div>
+      </div>
+      <iframe
+        src={post.data.embedHtml}
+        title={post.data.title}
+        class="report-frame"
+      />
+    </>
+  ) : (
+    <>
+      <a href="/" class="back-link">← กลับหน้ารวมบทความ</a>
+
+      <div class:list={['article-layout', { 'has-toc': tocHeadings.length > 0 }]}>
+        <article class="article-container">
+          <header class="article-header">
+            <h1>{post.data.title}</h1>
+            <div class="article-meta">
+              <time datetime={post.data.date.toISOString()}>📅 {formattedDate}</time>
+              <span>⏱️ อ่านประมาณ {readingMinutes} นาที</span>
+              <span>📚 {post.data.source}</span>
+              {post.data.noteType === 'study-note' && (
+                <span class="badge-study-note">📝 Study Note</span>
+              )}
+            </div>
+            {post.data.tags.length > 0 && (
+              <div class="tag-list">
+                {post.data.tags.map((tag) => (
+                  <span class="tag-pill">#{tag}</span>
+                ))}
+              </div>
+            )}
+          </header>
+
+          {hasCredit && (
+            <aside class="credit-banner" aria-label="แหล่งที่มาและเครดิต">
+              <div class="credit-banner-info">
+                <span>📝 สรุปโน้ตความรู้จาก:</span>
+                <strong>{post.data.author || post.data.source}</strong>
+              </div>
+              {post.data.sourceUrl && (
+                <a
+                  href={post.data.sourceUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="credit-source-link"
+                >
+                  อ่านบทความต้นฉบับ ↗
+                </a>
+              )}
+            </aside>
+          )}
+
+          <div class="prose">
+            {Content && <Content />}
+          </div>
+        </article>
+
+        {tocHeadings.length > 0 && (
+          <aside class="toc-sidebar" aria-label="สารบัญบทความ">
+            <p class="toc-title">สารบัญ</p>
+            <ul class="toc-list">
+              {tocHeadings.map((heading) => (
+                <li class={`depth-${heading.depth}`}>
+                  <a href={`#${heading.slug}`}>{heading.text}</a>
+                </li>
+              ))}
+            </ul>
+          </aside>
+        )}
+      </div>
+    </>
+  )}
+</BaseLayout>

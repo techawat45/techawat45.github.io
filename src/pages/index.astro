@@ -1,0 +1,464 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const posts = (await getCollection('posts')).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+
+const categoryConfig = [
+  { id: 'all', label: 'ทั้งหมด' },
+  { id: 'soil-nutrients', label: '🌱 ดิน-ปุ๋ย & สรีรวิทยา' },
+  { id: 'pests', label: '🐛 แมลง & ยา (MoA)' },
+  { id: 'diseases', label: '🍄 โรคพืช' },
+  { id: 'field-tricks', label: '🎯 เทคนิคหน้าแปลง' },
+  { id: 'general', label: '📚 คู่มือ & ทั่วไป' },
+];
+
+const categoryCounts = categoryConfig.map((cat) => ({
+  ...cat,
+  count:
+    cat.id === 'all'
+      ? posts.length
+      : posts.filter((p) => p.data.category === cat.id).length,
+}));
+
+const tagCountsMap = new Map<string, number>();
+for (const post of posts) {
+  for (const tag of post.data.tags) {
+    tagCountsMap.set(tag, (tagCountsMap.get(tag) || 0) + 1);
+  }
+}
+
+const sortedTagEntries = Array.from(tagCountsMap.entries())
+  .map(([tag, count]) => ({ tag, count }))
+  .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag));
+
+const popularTagEntries = sortedTagEntries.filter((t) => t.count >= 2);
+const interactiveCount = posts.filter((p) => Boolean(p.data.embedHtml)).length;
+
+const quickFilterConfig = [
+  { id: 'all', label: 'ทั้งหมด' },
+  { id: 'interactive', label: `📊 กราฟ Interactive (${interactiveCount})` },
+  { id: 'durian', label: 'ทุเรียน' },
+  { id: 'mango', label: 'มะม่วง' },
+  { id: 'papaya', label: 'มะละกอ' },
+  { id: 'citrus', label: 'ส้ม/มะนาว' },
+  { id: 'irac', label: 'IRAC (ยาแมลง)' },
+  { id: 'frac', label: 'FRAC (ยารา)' },
+];
+
+function formatDate(date: Date) {
+  return date.toLocaleDateString('th-TH', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+  });
+}
+---
+
+<BaseLayout title="Durian Lab — คลังงานวิจัยและสรีรวิทยาทุเรียน">
+  <section class="hero">
+    <h1>Durian Lab</h1>
+    <p>
+      คลังงานวิจัย สรีรวิทยาพืช และการจัดการสวนทุเรียนเชิงลึก จาก Gemini Deep Research
+      และโน้ตสรุปองค์ความรู้ พร้อมเครดิตและแหล่งอ้างอิงที่ค้นหาได้สะดวก
+    </p>
+  </section>
+
+  <nav class="category-tabs" aria-label="หมวดหมู่บทความ">
+    {categoryCounts.map((cat) => (
+      <button
+        type="button"
+        class:list={['category-tab', { active: cat.id === 'all' }]}
+        data-category={cat.id}
+      >
+        <span>{cat.label}</span>
+        <span>({cat.count})</span>
+      </button>
+    ))}
+  </nav>
+
+  <section class="controls" aria-label="ค้นหาและกรองบทความ">
+    <div class="controls-top">
+      <input
+        type="search"
+        id="search-input"
+        class="search-input"
+        placeholder="ค้นหาชื่อบทความ ผู้เขียน หรือคำสำคัญ..."
+        aria-label="ค้นหาบทความ"
+      />
+
+      <div class="controls-meta">
+        <button type="button" id="active-tag-chip" class="active-tag-chip" hidden>
+          <span id="active-tag-label"></span>
+          <span aria-hidden="true">×</span>
+        </button>
+        <span id="result-count">แสดง {posts.length} จาก {posts.length} บทความ</span>
+      </div>
+    </div>
+
+    <div class="quick-filter-bar" role="group" aria-label="ตัวกรองด่วน">
+      {quickFilterConfig.map((qf) => (
+        <button
+          type="button"
+          class:list={['tag-btn', 'quick-btn', { active: qf.id === 'all' }]}
+          data-quick={qf.id}
+        >
+          {qf.label}
+        </button>
+      ))}
+
+      {sortedTagEntries.length > 0 && (
+        <button
+          type="button"
+          id="toggle-all-tags"
+          class="tag-drawer-toggle"
+          aria-expanded="false"
+          aria-controls="all-tags-drawer"
+        >
+          + แท็กทั้งหมด ({sortedTagEntries.length}) ▾
+        </button>
+      )}
+    </div>
+
+    {sortedTagEntries.length > 0 && (
+      <div id="all-tags-drawer" class="all-tags-drawer" hidden>
+        <div class="drawer-header">
+          <input
+            type="search"
+            id="drawer-tag-search"
+            class="drawer-search"
+            placeholder="ค้นหาชื่อ #แท็ก..."
+            aria-label="ค้นหาชื่อแท็ก"
+          />
+          <button
+            type="button"
+            id="drawer-mode-toggle"
+            class="drawer-mode-btn"
+            data-mode="popular"
+          >
+            กำลังแสดงแท็กยอดนิยม ({popularTagEntries.length}) · ดูครบทั้งหมด ({sortedTagEntries.length})
+          </button>
+        </div>
+
+        <div class="tag-filters" id="all-tags-list" role="group" aria-label="กรองตามแท็กทั้งหมด">
+          <button type="button" class="tag-btn drawer-tag-btn active" data-tag="all">
+            ทั้งหมด ({posts.length})
+          </button>
+          {sortedTagEntries.map(({ tag, count }) => (
+            <button
+              type="button"
+              class="tag-btn drawer-tag-btn"
+              data-tag={tag}
+              data-count={count}
+              hidden={count < 2}
+            >
+              #{tag}<span class="tag-count-muted">({count})</span>
+            </button>
+          ))}
+        </div>
+      </div>
+    )}
+  </section>
+
+  <section class="post-grid" id="post-grid">
+    {posts.map((post) => {
+      const visibleTags = post.data.tags.slice(0, 3);
+      const extraTags = post.data.tags.slice(3);
+      return (
+        <article
+          class="post-card"
+          data-title={post.data.title.toLowerCase()}
+          data-desc={(post.data.description || '').toLowerCase()}
+          data-author={(post.data.author || post.data.source || '').toLowerCase()}
+          data-category={post.data.category}
+          data-interactive={post.data.embedHtml ? 'true' : 'false'}
+          data-tags={post.data.tags.join(',').toLowerCase()}
+        >
+          <div>
+            <div class="post-card-meta">
+              <time datetime={post.data.date.toISOString()}>
+                {formatDate(post.data.date)}
+              </time>
+              <span>·</span>
+              <span>{post.data.author || post.data.source}</span>
+              {post.data.noteType === 'study-note' && (
+                <span class="badge-study-note">📝 Study Note</span>
+              )}
+              {post.data.embedHtml && (
+                <span class="badge-interactive">📊 Interactive Graph</span>
+              )}
+            </div>
+            <h2>
+              <a href={`/posts/${post.id}`}>{post.data.title}</a>
+            </h2>
+            {post.data.description && (
+              <p class="post-card-desc">{post.data.description}</p>
+            )}
+          </div>
+
+          {post.data.tags.length > 0 && (
+            <div class="tag-list">
+              {visibleTags.map((tag) => (
+                <button type="button" class="tag-pill" data-tag={tag}>
+                  #{tag}
+                </button>
+              ))}
+              {extraTags.map((tag) => (
+                <button type="button" class="tag-pill extra-tag" data-tag={tag} hidden>
+                  #{tag}
+                </button>
+              ))}
+              {extraTags.length > 0 && (
+                <button
+                  type="button"
+                  class="tag-pill-more"
+                  aria-label={`แสดงแท็กเพิ่มอีก ${extraTags.length} แท็ก`}
+                >
+                  +{extraTags.length}
+                </button>
+              )}
+            </div>
+          )}
+        </article>
+      );
+    })}
+  </section>
+
+  <div id="empty-state" class="empty-state" hidden>
+    ไม่พบบทความที่ตรงกับหมวดหมู่ คำค้นหา หรือแท็กที่เลือก
+  </div>
+
+  <script is:inline>
+    (function () {
+      const searchInput = document.getElementById('search-input');
+      const resultCountEl = document.getElementById('result-count');
+      const activeTagChip = document.getElementById('active-tag-chip');
+      const activeTagLabel = document.getElementById('active-tag-label');
+
+      const categoryButtons = document.querySelectorAll('.category-tab');
+      const quickButtons = document.querySelectorAll('.quick-btn');
+      const drawerToggle = document.getElementById('toggle-all-tags');
+      const drawer = document.getElementById('all-tags-drawer');
+      const drawerSearch = document.getElementById('drawer-tag-search');
+      const drawerModeToggle = document.getElementById('drawer-mode-toggle');
+      const drawerTagButtons = document.querySelectorAll('.drawer-tag-btn');
+      const cardTagButtons = document.querySelectorAll('.tag-pill');
+      const cardMoreButtons = document.querySelectorAll('.tag-pill-more');
+      const cards = document.querySelectorAll('.post-card');
+      const emptyState = document.getElementById('empty-state');
+
+      const totalCount = cards.length;
+      const popularTagCount = Array.from(drawerTagButtons).filter(
+        (b) => (Number(b.dataset.count) || 0) >= 2
+      ).length;
+      const allTagCount = Array.from(drawerTagButtons).filter(
+        (b) => b.dataset.tag && b.dataset.tag !== 'all'
+      ).length;
+
+      let activeCategory = 'all';
+      let activeQuick = 'all';
+      let activeTag = 'all';
+      let showSingleTags = false;
+
+      function matchesQuickFilter(card, quickId) {
+        if (quickId === 'all') return true;
+        if (quickId === 'interactive') return card.dataset.interactive === 'true';
+
+        const title = card.dataset.title || '';
+        const desc = card.dataset.desc || '';
+        const tags = (card.dataset.tags || '').split(',').filter(Boolean);
+
+        if (quickId === 'durian') {
+          return tags.includes('durian') || title.includes('ทุเรียน') || desc.includes('ทุเรียน');
+        }
+        if (quickId === 'mango') {
+          return tags.includes('mango') || title.includes('มะม่วง') || desc.includes('มะม่วง');
+        }
+        if (quickId === 'papaya') {
+          return tags.includes('papaya') || title.includes('มะละกอ') || desc.includes('มะละกอ');
+        }
+        if (quickId === 'citrus') {
+          return (
+            tags.some((t) =>
+              ['citrus', 'lime', 'pomelo', 'citrus-whitefly', 'citrus-canker', 'rust-mite'].includes(t)
+            ) ||
+            title.includes('ส้ม') ||
+            title.includes('มะนาว')
+          );
+        }
+        if (quickId === 'irac') {
+          return tags.some((t) => t === 'irac' || t.startsWith('irac-')) || title.includes('irac');
+        }
+        if (quickId === 'frac') {
+          return tags.some((t) => t === 'frac' || t.startsWith('frac-')) || title.includes('frac');
+        }
+        return true;
+      }
+
+      function syncFilterUi() {
+        quickButtons.forEach((btn) => {
+          const isMatch = activeTag === 'all' && btn.dataset.quick === activeQuick;
+          btn.classList.toggle('active', isMatch);
+        });
+
+        drawerTagButtons.forEach((btn) => {
+          btn.classList.toggle('active', (btn.dataset.tag || 'all').toLowerCase() === activeTag.toLowerCase());
+        });
+
+        cardTagButtons.forEach((btn) => {
+          const t = (btn.dataset.tag || '').toLowerCase();
+          btn.classList.toggle('active', activeTag !== 'all' && t === activeTag.toLowerCase());
+        });
+
+        if (activeTagChip && activeTagLabel) {
+          if (activeTag !== 'all') {
+            activeTagLabel.textContent = `กำลังกรองแท็ก: #${activeTag}`;
+            activeTagChip.hidden = false;
+          } else {
+            activeTagChip.hidden = true;
+          }
+        }
+      }
+
+      function renderDrawerVisibility() {
+        const q = (drawerSearch?.value || '').trim().toLowerCase();
+        drawerTagButtons.forEach((btn) => {
+          const tag = (btn.dataset.tag || '').toLowerCase();
+          if (tag === 'all') {
+            btn.hidden = Boolean(q);
+            return;
+          }
+          const count = Number(btn.dataset.count) || 0;
+          if (q) {
+            btn.hidden = !tag.includes(q);
+          } else {
+            btn.hidden = !showSingleTags && count < 2;
+          }
+        });
+
+        if (drawerModeToggle) {
+          drawerModeToggle.textContent = showSingleTags
+            ? `กำลังแสดงครบทุกแท็ก (${allTagCount}) · ย่อเหลือแท็กยอดนิยม (${popularTagCount})`
+            : `กำลังแสดงแท็กยอดนิยม (${popularTagCount}) · ดูครบทั้งหมด (${allTagCount})`;
+        }
+      }
+
+      function filterPosts() {
+        const query = (searchInput?.value || '').trim().toLowerCase();
+        let visibleCount = 0;
+
+        cards.forEach((card) => {
+          const title = card.dataset.title || '';
+          const desc = card.dataset.desc || '';
+          const author = card.dataset.author || '';
+          const category = card.dataset.category || 'general';
+          const tags = (card.dataset.tags || '').split(',').filter(Boolean);
+
+          const matchesCategory = activeCategory === 'all' || category === activeCategory;
+          const matchesQuick = matchesQuickFilter(card, activeQuick);
+          const matchesQuery =
+            !query ||
+            title.includes(query) ||
+            desc.includes(query) ||
+            author.includes(query) ||
+            tags.some((t) => t.includes(query));
+          const matchesTag = activeTag === 'all' || tags.includes(activeTag.toLowerCase());
+
+          const show = matchesCategory && matchesQuick && matchesQuery && matchesTag;
+          card.style.display = show ? 'flex' : 'none';
+          if (show) visibleCount++;
+        });
+
+        if (resultCountEl) {
+          resultCountEl.textContent = `แสดง ${visibleCount} จาก ${totalCount} บทความ`;
+        }
+        if (emptyState) {
+          emptyState.hidden = visibleCount > 0;
+        }
+        syncFilterUi();
+      }
+
+      function setSpecificTag(tag) {
+        if (!tag || tag === 'all' || tag.toLowerCase() === activeTag.toLowerCase()) {
+          activeTag = 'all';
+        } else {
+          activeTag = tag;
+          activeQuick = 'all';
+        }
+        filterPosts();
+      }
+
+      searchInput?.addEventListener('input', filterPosts);
+
+      categoryButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          categoryButtons.forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          activeCategory = btn.dataset.category || 'all';
+          filterPosts();
+        });
+      });
+
+      quickButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const picked = btn.dataset.quick || 'all';
+          if (picked !== 'all' && activeQuick === picked && activeTag === 'all') {
+            activeQuick = 'all';
+          } else {
+            activeQuick = picked;
+          }
+          activeTag = 'all';
+          filterPosts();
+        });
+      });
+
+      drawerToggle?.addEventListener('click', () => {
+        if (!drawer) return;
+        const willOpen = drawer.hidden;
+        drawer.hidden = !willOpen;
+        drawerToggle.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+        drawerToggle.textContent = willOpen
+          ? `- ซ่อนแท็กทั้งหมด (${allTagCount}) ▴`
+          : `+ แท็กทั้งหมด (${allTagCount}) ▾`;
+        if (willOpen) renderDrawerVisibility();
+      });
+
+      drawerSearch?.addEventListener('input', renderDrawerVisibility);
+
+      drawerModeToggle?.addEventListener('click', () => {
+        showSingleTags = !showSingleTags;
+        renderDrawerVisibility();
+      });
+
+      drawerTagButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          setSpecificTag(btn.dataset.tag || 'all');
+        });
+      });
+
+      cardTagButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          setSpecificTag(btn.dataset.tag || 'all');
+        });
+      });
+
+      activeTagChip?.addEventListener('click', () => {
+        activeTag = 'all';
+        filterPosts();
+      });
+
+      cardMoreButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const tagList = btn.closest('.tag-list');
+          if (!tagList) return;
+          tagList.querySelectorAll('.extra-tag').forEach((el) => {
+            el.hidden = false;
+          });
+          btn.hidden = true;
+        });
+      });
+    })();
+  </script>
+</BaseLayout>
