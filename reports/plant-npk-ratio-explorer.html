@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>สัดส่วนปุ๋ย N-P-K ที่เหมาะสมต่อพืช — Interactive Research Explorer</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  body {
+    font-family: 'Noto Sans Thai', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background-color: #111318;
+    color: #E6EDF3;
+  }
+  .chart-container {
+    position: relative;
+    width: 100%;
+    max-width: 650px;
+    margin-left: auto;
+    margin-right: auto;
+    height: 310px;
+    max-height: 390px;
+  }
+  @media (min-width: 768px) {
+    .chart-container {
+      height: 350px;
+    }
+  }
+  .tab-active {
+    background-color: #2563EB;
+    color: #FFFFFF;
+    border-color: #2563EB;
+  }
+  .tab-inactive {
+    background-color: #212631;
+    color: #9AA4B2;
+    border-color: #2A303C;
+  }
+  .tab-inactive:hover {
+    background-color: #282F3D;
+    color: #E6EDF3;
+    border-color: #60A5FA;
+  }
+  .interactive-card {
+    transition: all 0.2s ease;
+  }
+  .interactive-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px -3px rgba(96, 165, 250, 0.14);
+  }
+</style>
+</head>
+<body class="antialiased selection:bg-blue-500/30 selection:text-blue-100">
+
+<header class="bg-[#181B22] text-[#E6EDF3] border-b border-[#2A303C]">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2 text-[#60A5FA] text-xs font-semibold uppercase tracking-wider">
+          <span>🌱 Plant Nutrition & Fertilizer Stoichiometry</span>
+          <span>•</span>
+          <span>Dry Weight Tissue Analysis</span>
+        </div>
+        <h1 class="text-xl sm:text-2xl font-bold tracking-tight mt-1 text-[#E6EDF3]">
+          สัดส่วนปุ๋ย N-P-K ที่เหมาะสมต่อพืช &amp; ความจริงทางวิชาการเรื่องธาตุอาหาร
+        </h1>
+      </div>
+      <nav class="flex flex-wrap gap-1.5 text-xs sm:text-sm">
+        <button onclick="scrollToSection('sec-dryweight')" class="px-3 py-1.5 rounded-lg bg-[#212631] hover:bg-[#2563EB] hover:text-white border border-[#2A303C] text-[#E6EDF3] transition font-medium">1. น้ำหนักแห้ง &amp; ความเป็นพิษ</button>
+        <button onclick="scrollToSection('sec-calculator')" class="px-3 py-1.5 rounded-lg bg-[#212631] hover:bg-[#2563EB] hover:text-white border border-[#2A303C] text-[#E6EDF3] transition font-medium">2. คำนวณสัดส่วน N:P:K</button>
+        <button onclick="scrollToSection('sec-roles')" class="px-3 py-1.5 rounded-lg bg-[#212631] hover:bg-[#2563EB] hover:text-white border border-[#2A303C] text-[#E6EDF3] transition font-medium">3. N-P-K ≠ ใบ-ดอก-ผล</button>
+        <button onclick="scrollToSection('sec-dynamics')" class="px-3 py-1.5 rounded-lg bg-[#212631] hover:bg-[#2563EB] hover:text-white border border-[#2A303C] text-[#E6EDF3] transition font-medium">4. กราฟช่วงวัย &amp; pH ดิน</button>
+        <button onclick="scrollToSection('sec-formulas')" class="px-3 py-1.5 rounded-lg bg-[#212631] hover:bg-[#2563EB] hover:text-white border border-[#2A303C] text-[#E6EDF3] transition font-medium">5. ตารางสูตร &amp; ภาพต้นฉบับ</button>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-12">
+
+  <!-- HERO SUMMARY -->
+  <section class="bg-[#181B22] rounded-2xl border border-[#2A303C] p-6 sm:p-8 shadow-sm">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+      <div class="lg:col-span-8 space-y-4">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-950/50 border border-blue-500/30 text-[#60A5FA] text-xs font-semibold">
+          <span>📐 หลักการสากลกว่า 50 ปี (Plant Tissue Dry Weight Basis)</span>
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-bold text-[#E6EDF3] leading-snug">
+          สัดส่วนปุ๋ยที่แม่นยำไม่ได้มาจากคำท่องจำ "ใบ-ดอก-ผล" แต่มาจากผลวิเคราะห์ธาตุอาหารในน้ำหนักแห้งของพืช
+        </h2>
+        <p class="text-[#CBD5E1] leading-relaxed text-base">
+          ในแต่ละช่วงการเจริญเติบโต พืชต้องการทุกธาตุร่วมกันในสัดส่วนที่สัมพันธ์กัน นักวิทยาศาสตร์ใช้หลักการนำส่วนต่างๆ ของพืชไปอบแห้ง (หลักการเดียวกับการวัดเปอร์เซ็นต์แป้งในผลทุเรียน) แล้ววิเคราะห์ความเข้มข้นของธาตุอาหาร เพื่อแปลงเป็น <strong class="text-[#E6EDF3]">สัดส่วนปุ๋ย N:P:K</strong> ที่แม่นยำและปลอดภัยต่อพืช
+        </p>
+        <div class="bg-blue-950/30 border-l-4 border-[#60A5FA] p-4 rounded-r-xl text-sm text-[#CBD5E1]">
+          <strong class="text-[#60A5FA]">ข้อเท็จจริงสำคัญ:</strong> ยังไม่มีเอกสารวิชาการเล่มใดในโลกระบุว่า <em>"ฟอสฟอรัส (P) ทำหน้าที่สร้างตาดอก"</em> และไม่มีผลวิเคราะห์เนื้อเยื่อพืชฉบับใดที่พบปริมาณฟอสฟอรัสสูงกว่าหรือเท่ากับไนโตรเจนและโพแทสเซียม
+        </div>
+      </div>
+      <div class="lg:col-span-4 grid grid-cols-2 gap-3">
+        <div class="bg-[#212631] border border-[#2A303C] p-4 rounded-xl text-center">
+          <div class="text-xs text-[#9AA4B2] font-medium">N ในเนื้อเยื่อทุเรียน</div>
+          <div class="text-2xl font-bold text-[#60A5FA] mt-1">~2.0%</div>
+          <div class="text-xs text-[#9AA4B2] mt-0.5">20 ก./กก. น้ำหนักแห้ง</div>
+        </div>
+        <div class="bg-[#212631] border border-[#2A303C] p-4 rounded-xl text-center">
+          <div class="text-xs text-[#9AA4B2] font-medium">P₂O₅ ในเนื้อเยื่อทุเรียน</div>
+          <div class="text-2xl font-bold text-amber-400 mt-1">0.47%</div>
+          <div class="text-xs text-[#9AA4B2] mt-0.5">เฉลี่ย (0.35–0.58%)</div>
+        </div>
+        <div class="bg-[#212631] border border-[#2A303C] p-4 rounded-xl text-center">
+          <div class="text-xs text-[#9AA4B2] font-medium">K₂O ในเนื้อเยื่อทุเรียน</div>
+          <div class="text-2xl font-bold text-emerald-400 mt-1">2.4%</div>
+          <div class="text-xs text-[#9AA4B2] mt-0.5">ระยะขยายผลสูงถึง 3.5%</div>
+        </div>
+        <div class="bg-[#212631] border border-[#2A303C] p-4 rounded-xl text-center">
+          <div class="text-xs text-[#9AA4B2] font-medium">สัดส่วน N:P:K ทุเรียน</div>
+          <div class="text-2xl font-bold text-sky-400 mt-1">4 : 1 : 5</div>
+          <div class="text-xs text-[#9AA4B2] mt-0.5">ใกล้เคียง 15-5-20 / 15-5-25</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 1: DRY WEIGHT & TOXICITY CURVE -->
+  <section id="sec-dryweight" class="bg-[#181B22] rounded-2xl border border-[#2A303C] p-6 sm:p-8 shadow-sm space-y-6">
+    <div class="border-b border-[#2A303C] pb-4">
+      <span class="text-xs font-bold uppercase tracking-wider text-[#60A5FA]">ส่วนที่ 1 • องค์ประกอบในน้ำหนักแห้งและขอบเขตความเป็นพิษ</span>
+      <h2 class="text-xl sm:text-2xl font-bold text-[#E6EDF3] mt-1">ปริมาณธาตุอาหารในพืช &amp; ทำไมธาตุที่พบน้อยจึงเกิดพิษได้ง่าย</h2>
+      <p class="text-[#9AA4B2] text-sm sm:text-base mt-2">
+        90% ของน้ำหนักแห้งพืชคือคาร์บอน (C) และออกซิเจน (O) จากอากาศและน้ำ ส่วนธาตุอาหารหลัก N-P-K รวมกันมีเพียง 2.5–5% การให้ธาตุที่พืชต้องการน้อยมากเกินพิกัดจะทำให้กราฟร่วงเข้าสู่โซนเป็นพิษ (Toxicity Zone) ทันที
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <!-- Pie/Doughnut Chart -->
+      <div class="lg:col-span-5 bg-[#212631] p-5 rounded-xl border border-[#2A303C] space-y-3">
+        <h3 class="font-bold text-[#E6EDF3] text-sm sm:text-base text-center">องค์ประกอบธาตุอาหารในน้ำหนักแห้งของพืช (%)</h3>
+        <div class="chart-container" style="height: 290px;">
+          <canvas id="dryWeightChart"></canvas>
+        </div>
+        <p class="text-xs text-[#9AA4B2] text-center">
+          ปรับปรุงจาก Salisbury &amp; Ross (1992), Epstein &amp; Bloom (2005), Zappala et al. (2002), สุมิตรา (2545)
+        </p>
+      </div>
+
+      <!-- Dose-Response Curve + Interactive Toxicity Inspector -->
+      <div class="lg:col-span-7 bg-[#212631] p-5 rounded-xl border border-[#2A303C] space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <h3 class="font-bold text-[#E6EDF3] text-sm sm:text-base">เส้นโค้งสมดุลธาตุอาหาร: ขาด → เหมาะสม → เป็นพิษ</h3>
+          <div class="flex flex-wrap gap-1.5" id="tox-buttons">
+            <button onclick="selectToxicity('p')" id="tox-p" class="px-2.5 py-1 rounded-lg text-xs font-bold border tab-active transition">ฟอสฟอรัส (P)</button>
+            <button onclick="selectToxicity('mg')" id="tox-mg" class="px-2.5 py-1 rounded-lg text-xs font-bold border tab-inactive transition">แมกนีเซียม (Mg)</button>
+            <button onclick="selectToxicity('micro')" id="tox-micro" class="px-2.5 py-1 rounded-lg text-xs font-bold border tab-inactive transition">จุลธาตุ (Micro)</button>
+          </div>
+        </div>
+
+        <div class="chart-container" style="height: 230px;">
+          <canvas id="responseCurveChart"></canvas>
+        </div>
+
+        <div id="tox-detail-box" class="bg-[#181B22] p-4 rounded-xl border border-[#2A303C] space-y-2 text-xs sm:text-sm">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 2: INTERACTIVE NPK RATIO CALCULATOR -->
+  <section id="sec-calculator" class="bg-[#181B22] rounded-2xl border border-[#2A303C] p-6 sm:p-8 shadow-sm space-y-6">
+    <div class="border-b border-[#2A303C] pb-4">
+      <span class="text-xs font-bold uppercase tracking-wider text-[#60A5FA]">ส่วนที่ 2 • เครื่องคำนวณสัดส่วนปุ๋ย N:P:K จากผลวิเคราะห์เนื้อเยื่อ</span>
+      <h2 class="text-xl sm:text-2xl font-bold text-[#E6EDF3] mt-1">จำลองการแปลงผลวิเคราะห์ใบ/เนื้อเยื่อเป็นสูตรปุ๋ยที่เหมาะสม</h2>
+      <p class="text-[#9AA4B2] text-sm sm:text-base mt-2">
+        หลักการคำนวณคือ <strong class="text-[#E6EDF3]">นำธาตุที่พบน้อยที่สุดในเนื้อเยื่อ (ฟอสฟอรัส) มาเป็นตัวหาร</strong> ทดลองเลือกสถานการณ์ตัวอย่างหรือเลื่อนสไลเดอร์เพื่อดูสัดส่วน N:P:K และสูตรปุ๋ยที่แนะนำ
+      </p>
+    </div>
+
+    <div class="flex flex-wrap gap-2" id="preset-buttons">
+      <button onclick="applyNpkPreset('durian_avg')" id="pre-durian_avg" class="px-3.5 py-2 rounded-xl text-xs font-bold border tab-active transition">🍈 ทุเรียนทั่วไป (N 2.0 : P₂O₅ 0.47 : K₂O 2.4)</button>
+      <button onclick="applyNpkPreset('durian_fruit')" id="pre-durian_fruit" class="px-3.5 py-2 rounded-xl text-xs font-bold border tab-inactive transition">🍈 ทุเรียนระยะสร้างเนื้อ/ขยายผล (K สูง 3.5%)</button>
+      <button onclick="applyNpkPreset('durian_rain')" id="pre-durian_rain" class="px-3.5 py-2 rounded-xl text-xs font-bold border tab-inactive transition">🌧️ ช่วงฝนตกชุก / ก่อนเก็บเกี่ยว</button>
+      <button onclick="applyNpkPreset('sumitra_2544')" id="pre-sumitra_2544" class="px-3.5 py-2 rounded-xl text-xs font-bold border tab-inactive transition">🔬 ผลวิเคราะห์ใบจริง (รศ.ดร.สุมิตรา 2544 หลังใส่ 8-24-24)</button>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <!-- Sliders & Readout -->
+      <div class="lg:col-span-5 bg-[#212631] p-5 rounded-xl border border-[#2A303C] space-y-4">
+        <div class="space-y-3">
+          <div>
+            <div class="flex justify-between text-xs font-semibold mb-1">
+              <span class="text-[#60A5FA]">ไนโตรเจน (N %)</span>
+              <span id="val-n" class="text-[#E6EDF3]">2.00%</span>
+            </div>
+            <input type="range" id="slider-n" min="0.8" max="3.5" step="0.05" value="2.00" oninput="updateNpkCalc()" class="w-full accent-[#60A5FA]">
+          </div>
+          <div>
+            <div class="flex justify-between text-xs font-semibold mb-1">
+              <span class="text-amber-400">ฟอสฟอรัส (P₂O₅ หรือ P %) — ตัวหาร</span>
+              <span id="val-p" class="text-[#E6EDF3]">0.47%</span>
+            </div>
+            <input type="range" id="slider-p" min="0.18" max="1.00" step="0.01" value="0.47" oninput="updateNpkCalc()" class="w-full accent-amber-400">
+          </div>
+          <div>
+            <div class="flex justify-between text-xs font-semibold mb-1">
+              <span class="text-emerald-400">โพแทสเซียม (K₂O %)</span>
+              <span id="val-k" class="text-[#E6EDF3]">2.40%</span>
+            </div>
+            <input type="range" id="slider-k" min="1.0" max="4.5" step="0.05" value="2.40" oninput="updateNpkCalc()" class="w-full accent-emerald-400">
+          </div>
+        </div>
+
+        <div class="bg-[#181B22] p-4 rounded-xl border border-[#2A303C] space-y-3">
+          <div class="text-xs text-[#9AA4B2] font-semibold">ผลลัพธ์การหารเทียบธาตุที่น้อยที่สุด (P = 1.00):</div>
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="bg-[#212631] p-2.5 rounded-lg border border-[#2A303C]">
+              <div class="text-xs text-[#9AA4B2]">N / P</div>
+              <div id="ratio-n" class="text-xl font-bold text-[#60A5FA]">4.26</div>
+            </div>
+            <div class="bg-[#212631] p-2.5 rounded-lg border border-[#2A303C]">
+              <div class="text-xs text-[#9AA4B2]">P / P</div>
+              <div id="ratio-p" class="text-xl font-bold text-amber-400">1.00</div>
+            </div>
+            <div class="bg-[#212631] p-2.5 rounded-lg border border-[#2A303C]">
+              <div class="text-xs text-[#9AA4B2]">K / P</div>
+              <div id="ratio-k" class="text-xl font-bold text-emerald-400">5.11</div>
+            </div>
+          </div>
+          <div class="pt-2 border-t border-[#2A303C] space-y-1">
+            <div class="text-xs text-[#9AA4B2]">สูตรปุ๋ยสำเร็จรูปที่ใกล้เคียง:</div>
+            <div id="rec-formula" class="text-lg font-bold text-[#E6EDF3]">15-5-20 (สัดส่วน 3:1:4) หรือ 15-5-25 (3:1:5)</div>
+            <p id="rec-note" class="text-xs text-[#CBD5E1] leading-relaxed"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bar Chart -->
+      <div class="lg:col-span-7 bg-[#212631] p-5 rounded-xl border border-[#2A303C] space-y-3">
+        <h3 class="font-bold text-[#E6EDF3] text-sm sm:text-base text-center">กราฟเปรียบเทียบสัดส่วน N : P : K (ตั้งฐาน P = 1.00)</h3>
+        <div class="chart-container">
+          <canvas id="npkRatioChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 3: MYTH VS SCIENCE + ELEMENT ROLES -->
+  <section id="sec-roles" class="bg-[#181B22] rounded-2xl border border-[#2A303C] p-6 sm:p-8 shadow-sm space-y-6">
+    <div class="border-b border-[#2A303C] pb-4 flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-wider text-[#60A5FA]">ส่วนที่ 3 • ข้อเท็จจริงทางวิชาการ vs ความเข้าใจที่คลาดเคลื่อน</span>
+        <h2 class="text-xl sm:text-2xl font-bold text-[#E6EDF3] mt-1">N:P:K เท่ากับ ใบ ดอก และผล จริงหรือไม่..?</h2>
+        <p class="text-[#9AA4B2] text-sm sm:text-base mt-2">
+          แต่ละธาตุทำงานประสานกันเป็นระบบ ไม่มีธาตุใดทำหน้าที่สร้างส่วนใดส่วนหนึ่งเพียงลำพัง คลิกสลับเพื่อเทียบความเชื่อเดิมกับบทบาททางชีวเคมีที่แท้จริง
+        </p>
+      </div>
+      <div class="flex gap-2 shrink-0">
+        <button onclick="setRoleView('science')" id="btn-role-science" class="px-3.5 py-2 rounded-lg text-xs font-bold border tab-active transition">🔬 บทบาททางวิชาการที่แท้จริง</button>
+        <button onclick="setRoleView('myth')" id="btn-role-myth" class="px-3.5 py-2 rounded-lg text-xs font-bold border tab-inactive transition">⚠️ เทียบความเชื่อเดิม (ใบ-ดอก-ผล)</button>
+      </div>
+    </div>
+
+    <div id="roles-grid" class="grid grid-cols-1 md:grid-cols-3 gap-5">
+      <!-- Populated by JS -->
+    </div>
+  </section>
+
+  <!-- SECTION 4: TOMATO UPTAKE TIMELINE & SOIL pH PHOSPHORUS FIXATION -->
+  <section id="sec-dynamics" class="bg-[#181B22] rounded-2xl border border-[#2A303C] p-6 sm:p-8 shadow-sm space-y-6">
+    <div class="border-b border-[#2A303C] pb-4">
+      <span class="text-xs font-bold uppercase tracking-wider text-[#60A5FA]">ส่วนที่ 4 • พลศาสตร์การดูดใช้ปุ๋ยตามช่วงวัย &amp; การตรึงฟอสฟอรัสในดิน</span>
+      <h2 class="text-xl sm:text-2xl font-bold text-[#E6EDF3] mt-1">กราฟความต้องการธาตุอาหาร 0–18 สัปดาห์ &amp; ทำไมปุ๋ยจึงต้องมี P 5–7%</h2>
+      <p class="text-[#9AA4B2] text-sm sm:text-base mt-2">
+        แม้ในพืชให้ผลอย่างมะเขือเทศ ความต้องการฟอสฟอรัส (P₂O₅) ก็ยังต่ำกว่าไนโตรเจน โพแทสเซียม และแคลเซียมตลอดอายุปลูก แม้กระทั่งช่วงสร้างตาดอก แต่สูตรปุ๋ยทางดินต้องเผื่อ P ไว้ 5–7% เพื่อชดเชยการตกตะกอนในดิน
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <!-- Tomato Uptake Chart -->
+      <div class="lg:col-span-7 bg-[#212631] p-5 rounded-xl border border-[#2A303C] space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <h3 class="font-bold text-[#E6EDF3] text-sm sm:text-base">อัตราการดูดใช้ธาตุอาหารของพืชให้ผล (จำลองตามข้อมูล HuaLL, 1985)</h3>
+        </div>
+        <div class="flex flex-wrap gap-1.5" id="stage-btns">
+          <button onclick="highlightStage('all')" id="stg-all" class="px-2.5 py-1 rounded-lg text-xs font-bold border tab-active transition">ตลอด 0–18 สัปดาห์</button>
+          <button onclick="highlightStage('veg')" id="stg-veg" class="px-2.5 py-1 rounded-lg text-xs font-bold border tab-inactive transition">1. ย้ายปลูก (0–4 สัปดาห์)</button>
+          <button onclick="highlightStage('flower')" id="stg-flower" class="px-2.5 py-1 rounded-lg text-xs font-bold border tab-inactive transition">2. ออกดอก-ติดผล (5–11 สัปดาห์)</button>
+          <button onclick="highlightStage('harvest')" id="stg-harvest" class="px-2.5 py-1 rounded-lg text-xs font-bold border tab-inactive transition">3. เก็บเกี่ยว (12–18 สัปดาห์)</button>
+        </div>
+        <div class="chart-container">
+          <canvas id="uptakeChart"></canvas>
+        </div>
+        <p id="stage-note" class="text-xs text-[#CBD5E1] bg-[#181B22] p-3 rounded-lg border border-[#2A303C] leading-relaxed">
+          ช่วงแรกพืชต้องการ N สูงกว่า K แต่เมื่อเริ่มมีใบแก่และติดผล K จะพุ่งสูงกว่า N ตลอดเวลา ส่วน P₂O₅ ยังคงต่ำกว่าทั้ง K, N และ CaO แม้ในช่วงสร้างตาดอกและออกดอก
+        </p>
+      </div>
+
+      <!-- Soil pH Phosphorus Fixation Simulator -->
+      <div class="lg:col-span-5 bg-[#212631] p-5 rounded-xl border border-[#2A303C] space-y-4">
+        <h3 class="font-bold text-[#E6EDF3] text-base">⚗️ ตัวจำลองการแตกตัวและตกตะกอนของ P₂O₅ ตามค่า pH ดิน</h3>
+        <p class="text-xs text-[#9AA4B2] leading-relaxed">
+          ปุ๋ยฟอสฟอรัสอยู่ในรูปไดฟอสเฟตเพนตะออกไซด์ (<strong class="text-[#E6EDF3]">P₂O₅</strong>) เมื่อลงดินจะแตกตัวเป็นไอออนตามค่า pH และทำปฏิกิริยากับประจุบวกในดินจนตกตะกอน
+        </p>
+
+        <div class="bg-[#181B22] p-4 rounded-xl border border-[#2A303C] space-y-3">
+          <div class="flex justify-between items-center text-xs font-bold">
+            <span class="text-[#CBD5E1]">ความเป็นกรด-ด่างของดิน (Soil pH):</span>
+            <span id="ph-value" class="text-base text-[#60A5FA]">pH 6.0</span>
+          </div>
+          <input type="range" id="ph-slider" min="4.0" max="8.5" step="0.1" value="6.0" oninput="updatePhSimulator()" class="w-full accent-[#60A5FA]">
+          <div class="flex justify-between text-[11px] text-[#9AA4B2]">
+            <span>4.0 (กรดจัด)</span>
+            <span>6.0–6.5 (เหมาะสม)</span>
+            <span>8.5 (ด่างจัด)</span>
+          </div>
+        </div>
+
+        <div id="ph-result-box" class="bg-[#181B22] p-4 rounded-xl border border-[#2A303C] space-y-2.5 text-xs">
+          <!-- Populated by JS -->
+        </div>
+
+        <div class="bg-blue-950/35 border border-blue-500/35 p-3.5 rounded-xl text-xs text-[#CBD5E1] leading-relaxed">
+          <strong class="text-[#60A5FA]">เหตุผลที่สูตร 15-5-20 / 15-5-25 มี P 5%:</strong> แม้พืชต้องการ P น้อยมาก แต่สูตรสำเร็จรูปต้องใส่เผื่อไว้ราว 5–7% เพื่อชดเชยการตกตะกอนในดินกับ Ca, Mg, Zn, Fe, Mn, Cu ซึ่งเพียงพอแล้วโดยไม่จำเป็นต้องใช้สูตรตัวกลางสูงอย่าง 8-24-24
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 5: FORMULA TABLE, ORIGINAL INFOGRAPHICS & REFERENCES -->
+  <section id="sec-formulas" class="bg-[#181B22] rounded-2xl border border-[#2A303C] p-6 sm:p-8 shadow-sm space-y-8">
+    <div class="border-b border-[#2A303C] pb-4 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-wider text-[#60A5FA]">ส่วนที่ 5 • ตารางสูตรปุ๋ย ภาพประกอบต้นฉบับ และงานวิจัยอ้างอิง</span>
+        <h2 class="text-xl sm:text-2xl font-bold text-[#E6EDF3] mt-1">สรุปสูตรปุ๋ยเปรียบเทียบ &amp; หลักฐานผลวิเคราะห์ใบทุเรียน</h2>
+      </div>
+      <div class="flex flex-wrap gap-1.5 text-xs" id="tbl-filters">
+        <button onclick="filterFormulaTable('all')" id="flt-all" class="px-3 py-1.5 rounded-lg border tab-active font-medium transition">แสดงทั้งหมด</button>
+        <button onclick="filterFormulaTable('recommended')" id="flt-recommended" class="px-3 py-1.5 rounded-lg border tab-inactive font-medium transition">✅ สูตรแนะนำตามสัดส่วนพืช</button>
+        <button onclick="filterFormulaTable('caution')" id="flt-caution" class="px-3 py-1.5 rounded-lg border tab-inactive font-medium transition">⚠️ สูตร P สูง / ระวังพิษทางใบ</button>
+      </div>
+    </div>
+
+    <div class="overflow-x-auto rounded-xl border border-[#2A303C]">
+      <table class="min-w-full divide-y divide-[#2A303C] text-xs sm:text-sm">
+        <thead class="bg-[#2563EB] text-white">
+          <tr>
+            <th class="px-4 py-3 text-left font-bold">สูตรปุ๋ย</th>
+            <th class="px-4 py-3 text-left font-bold">สัดส่วน N:P:K</th>
+            <th class="px-4 py-3 text-left font-bold">การนำไปใช้ / สถานการณ์</th>
+            <th class="px-4 py-3 text-left font-bold">ข้อสังเกตทางวิชาการ</th>
+          </tr>
+        </thead>
+        <tbody id="formula-tbody" class="divide-y divide-[#2A303C] bg-[#181B22] text-[#CBD5E1]">
+          <!-- Populated by JS -->
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Original Infographics Gallery -->
+    <div class="space-y-4 pt-4 border-t border-[#2A303C]">
+      <div class="flex items-center justify-between flex-wrap gap-2">
+        <h3 class="font-bold text-lg text-[#E6EDF3]">🖼️ ภาพประกอบต้นฉบับจากเอกสาร (Original Infographics)</h3>
+        <span class="text-xs text-[#9AA4B2]">คลิกที่ภาพเพื่อขยายดูขนาดเต็ม</span>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <figure class="bg-[#212631] p-3 rounded-xl border border-[#2A303C] space-y-2">
+          <a href="/images/npk-ratio/image1.png" target="_blank" rel="noopener noreferrer">
+            <img src="/images/npk-ratio/image1.png" alt="แผนภาพธาตุอาหารพืชและกราฟความสัมพันธ์ต่อการเจริญเติบโต" class="w-full rounded-lg border border-[#2A303C]">
+          </a>
+          <figcaption class="text-xs text-[#9AA4B2]">ภาพที่ 1: ธาตุอาหารพืช 16 ธาตุ และเส้นโค้งขาด–เหมาะสม–เป็นพิษ</figcaption>
+        </figure>
+        <figure class="bg-[#212631] p-3 rounded-xl border border-[#2A303C] space-y-2">
+          <a href="/images/npk-ratio/image2.png" target="_blank" rel="noopener noreferrer">
+            <img src="/images/npk-ratio/image2.png" alt="การคำนวณสัดส่วน N-P-K ในทุเรียน" class="w-full rounded-lg border border-[#2A303C]">
+          </a>
+          <figcaption class="text-xs text-[#9AA4B2]">ภาพที่ 2: ตัวอย่างการคำนวณสัดส่วน N:P:K ในเนื้อเยื่อและผลทุเรียน</figcaption>
+        </figure>
+        <figure class="bg-[#212631] p-3 rounded-xl border border-[#2A303C] space-y-2">
+          <a href="/images/npk-ratio/image3.png" target="_blank" rel="noopener noreferrer">
+            <img src="/images/npk-ratio/image3.png" alt="ปริมาณธาตุอาหารที่พบในน้ำหนักแห้ง" class="w-full rounded-lg border border-[#2A303C]">
+          </a>
+          <figcaption class="text-xs text-[#9AA4B2]">ภาพที่ 3: สัดส่วนองค์ประกอบธาตุอาหารในน้ำหนักแห้งของพืช</figcaption>
+        </figure>
+        <figure class="bg-[#212631] p-3 rounded-xl border border-[#2A303C] space-y-2">
+          <a href="/images/npk-ratio/image4.png" target="_blank" rel="noopener noreferrer">
+            <img src="/images/npk-ratio/image4.png" alt="อัตราการดูดใช้ปุ๋ยของมะเขือเทศ" class="w-full rounded-lg border border-[#2A303C]">
+          </a>
+          <figcaption class="text-xs text-[#9AA4B2]">ภาพที่ 4: อัตราการดูดใช้ปุ๋ยของมะเขือเทศตามช่วงอายุ (0–18 สัปดาห์)</figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <!-- Thai Research Highlight -->
+    <div class="bg-[#212631] p-5 rounded-xl border border-[#2A303C] space-y-2 text-xs sm:text-sm">
+      <div class="font-bold text-[#60A5FA]">📚 งานวิจัยอ้างอิงในทุเรียน (รศ.ดร.สุมิตรา ภู่วโรดม และคณะ, พ.ศ. 2544 และ 2547)</div>
+      <p class="text-[#CBD5E1] leading-relaxed">
+        เรื่อง <strong class="text-[#E6EDF3]">"ความต้องการธาตุอาหารและการแนะนำปุ๋ยในทุเรียน"</strong> และ <strong class="text-[#E6EDF3]">"การจัดการธาตุอาหารและการเพิ่มประสิทธิภาพของปุ๋ยในสวนทุเรียน"</strong>: เก็บตัวอย่างใบทุเรียนช่วง ต.ค.–ธ.ค. 2544 หลังใส่ปุ๋ย 15-15-15 (เตรียมต้น), 8-24-24 (ก่อนออกดอก) และ 12-12-17 (เลี้ยงผล) พบว่าในใบทุเรียนช่วงก่อนออกดอกมีปริมาณ <strong class="text-[#60A5FA]">N: 1.96–2.24%</strong>, <strong class="text-amber-400">P: 0.18–0.35%</strong> และ <strong class="text-emerald-400">K: 1.77–2.36%</strong> (ไม่พบว่าฟอสฟอรัสสูงเท่า N หรือ K แต่อย่างใด)
+      </p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="bg-[#181B22] border-t border-[#2A303C] text-[#9AA4B2] py-6 mt-12 text-center text-xs">
+  <div class="max-w-7xl mx-auto px-4">
+    <p>สัดส่วนปุ๋ย N-P-K ที่เหมาะสมต่อพืช — Interactive Synthesis สำหรับ Deep Research Notes</p>
+  </div>
+</footer>
+
+<script>
+let dryWeightChartInstance = null;
+let responseChartInstance = null;
+let npkRatioChartInstance = null;
+let uptakeChartInstance = null;
+
+const toxicityData = {
+  p: {
+    name: 'ฟอสฟอรัส (P) — ธาตุอาหารหลัก',
+    level: 'พบในพืชราว 0.1–0.25%',
+    example: 'ปุ๋ย 0-52-34, 10-52-17 ที่ใช้พ่นทางใบอัตราสูงๆ (100–150 กรัม/น้ำ 20 ลิตร) และพ่นต่อเนื่อง',
+    symptom: 'อาจก่อให้เกิดอาการใบแห้งกร้าน และใบเสื่อมอายุร่วงเร็วกว่าปกติ',
+    pointX: 6
+  },
+  mg: {
+    name: 'แมกนีเซียม (Mg) — ธาตุอาหารรอง',
+    level: 'พบในพืชราว 0.1–0.2%',
+    example: 'แมกนีเซียมซัลเฟต อัตรา 50–100 กรัม/น้ำ 20 ลิตร และพ่นบ่อยครั้ง',
+    symptom: 'อาจก่อให้เกิดอาการใบแห้งกร้าน และใบเสื่อมอายุเร็วเช่นเดียวกับฟอสฟอรัส',
+    pointX: 6
+  },
+  micro: {
+    name: 'จุลธาตุ (Micronutrients)',
+    level: 'รวมกันทั้งหมด ~0.5% หรือน้อยกว่า (บางธาตุ <0.002–0.0001%)',
+    example: 'ซิงค์ซัลเฟต (ZnSO₄), คอปเปอร์ซัลเฟต (CuSO₄), โซเดียมบอเรต, กรดบอริก, เหล็กซัลเฟต, แมงกานีสซัลเฟต',
+    symptom: 'มีช่วงปลอดภัยแคบมาก หากใช้ในอัตราสูงเกินไปอาจทำให้เกิดอาการ "ใบไหม้" ทันที',
+    pointX: 7
+  }
+};
+
+function selectToxicity(key) {
+  ['p', 'mg', 'micro'].forEach(k => {
+    const btn = document.getElementById('tox-' + k);
+    btn.className = k === key
+      ? 'px-2.5 py-1 rounded-lg text-xs font-bold border tab-active transition'
+      : 'px-2.5 py-1 rounded-lg text-xs font-bold border tab-inactive transition';
+  });
+  const d = toxicityData[key];
+  document.getElementById('tox-detail-box').innerHTML = `
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <strong class="text-[#E6EDF3]">${d.name}</strong>
+      <span class="px-2 py-0.5 rounded bg-blue-950/60 border border-blue-500/40 text-[#60A5FA] text-xs font-semibold">${d.level}</span>
+    </div>
+    <p class="text-[#CBD5E1]"><strong class="text-amber-400">ตัวอย่างการใช้ที่เสี่ยงเกินขนาด:</strong> ${d.example}</p>
+    <p class="text-rose-300"><strong>อาการความเป็นพิษ:</strong> ${d.symptom}</p>
+  `;
+}
+
+const npkPresets = {
+  durian_avg: {
+    n: 2.00, p: 0.47, k: 2.40,
+    note: 'จากค่าเฉลี่ยเนื้อเยื่อทุเรียน (N 2% / P₂O₅ 0.47% = 4.25, K₂O 2.4% / P₂O₅ 0.47% = 5.10) ได้สัดส่วน 4:1:5 ใกล้เคียงสูตร 15-5-20 (3:1:4) และ 15-5-25 (3:1:5)'
+  },
+  durian_fruit: {
+    n: 2.00, p: 0.47, k: 3.50,
+    note: 'ในไม้ผลระยะที่ผลกำลังสร้างเนื้อหรือขยายขนาดผลอาจพบปริมาณโพแทสเซียมสูงถึง 3.5% จึงควรเน้นสูตร 3:1:5 เช่น 15-5-25'
+  },
+  durian_rain: {
+    n: 1.50, p: 0.50, k: 3.50,
+    note: 'ช่วงฝนตกชุกพืชได้รับไนโตรเจนจากน้ำฝนสูง หรือช่วงก่อนเก็บเกี่ยว ควรปรับสัดส่วนโพแทสเซียมให้สูงขึ้นเป็น 2-1-5 หรือ 3-1-7 เช่น สูตร 14-7-35 หรือ 15-5-35'
+  },
+  sumitra_2544: {
+    n: 2.10, p: 0.26, k: 2.06,
+    note: 'ผลวิเคราะห์ใบทุเรียนจริงช่วง ต.ค.–ธ.ค. 2544 หลังใส่ 8-24-24 ก่อนออกดอก (N 1.96–2.24%, P 0.18–0.35%, K 1.77–2.36%) ยืนยันว่าใบไม่สะสม P สูงเท่า N และ K'
+  }
+};
+
+function applyNpkPreset(key) {
+  ['durian_avg', 'durian_fruit', 'durian_rain', 'sumitra_2544'].forEach(k => {
+    const btn = document.getElementById('pre-' + k);
+    btn.className = k === key
+      ? 'px-3.5 py-2 rounded-xl text-xs font-bold border tab-active transition'
+      : 'px-3.5 py-2 rounded-xl text-xs font-bold border tab-inactive transition';
+  });
+  const p = npkPresets[key];
+  document.getElementById('slider-n').value = p.n;
+  document.getElementById('slider-p').value = p.p;
+  document.getElementById('slider-k').value = p.k;
+  document.getElementById('rec-note').textContent = p.note;
+  updateNpkCalc(false);
+}
+
+function updateNpkCalc(clearNote = true) {
+  const n = parseFloat(document.getElementById('slider-n').value);
+  const p = parseFloat(document.getElementById('slider-p').value);
+  const k = parseFloat(document.getElementById('slider-k').value);
+
+  document.getElementById('val-n').textContent = n.toFixed(2) + '%';
+  document.getElementById('val-p').textContent = p.toFixed(2) + '%';
+  document.getElementById('val-k').textContent = k.toFixed(2) + '%';
+
+  const rN = n / p;
+  const rP = 1.00;
+  const rK = k / p;
+
+  document.getElementById('ratio-n').textContent = rN.toFixed(2);
+  document.getElementById('ratio-p').textContent = rP.toFixed(2);
+  document.getElementById('ratio-k').textContent = rK.toFixed(2);
+
+  let rec = '';
+  if (rK >= 6.0) {
+    rec = '15-5-35 (3:1:7) หรือ 14-7-35 (2:1:5)';
+  } else if (rK >= 4.8 && rN < 3.5) {
+    rec = '14-7-35 (2:1:5) หรือ 15-5-25 (3:1:5)';
+  } else if (rK >= 4.8) {
+    rec = '15-5-25 (3:1:5) หรือ 15-5-20 (3:1:4)';
+  } else {
+    rec = '15-5-20 (3:1:4) หรือ 20-8-20 (ต้นระยะแรก)';
+  }
+  document.getElementById('rec-formula').textContent = rec;
+
+  if (clearNote) {
+    document.getElementById('rec-note').textContent = `สัดส่วนคำนวณจากเนื้อเยื่ออยู่ที่ ${rN.toFixed(2)} : 1.00 : ${rK.toFixed(2)} (ฐาน P ต่ำที่สุดจึงใช้เป็นตัวหาร 1.00)`;
+  }
+
+  if (npkRatioChartInstance) {
+    npkRatioChartInstance.data.datasets[0].data = [rN, rP, rK];
+    npkRatioChartInstance.update();
+  }
+}
+
+const rolesContent = {
+  science: [
+    {
+      title: 'ไนโตรเจน (N)',
+      badge: 'องค์ประกอบทุกส่วนของพืช',
+      color: 'text-[#60A5FA]',
+      border: 'border-blue-500/40',
+      bullets: [
+        'เป็นองค์ประกอบของกรดอะมิโนและโปรตีน จึงพบในทุกส่วน (ราก กิ่ง ลำต้น ใบ ดอก และผล)',
+        'เป็นองค์ประกอบของกรดนิวคลีอิก/นิวคลีโอไทด์ สำคัญต่อการแบ่งเซลล์ระยะแตกใบอ่อน แตกตาดอก และผลอ่อน',
+        'เป็นองค์ประกอบของคลอโรฟิลล์ (สังเคราะห์แสง)',
+        'เป็นองค์ประกอบของเอนไซม์และโคเอนไซม์ ควบคุมเมตาบอลิซึม',
+        'เป็นองค์ประกอบของฮอร์โมนพืชบางชนิด'
+      ]
+    },
+    {
+      title: 'ฟอสฟอรัส (P)',
+      badge: 'ตัวให้พลังงาน (ATP / ADP / NADP)',
+      color: 'text-amber-400',
+      border: 'border-amber-500/40',
+      bullets: [
+        'เป็นองค์ประกอบของน้ำตาลฟอสเฟตและสารพลังงานสูง (ATP, ADP, NADP)',
+        'เป็นตัวเชื่อมกรดนิวคลีอิกและนิวคลีโอไทด์',
+        'เป็นองค์ประกอบของโคเอนไซม์ กรดไฟติก และฟอสโฟลิพิด',
+        'บทบาทต่อดอก: ช่วยส่งเสริมการพัฒนารังไข่ของดอก (ทำงานร่วมกับธาตุอื่น) ไม่ได้ทำหน้าที่สร้างตาดอกโดยลำพัง',
+        'ความต้องการเชิงปริมาณมีน้อยมากเมื่อเทียบกับ N, K และธาตุรองบางตัว'
+      ]
+    },
+    {
+      title: 'โพแทสเซียม (K)',
+      badge: 'เคลื่อนย้ายน้ำตาล & คุมแรงดันเต่ง',
+      color: 'text-emerald-400',
+      border: 'border-emerald-500/40',
+      bullets: [
+        'กระตุ้นการทำงานของเอนไซม์มากกว่า 60 ชนิด',
+        'ควบคุมการเปิด-ปิดปากใบ และการสังเคราะห์แสง',
+        'เคลื่อนย้ายน้ำตาลและสารอาหารจากใบแก่ไปสะสมที่ผลหรือหัว',
+        'เกี่ยวข้องต่อเมตาบอลิซึมในการสังเคราะห์กรดอะมิโน',
+        'ควบคุมแรงดันเต่งภายในเซลล์ (Turgor Pressure)'
+      ]
+    }
+  ],
+  myth: [
+    {
+      title: 'ไนโตรเจน (N)',
+      badge: 'ความเชื่อเดิม: "N = ใบ"',
+      color: 'text-rose-400',
+      border: 'border-rose-500/40',
+      bullets: [
+        '❌ เข้าใจผิดว่า N ใช้เฉพาะช่วงทำใบ และต้องงด N 100% ในระยะดอก-ผล',
+        '✅ ความจริง: N เป็นองค์ประกอบของโปรตีนและกรดนิวคลีอิกในทุกอวัยวะ ทั้งตาดอก รังไข่ และผลอ่อนช่วงแบ่งเซลล์ หากขาด N ดอกและผลอ่อนก็ไม่สมบูรณ์'
+      ]
+    },
+    {
+      title: 'ฟอสฟอรัส (P)',
+      badge: 'ความเชื่อเดิม: "P = ปุ๋ยเร่งดอก"',
+      color: 'text-rose-400',
+      border: 'border-rose-500/40',
+      bullets: [
+        '❌ เข้าใจผิดว่าต้องอัด P สูงๆ เช่น 8-24-24, 9-24-24, 0-24-24 เพื่อสร้างตาดอก',
+        '✅ ความจริง: ไม่มีตำราวิชาการใดระบุว่า P สร้างตาดอก (มีแต่โบรชัวร์ปุ๋ย) พืชต้องการ P น้อยกว่า N, K และ Ca ตลอดอายุปลูก แค่ 5–7% ในสูตรปุ๋ยก็เพียงพอเผื่อการตกตะกอนในดินแล้ว'
+      ]
+    },
+    {
+      title: 'โพแทสเซียม (K)',
+      badge: 'ความเชื่อเดิม: "K = ผลเท่านั้น"',
+      color: 'text-rose-400',
+      border: 'border-rose-500/40',
+      bullets: [
+        '❌ เข้าใจผิดว่า K ใช้เฉพาะตอนผลโตใกล้เก็บเกี่ยว',
+        '✅ ความจริง: K คุมปากใบ เอนไซม์ >60 ชนิด แรงดันเต่ง และการเคลื่อนย้ายน้ำตาล พืชต้องการ K สูงตั้งแต่ช่วงใบแก่ทำงานและต่อเนื่องตลอดการเติบโต'
+      ]
+    }
+  ]
+};
+
+function setRoleView(mode) {
+  document.getElementById('btn-role-science').className = mode === 'science'
+    ? 'px-3.5 py-2 rounded-lg text-xs font-bold border tab-active transition'
+    : 'px-3.5 py-2 rounded-lg text-xs font-bold border tab-inactive transition';
+  document.getElementById('btn-role-myth').className = mode === 'myth'
+    ? 'px-3.5 py-2 rounded-lg text-xs font-bold border tab-active transition'
+    : 'px-3.5 py-2 rounded-lg text-xs font-bold border tab-inactive transition';
+
+  const grid = document.getElementById('roles-grid');
+  grid.innerHTML = rolesContent[mode].map(item => `
+    <div class="interactive-card bg-[#212631] p-5 rounded-xl border ${item.border} space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <h3 class="font-bold text-lg text-[#E6EDF3]">${item.title}</h3>
+        <span class="text-xs font-semibold ${item.color}">${item.badge}</span>
+      </div>
+      <ul class="space-y-2 text-xs sm:text-sm text-[#CBD5E1] list-disc pl-4 leading-relaxed">
+        ${item.bullets.map(b => `<li>${b}</li>`).join('')}
+      </ul>
+    </div>
+  `).join('');
+}
+
+function highlightStage(stage) {
+  ['all', 'veg', 'flower', 'harvest'].forEach(s => {
+    document.getElementById('stg-' + s).className = s === stage
+      ? 'px-2.5 py-1 rounded-lg text-xs font-bold border tab-active transition'
+      : 'px-2.5 py-1 rounded-lg text-xs font-bold border tab-inactive transition';
+  });
+
+  const notes = {
+    all: 'ตลอด 0–18 สัปดาห์: พืชต้องการ K₂O และ N สูงมาก ขณะที่ความต้องการ P₂O₅ ต่ำกว่า N, K₂O และแม้กระทั่งแคลเซียม (CaO) ตลอดทั้งวงจรชีวิต',
+    veg: 'ช่วงย้ายปลูก (0–4 สัปดาห์): N สูงกว่า K₂O เล็กน้อยเพื่อสร้างโครงสร้างลำต้นและใบ ส่วน P₂O₅ ต้องการในระดับต่ำมาก (ตัวอย่างสูตรต้นระยะแรก เช่น 20-8-20)',
+    flower: 'ช่วงออกดอก-ติดผล (5–11 สัปดาห์): เมื่อใบแก่เริ่มมาก K₂O จะแซง N ขึ้นสูงอย่างรวดเร็ว (เช่น สูตร 15-5-20) แม้ช่วงสร้างตาดอกความต้องการ P₂O₅ ก็ยังไม่สูงเกิน CaO',
+    harvest: 'ช่วงขยายผล-เก็บเกี่ยว (12–18 สัปดาห์): ความต้องการ K₂O พุ่งสูงสุดเพื่อขนย้ายน้ำตาลและสร้างเนื้อผล (เช่น สูตร 15-5-25 หรือ 15-5-35)'
+  };
+  document.getElementById('stage-note').textContent = notes[stage];
+
+  const ranges = { all: [0, 18], veg: [0, 4], flower: [5, 11], harvest: [12, 18] };
+  const [minW, maxW] = ranges[stage];
+  if (uptakeChartInstance) {
+    uptakeChartInstance.options.scales.x.min = minW;
+    uptakeChartInstance.options.scales.x.max = maxW;
+    uptakeChartInstance.update();
+  }
+}
+
+function updatePhSimulator() {
+  const ph = parseFloat(document.getElementById('ph-slider').value);
+  document.getElementById('ph-value').textContent = 'pH ' + ph.toFixed(1);
+
+  let species = '';
+  let riskCations = '';
+  let statusBadge = '';
+  let statusText = '';
+
+  if (ph < 5.5) {
+    species = 'H₂PO₄⁻ (ไดไฮโดรเจนฟอสเฟต)';
+    riskCations = 'เหล็ก (Fe), แมงกานีส (Mn), สังกะสี (Zn), ทองแดง (Cu)';
+    statusBadge = '<span class="px-2 py-0.5 rounded bg-amber-950/60 border border-amber-500/40 text-amber-300 font-bold">เสี่ยงตรึงฟอสฟอรัสในดินกรด</span>';
+    statusText = 'ดินกรดจัดทำให้ไอออนฟอสเฟตจับตัวตกตะกอนกับ Fe, Mn, Al ได้รวดเร็ว จนพืชแทบนำไปใช้ประโยชน์ไม่ได้';
+  } else if (ph <= 7.0) {
+    species = 'H₂PO₄⁻ + HPO₄²⁻ (สมดุลดูดซึมดีที่สุด)';
+    riskCations = 'มีประจุบวกในดินระดับสมดุล (ควรระวังการใส่ปุ๋ย P เกินจำเป็น)';
+    statusBadge = '<span class="px-2 py-0.5 rounded bg-emerald-950/60 border border-emerald-500/40 text-emerald-300 font-bold">ช่วงเหมาะสม (Optimum pH)</span>';
+    statusText = 'ช่วง pH 5.5–7.0 พืชดูดซึมฟอสเฟตในรูป H₂PO₄⁻ และ HPO₄²⁻ ได้ดีที่สุด สูตรปุ๋ยที่มี P 5–7% จึงเพียงพอต่อความต้องการของพืช';
+  } else {
+    species = 'HPO₄²⁻ → PO₄³⁻ (ไฮโดรเจนฟอสเฟต / ฟอสเฟต)';
+    riskCations = 'แคลเซียม (Ca²⁺), แมกนีเซียม (Mg²⁺)';
+    statusBadge = '<span class="px-2 py-0.5 rounded bg-rose-950/60 border border-rose-500/40 text-rose-300 font-bold">เสี่ยงตกตะกอนกับ Ca / Mg</span>';
+    statusText = 'ดินด่างทำให้ฟอสเฟตจับตัวกับแคลเซียมและแมกนีเซียมตกตะกอนเป็นแคลเซียมฟอสเฟตที่ไม่ละลายน้ำ';
+  }
+
+  document.getElementById('ph-result-box').innerHTML = `
+    <div class="flex items-center justify-between gap-2 flex-wrap">
+      <strong class="text-[#E6EDF3]">รูปฟอสเฟตหลักในดิน:</strong>
+      ${statusBadge}
+    </div>
+    <div class="text-sm font-bold text-[#60A5FA]">${species}</div>
+    <p class="text-[#CBD5E1]"><strong class="text-[#E6EDF3]">ประจุบวกที่พร้อมจับตกตะกอน:</strong> ${riskCations}</p>
+    <p class="text-[#9AA4B2] leading-relaxed">${statusText}</p>
+  `;
+}
+
+const formulaRows = [
+  { formula: '15-5-20', ratio: '3 : 1 : 4', category: 'recommended', use: 'ระยะพัฒนาทรงผล / ใกล้เคียงสัดส่วนเนื้อเยื่อทุเรียน 4:1:5', note: 'สัดส่วน P 5% เพียงพอเผื่อการตกตะกอนในดิน และสมดุล N-K ดี' },
+  { formula: '15-5-25', ratio: '3 : 1 : 5', category: 'recommended', use: 'ระยะผลสร้างเนื้อ / ขยายขนาดผล (K สูงถึง 3.5%)', note: 'สอดคล้องผลวิเคราะห์ธาตุอาหารที่ติดไปกับผลทุเรียน (2.5-1-5.5)' },
+  { formula: '14-7-35 / 15-5-35', ratio: '2:1:5 / 3:1:7', category: 'recommended', use: 'ช่วงฝนตกชุก (ได้ N จากน้ำฝน) หรือช่วงก่อนเก็บเกี่ยว', note: 'เพิ่มสัดส่วนโพแทสเซียมเพื่อเคลื่อนย้ายน้ำตาลเข้าสู่ผล' },
+  { formula: '20-8-20', ratio: '2.5 : 1 : 2.5', category: 'recommended', use: 'ระยะเริ่มปลูก / ระยะแรกของการเจริญเติบโตทางลำต้น', note: 'N สูงเท่า K เพื่อสร้างโครงสร้างใบและลำต้นช่วงต้น' },
+  { formula: '8-24-24 / 9-24-24 / 0-24-24', ratio: '1 : 3 : 3 (P สูง)', category: 'caution', use: 'มักถูกเรียกว่า "ปุ๋ยเร่งดอก" จากความเข้าใจเดิม', note: 'ไม่มีหลักฐานวิชาการว่า P สร้างตาดอก; งานวิจัย รศ.ดร.สุมิตรา (2544) พบ P ในใบเพียง 0.18–0.35%' },
+  { formula: '0-52-34 / 10-52-17', ratio: 'เน้น P สูงทางใบ', category: 'caution', use: 'พ่นทางใบอัตราสูง (100–150 ก./20 ลิตร) ต่อเนื่อง', note: '⚠️ เสี่ยงเกิดความเป็นพิษต่อพืช ทำให้ใบแห้งกร้านและเสื่อมอายุเร็ว' }
+];
+
+function filterFormulaTable(cat) {
+  ['all', 'recommended', 'caution'].forEach(c => {
+    document.getElementById('flt-' + c).className = c === cat
+      ? 'px-3 py-1.5 rounded-lg border tab-active font-medium transition'
+      : 'px-3 py-1.5 rounded-lg border tab-inactive font-medium transition';
+  });
+
+  const rows = cat === 'all' ? formulaRows : formulaRows.filter(r => r.category === cat);
+  document.getElementById('formula-tbody').innerHTML = rows.map(r => `
+    <tr>
+      <td class="px-4 py-3 font-bold text-[#E6EDF3] bg-[#212631] whitespace-nowrap">${r.formula}</td>
+      <td class="px-4 py-3 font-semibold ${r.category === 'recommended' ? 'text-[#60A5FA]' : 'text-amber-400'} whitespace-nowrap">${r.ratio}</td>
+      <td class="px-4 py-3">${r.use}</td>
+      <td class="px-4 py-3">${r.note}</td>
+    </tr>
+  `).join('');
+}
+
+function initCharts() {
+  Chart.defaults.color = '#9AA4B2';
+  Chart.defaults.borderColor = '#2A303C';
+
+  dryWeightChartInstance = new Chart(document.getElementById('dryWeightChart').getContext('2d'), {
+    type: 'doughnut',
+    data: {
+      labels: [
+        'คาร์บอน (C) ~45%',
+        'ออกซิเจน (O) ~45%',
+        'ไฮโดรเจน (H) 5–6%',
+        'ธาตุหลัก (N-P-K) 2.5–5%',
+        'ธาตุรอง (Ca-Mg-S) 0.8–2.5%',
+        'จุลธาตุ 0.5–1.5%'
+      ],
+      datasets: [{
+        data: [44, 44, 5.5, 3.75, 1.65, 1.1],
+        backgroundColor: ['#475569', '#38BDF8', '#60A5FA', '#10B981', '#F59E0B', '#EF4444'],
+        borderColor: '#212631',
+        borderWidth: 2
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'bottom', labels: { color: '#CBD5E1', boxWidth: 12, font: { size: 11 } } }
+      }
+    }
+  });
+
+  responseChartInstance = new Chart(document.getElementById('responseCurveChart').getContext('2d'), {
+    type: 'line',
+    data: {
+      labels: ['ขาดวิกฤติ', 'ขาดธาตุ', 'เริ่มชะงัก', 'เหมาะสมต่ำ', 'เหมาะสมกลาง', 'เหมาะสมสูง', 'เริ่มเป็นพิษ', 'เป็นพิษรุนแรง'],
+      datasets: [{
+        label: 'การเจริญเติบโตและผลผลิต',
+        data: [15, 55, 88, 95, 95, 95, 75, 45],
+        borderColor: '#60A5FA',
+        backgroundColor: 'rgba(96, 165, 250, 0.15)',
+        pointBackgroundColor: ['#FACC15', '#FACC15', '#FACC15', '#10B981', '#10B981', '#10B981', '#EF4444', '#EF4444'],
+        pointRadius: 6,
+        fill: true,
+        tension: 0.3
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { color: '#2A303C' }, ticks: { color: '#9AA4B2', font: { size: 10 } } },
+        y: { min: 0, max: 110, grid: { color: '#2A303C' }, ticks: { display: false }, title: { display: true, text: 'การเจริญเติบโต / ผลผลิต', color: '#9AA4B2' } }
+      }
+    }
+  });
+
+  npkRatioChartInstance = new Chart(document.getElementById('npkRatioChart').getContext('2d'), {
+    type: 'bar',
+    data: {
+      labels: ['ไนโตรเจน (N)', 'ฟอสฟอรัส (P = 1.00)', 'โพแทสเซียม (K)'],
+      datasets: [{
+        label: 'สัดส่วนเทียบกับฟอสฟอรัส (P = 1)',
+        data: [4.26, 1.00, 5.11],
+        backgroundColor: ['#3B82F6', '#F59E0B', '#10B981'],
+        borderRadius: 8
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { color: '#2A303C' }, ticks: { color: '#CBD5E1' } },
+        y: { min: 0, grid: { color: '#2A303C' }, ticks: { color: '#9AA4B2' }, title: { display: true, text: 'อัตราส่วนสัมพัทธ์ (เท่าของ P)', color: '#9AA4B2' } }
+      }
+    }
+  });
+
+  const weeks = Array.from({ length: 19 }, (_, i) => i);
+  uptakeChartInstance = new Chart(document.getElementById('uptakeChart').getContext('2d'), {
+    type: 'line',
+    data: {
+      labels: weeks,
+      datasets: [
+        {
+          label: 'K₂O : โพแทสเซียม',
+          data: [22, 26, 29, 31, 32, 33, 35, 39, 44, 51, 59, 68, 78, 86, 92, 96, 98, 97, 94],
+          borderColor: '#FB923C',
+          backgroundColor: '#FB923C',
+          tension: 0.35,
+          borderWidth: 2.5,
+          pointRadius: 2
+        },
+        {
+          label: 'N : ไนโตรเจน',
+          data: [32, 31, 29, 27, 25, 23, 24, 26, 30, 36, 43, 52, 62, 70, 76, 80, 81, 80, 77],
+          borderColor: '#38BDF8',
+          backgroundColor: '#38BDF8',
+          tension: 0.35,
+          borderWidth: 2.5,
+          pointRadius: 2
+        },
+        {
+          label: 'CaO : แคลเซียม',
+          data: [14, 16, 17, 18, 18, 17, 17, 18, 20, 22, 25, 28, 31, 34, 36, 37, 37, 36, 34],
+          borderColor: '#CBD5E1',
+          backgroundColor: '#CBD5E1',
+          tension: 0.35,
+          borderWidth: 2,
+          pointRadius: 2
+        },
+        {
+          label: 'P₂O₅ : ฟอสฟอรัส',
+          data: [4, 7, 10, 12, 13, 13, 13, 14, 15, 16, 18, 20, 22, 23, 24, 24, 24, 23, 22],
+          borderColor: '#10B981',
+          backgroundColor: '#10B981',
+          tension: 0.35,
+          borderWidth: 2.5,
+          pointRadius: 2
+        },
+        {
+          label: 'MgO : แมกนีเซียม',
+          data: [3, 5, 7, 8, 9, 9, 9, 9, 10, 11, 12, 13, 14, 15, 15, 15, 15, 14, 13],
+          borderColor: '#A78BFA',
+          backgroundColor: '#A78BFA',
+          tension: 0.35,
+          borderWidth: 2,
+          pointRadius: 2
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'bottom', labels: { color: '#CBD5E1', boxWidth: 12 } }
+      },
+      scales: {
+        x: {
+          type: 'linear',
+          min: 0,
+          max: 18,
+          grid: { color: '#2A303C' },
+          ticks: { stepSize: 1, color: '#9AA4B2' },
+          title: { display: true, text: 'อายุพืชหลังย้ายปลูก (สัปดาห์)', color: '#9AA4B2' }
+        },
+        y: {
+          min: 0,
+          max: 105,
+          grid: { color: '#2A303C' },
+          ticks: { color: '#9AA4B2' },
+          title: { display: true, text: 'อัตราการดูดใช้ปุ๋ยเชิงสัมพัทธ์', color: '#9AA4B2' }
+        }
+      }
+    }
+  });
+}
+
+function scrollToSection(id) {
+  document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  initCharts();
+  selectToxicity('p');
+  applyNpkPreset('durian_avg');
+  setRoleView('science');
+  updatePhSimulator();
+  filterFormulaTable('all');
+});
+</script>
+</body>
+</html>

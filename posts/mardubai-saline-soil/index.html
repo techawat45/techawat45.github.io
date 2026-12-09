@@ -1,0 +1,127 @@
+<!DOCTYPE html><html lang="th"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="description" content="สรุปโน้ตการจำแนกดินเค็ม-ดินโซดิก-ดินเค็มโซดิก หน่วยวัด EC และการปรับแก้ตามอุณหภูมิ กลไกความเป็นพิษ 4 ด้าน และวิธีใช้ Ca(NO₃)₂ / ยิปซัม / โดโลไมท์ ล้างเกลือลงพ้นเขตราก"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><title>ปัญหาดินเค็มและน้ำเค็มทางการเกษตร: ค่า EC ผลกระทบทางสรีรวิทยา และสูตรล้างเค็มด้วยแคลเซียม — Durian Lab</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="/_astro/index.mAPAh79K.css"></head> <body> <header class="site-header"> <div class="container header-inner"> <a href="/" class="brand"> <span class="brand-badge" aria-hidden="true"> <svg viewBox="0 0 64 64" width="32" height="32" fill="none" xmlns="http://www.w3.org/2000/svg"> <defs> <linearGradient id="durianLogoGrad" x1="0" y1="0" x2="1" y2="1"> <stop offset="0%" stop-color="#2563EB"></stop> <stop offset="100%" stop-color="#10B981"></stop> </linearGradient> </defs> <rect width="64" height="64" rx="16" fill="url(#durianLogoGrad)"></rect> <path d="M32 13v7" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"></path> <path d="M33 16c5-4 11-3 13 1-4 3-9 3-13-1z" fill="#A7F3D0"></path> <path d="M32 20l4 3 5-2 2 5 5 2-1 5 4 4-4 4 1 5-5 2-2 5-5-2-4 3-4-3-5 2-2-5-5-2 1-5-4-4 4-4-1-5 5-2 2-5 5 2z" fill="#FFFFFF" opacity="0.96"></path> <path d="M32 26v20M26 30c2 4 2 8 0 12M38 30c-2 4-2 8 0 12" stroke="#1E3A8A" stroke-width="2.2" stroke-linecap="round"></path> </svg> </span> <span class="brand-name">Durian Lab</span> </a> </div> </header> <main class="site-main"> <div class="container">  <a href="/" class="back-link">← กลับหน้ารวมบทความ</a> <div class="article-layout has-toc"> <article class="article-container"> <header class="article-header"> <h1>ปัญหาดินเค็มและน้ำเค็มทางการเกษตร: ค่า EC ผลกระทบทางสรีรวิทยา และสูตรล้างเค็มด้วยแคลเซียม</h1> <div class="article-meta"> <time datetime="2024-11-09T00:00:00.000Z">📅 9 พฤศจิกายน 2567</time> <span>⏱️ อ่านประมาณ 9 นาที</span> <span>📚 Mardubai</span> <span class="badge-study-note">📝 Study Note</span> </div> <div class="tag-list"> <span class="tag-pill">#saline-soil</span><span class="tag-pill">#ec</span><span class="tag-pill">#calcium</span><span class="tag-pill">#gypsum</span><span class="tag-pill">#dolomite</span><span class="tag-pill">#leaching</span><span class="tag-pill">#mardubai</span> </div> </header> <aside class="credit-banner" aria-label="แหล่งที่มาและเครดิต"> <div class="credit-banner-info"> <span>📝 สรุปโน้ตความรู้จาก:</span> <strong>มาร์ดูใบ (James Thirasak)</strong> </div> <a href="https://www.mardubai.in.th/saline-soil" target="_blank" rel="noopener noreferrer" class="credit-source-link">
+อ่านบทความต้นฉบับ ↗
+</a> </aside> <div class="prose"> <h2 id="แหล่งกำเนิดและการเคลื่อนที่ของเกลือในดิน">แหล่งกำเนิดและการเคลื่อนที่ของเกลือในดิน</h2>
+<p>เกลือที่ละลายน้ำได้ในปัญหาดินเค็มประกอบด้วย <code>NaCl</code>, <code>Na₂SO₄</code>, <code>CaCl₂</code> และ <code>MgSO₄</code> โดยมีต้นกำเนิดหลักในไทยจากชั้น <strong>หินเกลือใต้ดิน (Rocksalt)</strong> (พบมากในภาคตะวันออกเฉียงเหนือ เช่น ชัยภูมิ นครราชสีมา มหาสารคาม ทุ่งกุลาร้องไห้/ร้อยเอ็ด ยโสธร อุบลราชธานี หนองคาย อุดรธานี) ที่ถูกแรง <strong>Capillary rise</strong> พาเกลือขึ้นมาบนผิวดินเมื่อน้ำระเหย รวมถึงน้ำใต้ดินเค็มตื้น น้ำทะเล/น้ำกร่อยรุกพื้นที่ชายฝั่ง นาเกลือ หรือน้ำทิ้งอุตสาหกรรม</p>
+<blockquote>
+<p><strong>พลวัตตามฤดูกาล:</strong> ช่วงฝนตกหนักอาจชะให้ค่า EC ผิวดินลดลงได้ <strong>มากกว่า <code>1 mS/cm</code></strong> แต่เกลือใต้ดินจะถูกดึงกลับขึ้นมาอีกเมื่อเข้าสู่ฤดูแล้ง</p>
+</blockquote>
+<hr>
+<h2 id="หน่วยวัด-ค่ามาตรฐาน-และการแปลงอุณหภูมิ">หน่วยวัด ค่ามาตรฐาน และการแปลงอุณหภูมิ</h2>
+<ul>
+<li><strong>หน่วยการนำไฟฟ้า (EC):</strong> <code>1 mS/cm</code> = <code>1 dS/m</code> = <code>1 mmho/cm</code> = <code>1,000 µS/cm</code> ≈ <strong><code>640 ppm</code></strong></li>
+<li><strong>อัตราส่วนสกัดดิน (ECe):</strong> นิยมวัดจากน้ำสกัดอิ่มตัวหรือสัดส่วน ดิน:น้ำ <code>1:1</code>, <code>1:2</code>, <code>1:5</code></li>
+<li><strong>ผลของอุณหภูมิ (ช่วง 15–30 °C):</strong> ค่า EC เปลี่ยนแปลง <strong>2% ต่อทุกๆ 1 °C</strong> เทียบกับฐาน <strong>25 °C</strong> (ตัวอย่าง: วัดได้ <code>4.00 mS/cm</code> ที่ <code>30 °C</code> จะเทียบเท่า <strong><code>3.64 mS/cm</code></strong> ที่ <code>25 °C</code>)</li>
+<li><strong>ตัวชี้วัดประกอบ:</strong> <code>SAR</code> (Sodium Adsorption Ratio, <code>meq/L</code>), <code>ESP</code> (Exchangeable Sodium Percentage เทียบกับ <code>CEC</code> ของดินหน่วย <code>meq/100 g</code>) และ <code>pH</code> ดิน</li>
+</ul>
+<h3 id="การจำแนกประเภทดินเค็ม-ฐาน-25-c">การจำแนกประเภทดินเค็ม (ฐาน 25 °C)</h3>
+<table>
+<thead>
+<tr>
+<th align="left">ประเภทดิน</th>
+<th align="left">ค่า EC (<code>mS/cm</code>)</th>
+<th align="left">ค่า ESP</th>
+<th align="left">ค่า pH</th>
+<th align="left">ลักษณะเฉพาะและปัญหา</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="left"><strong>ดินเค็ม (Saline)</strong></td>
+<td align="left"><code>> 2</code></td>
+<td align="left"><code>&#x3C; 15</code></td>
+<td align="left"><code>&#x3C; 8.5</code></td>
+<td align="left">pH ใกล้เป็นกลาง มีเกลือละลายน้ำรวมสูง</td>
+</tr>
+<tr>
+<td align="left"><strong>ดินโซดิก (Sodic)</strong></td>
+<td align="left"><code>&#x3C; 2</code></td>
+<td align="left"><code>> 15</code></td>
+<td align="left"><code>8.5–10</code></td>
+<td align="left">เกลือคาร์บอเนต/ไบคาร์บอเนตตกตะกอน <code>Ca</code>/<code>Mg</code> ทำให้อนุภาคดินเหนียวแตกกระจาย (Dispersion) ปิดช่องว่างดิน ระบายน้ำไม่ได้ และตรึง <code>Zn, Mn, Fe, Cu, B</code></td>
+</tr>
+<tr>
+<td align="left"><strong>ดินเค็มโซดิก (Saline-sodic)</strong></td>
+<td align="left"><code>> 2</code></td>
+<td align="left"><code>> 15</code></td>
+<td align="left">แปรผัน</td>
+<td align="left">มีทั้งเกลือละลายสูงและโซเดียมแลกเปลี่ยนสูง</td>
+</tr>
+</tbody>
+</table>
+<h3 id="ระดับความรุนแรงของค่า-ec-ดินต่อการเจริญเติบโตพืช">ระดับความรุนแรงของค่า EC ดินต่อการเจริญเติบโตพืช</h3>
+<ol>
+<li><strong>ไม่เค็ม (<code>≤ 2 mS/cm</code>, เกลือ &#x3C; 0.1%):</strong> ไม่มีผลกระทบต่อพืช</li>
+<li><strong>เค็มน้อย (<code>2–4 mS/cm</code>, 0.1–0.2%):</strong> กระทบพืชอ่อนไหว เช่น บวบ พริกหวาน หอมใหญ่ กุหลาบ ทานตะวัน ข้าวโพด มะกอก องุ่น</li>
+<li><strong>เค็มปานกลาง (<code>4–8 mS/cm</code>, 0.2–0.4%):</strong> กระทบพืชหลายชนิด ได้แก่ กะหล่ำดอก กระเทียม หอมแดง แตงโม ข้าวทนเค็ม ฝรั่ง กระถินณรงค์ มะม่วงหิมพานต์ สะเดา ยูคาลิปตัส มะยม</li>
+<li><strong>เค็มมาก (<code>8–16 mS/cm</code>, 0.4–0.8%):</strong> ปลูกได้เฉพาะพืชทนเค็ม เช่น ผักโขม หัวผักกาด คะน้า ชบา เฟื่องฟ้า ละมุด มะขาม มะขามเทศ สนทะเล สะเดาไทย พุทรา มะพร้าว หูกวาง</li>
+<li><strong>เค็มจัด (<code>> 16 mS/cm</code>, > 0.8%):</strong> เหลือเพียงพืชทนเค็มพิเศษเท่านั้นที่รอดได้</li>
+</ol>
+<hr>
+<h2 id="4-กลไกความเสียหายทางสรีรวิทยาจากความเค็ม">4 กลไกความเสียหายทางสรีรวิทยาจากความเค็ม</h2>
+<ol>
+<li><strong>ความเครียดออสโมติก (Osmotic Stress / Plasmolysis):</strong> <code>WP</code> ของดินลดต่ำกว่าในราก ทำให้รากสูญเสียน้ำ เซลล์เหี่ยว ปลายใบ-ขอบใบไหม้และตาย</li>
+<li><strong>การต้านการดูดธาตุอาหาร (Nutrient Antagonism):</strong> โซเดียม (<code>Na</code>) ส่วนเกินผลัก <code>K⁺</code> เกิดอาการ <strong>ใบเหลืองรูปตัว V จากปลายใบลามเข้าตามขอบใบ</strong> และไหม้</li>
+<li><strong>ความเป็นพิษโดยตรงของไอออน (<code>Na</code> และ <code>Cl⁻</code>):</strong> รบกวนระบบเอนไซม์ ทำให้ขอบใบไหม้ สีใบหมองคล้ำอมบรอนซ์ (อาการพิษคลอไรด์) ต้นแคระแกร็นและใบร่วง</li>
+<li><strong>ความเครียดออกซิเดชัน (ROS) และสมดุล N เสีย:</strong> กระตุ้นอนุมูลอิสระ (<code>O₂•⁻</code>, <code>H₂O₂</code>, <code>OH•</code>) ทำลายโปรตีนและเยื่อหุ้มเซลล์ พร้อมทั้งลดการดูด <code>NH₄⁺</code> และเร่งการสะสม <code>NO₃⁻</code></li>
+</ol>
+<hr>
+<h2 id="เปรียบเทียบแหล่งแคลเซียมสำหรับผลัก-na-และสูตรปฏิบัติล้างเค็ม">เปรียบเทียบแหล่งแคลเซียมสำหรับผลัก <code>Na</code> และสูตรปฏิบัติล้างเค็ม</h2>
+<p>หลักการแก้ดินเค็มคือเติม <strong><code>Ca²⁺</code></strong> เข้าไปแทนที่ <code>Na</code> บนอนุภาคดิน แล้วใช้น้ำชะล้าง <code>Na</code> และ <code>Cl⁻</code> ลงลึกกว่าระดับราก:</p>
+<table>
+<thead>
+<tr>
+<th align="left">แหล่งแคลเซียม</th>
+<th align="left">คุณสมบัติการละลายและการเคลื่อนตัวในดิน</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="left"><strong>แคลเซียมไนเตรต (<code>15-0-0 + Ca 18–19%</code>)</strong></td>
+<td align="left">ละลายทันที ปลดปล่อย <code>Ca²⁺</code> เคลื่อนลงลึก <strong>≥ 75 ซม.</strong> ถึงระดับรากฝอยได้ดีที่สุด</td>
+</tr>
+<tr>
+<td align="left"><strong>ยิปซัม (<code>CaSO₄</code>)</strong></td>
+<td align="left">ให้ทั้ง <code>Ca²⁺</code> และ <code>SO₄²⁻</code> ละลายเร็วกว่าโดโลไมท์ (ยังใช้เวลา ≥ 1 เดือน) และเคลื่อนลงลึก <strong>≥ 75 ซม.</strong></td>
+</tr>
+<tr>
+<td align="left"><strong>โดโลไมท์ (<code>CaCO₃</code> / <code>CaMg(CO₃)₂</code>)</strong></td>
+<td align="left">ลดกรด เติม <code>Ca+Mg</code> และช่วยร่วนซุยในดินเหนียว แต่ละลายช้ามาก (<strong>5–6 เดือน</strong>) และค้างอยู่ช่วงบน <strong>30–40 ซม.</strong> ยกเว้นรุ่นบดละเอียด ≥ 325 เมช (เช่น Greenleaf MIC)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="อัตราปฏิบัติตามประเภทพืช">อัตราปฏิบัติตามประเภทพืช</h3>
+<ul>
+<li><strong>ไม้ผล / สวนผลไม้:</strong>
+<ul>
+<li>หว่าน <code>15-0-0</code> อัตรา <strong>100 กรัม / เส้นผ่านศูนย์กลางทรงพุ่ม 2 เมตร</strong> (หว่านเลยชายพุ่มออกไป <strong>50–80 ซม.</strong>) รดน้ำชุ่มต่อเนื่อง <strong>3–5 วัน</strong> จากนั้นอัดน้ำล้างเค็มวันเว้นวัน <strong>3 ครั้ง</strong> (ทำซ้ำอีกรอบหลังเว้น <strong>7–10 วัน</strong>)</li>
+<li>หลังทำครบ <strong>25–30 วัน</strong> ใส่โดโลไมท์ / Greenleaf MIC <strong>100–150 กรัม / เส้นผ่านศูนย์กลางพุ่ม 1 เมตร</strong> เดือนละครั้ง</li>
+</ul>
+</li>
+<li><strong>ผักผล (แตง เมล่อน พริก มะเขือเทศ):</strong> <em>(แนะนำยกร่อง+น้ำหยดลดคราบเกลือผิวดิน)</em>
+<ul>
+<li>รองพื้นล้างแปลงด้วย <code>15-0-0</code> <strong>35–40 กก./ไร่</strong> รักษาความชื้น <strong>3–5 วัน</strong> แล้วอัดน้ำล้างวันเว้นวัน <strong>3 ครั้ง</strong> (ดินทรายจัดอัดน้ำทุกวัน <strong>3 วัน</strong>) ก่อนปลูก</li>
+<li>หลังย้ายปลูก <strong>25–30 วัน</strong> ใส่โดโลไมท์ / Greenleaf MIC <strong>50 กก./ไร่</strong> ทุก <strong>20–25 วัน</strong></li>
+</ul>
+</li>
+<li><strong>ผักกินใบ/พืชทนเค็ม (<code>EC 4–8 mS/cm</code>):</strong>
+<ul>
+<li><strong>ดินกรด:</strong> ใส่ Greenleaf MIC <strong>50–75 กก./ไร่</strong> ก่อนเตรียมแปลง 14–21 วัน จากนั้นซ้ำ <strong>50 กก./ไร่</strong> ทุก 21–28 วัน</li>
+<li><strong>ดินด่าง:</strong> ใส่ยิปซัม <strong>40–50 กก./ไร่</strong> ก่อนเตรียมแปลง 14–21 วัน จากนั้นซ้ำ <strong>50 กก./ไร่</strong> ทุก 21–28 วัน</li>
+</ul>
+</li>
+<li><strong>นาข้าว:</strong> ใส่โดโลไมท์ / Greenleaf MIC <strong>50–75 กก./ไร่</strong> ก่อนตีเทือกหรือย่อยสลายตอซัง แล้วใส่เสริม <strong>25–30 กก./ไร่</strong> ก่อนระยะข้าวตั้งท้อง</li>
+</ul>
+<hr>
+<h2 id="แหล่งสืบค้นอ้างอิงจากบทความต้นฉบับ-8-รายการ">แหล่งสืบค้นอ้างอิงจากบทความต้นฉบับ (8 รายการ)</h2>
+<ol>
+<li>วิชิตพล มีแก้ว, ณัฐพล ขันธปราบ, สุรศักดิ์ ละลอกน้ำ (2553). <em>การปรับตัวของพืชภายใต้ภาวะที่มีความเค็ม</em>, ก้าวทันโลกวิทยาศาสตร์, 10(2), 28–37.</li>
+<li>เฉลิมพล เกิดมณี และคณะ. <em>โครงการวิจัยพื้นฐานและพัฒนาพันธุ์ไม้ป่าทนเค็มโดยใช้เทคโนโลยี่ชีวภาพ</em>, 87 หน้า.</li>
+<li>สมบุญ เตชะภิญญาวัฒน์ (2544). <em>สรีรวิทยาของพืช Plant physiology</em> (พิมพ์ครั้งที่ 4), สำนักพิมพ์มหาวิทยาลัยเกษตรศาสตร์, 237 หน้า.</li>
+<li>เอิบ เขียวรื่นรมย์ (2550). <em>ดินเค็มในประเทศไทย</em>, ภาควิชาปฐพีวิทยา มหาวิทยาลัยเกษตรศาสตร์, 28 หน้า.</li>
+<li>เอกสารเผยแพร่มหาวิทยาลัยเชียงใหม่, <em>ภาวะความเสี่ยงต่อการเกิดปัญหาดินเค็ม</em>, สืบค้น 5 พ.ย. 2567.</li>
+<li>Arunee Yuvaniyama et al., <em>Effect of saline water on soil property and salt tolerance of plant</em>, pp. 450–460.</li>
+<li>Suputtra Sarasaen et al. (2018). <em>Potential for Salinity Tolerance of some Perennial Plants</em>, J Sci Technol MSU, 37(2).</li>
+<li>Saffan, S.E.S. (2008). <em>Effect of salinity and osmotic stresses on some economic plants</em>, Research Journal of Agriculture and Biological Sciences, 4(2), 159–166.</li>
+</ol> </div> </article> <aside class="toc-sidebar" aria-label="สารบัญบทความ"> <p class="toc-title">สารบัญ</p> <ul class="toc-list"> <li class="depth-2"> <a href="#แหล่งกำเนิดและการเคลื่อนที่ของเกลือในดิน">แหล่งกำเนิดและการเคลื่อนที่ของเกลือในดิน</a> </li><li class="depth-2"> <a href="#หน่วยวัด-ค่ามาตรฐาน-และการแปลงอุณหภูมิ">หน่วยวัด ค่ามาตรฐาน และการแปลงอุณหภูมิ</a> </li><li class="depth-3"> <a href="#การจำแนกประเภทดินเค็ม-ฐาน-25-c">การจำแนกประเภทดินเค็ม (ฐาน 25 °C)</a> </li><li class="depth-3"> <a href="#ระดับความรุนแรงของค่า-ec-ดินต่อการเจริญเติบโตพืช">ระดับความรุนแรงของค่า EC ดินต่อการเจริญเติบโตพืช</a> </li><li class="depth-2"> <a href="#4-กลไกความเสียหายทางสรีรวิทยาจากความเค็ม">4 กลไกความเสียหายทางสรีรวิทยาจากความเค็ม</a> </li><li class="depth-2"> <a href="#เปรียบเทียบแหล่งแคลเซียมสำหรับผลัก-na-และสูตรปฏิบัติล้างเค็ม">เปรียบเทียบแหล่งแคลเซียมสำหรับผลัก Na และสูตรปฏิบัติล้างเค็ม</a> </li><li class="depth-3"> <a href="#อัตราปฏิบัติตามประเภทพืช">อัตราปฏิบัติตามประเภทพืช</a> </li><li class="depth-2"> <a href="#แหล่งสืบค้นอ้างอิงจากบทความต้นฉบับ-8-รายการ">แหล่งสืบค้นอ้างอิงจากบทความต้นฉบับ (8 รายการ)</a> </li> </ul> </aside> </div>  </div> </main> <footer class="site-footer"> <div class="container">
+Durian Lab · Personal Research &amp; Agronomy Knowledge Base
+</div> </footer> </body></html>

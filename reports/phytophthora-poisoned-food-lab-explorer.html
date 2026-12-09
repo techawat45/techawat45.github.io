@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FRAC Master Report: Laboratory Efficacy Edition — Phytophthora palmivora</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  body {
+    font-family: 'Noto Sans Thai', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background-color: #111318;
+    color: #E6EDF3;
+  }
+  .tab-active {
+    background-color: #2563EB;
+    color: #FFFFFF;
+    border-color: #2563EB;
+  }
+  .tab-inactive {
+    background-color: #212631;
+    color: #9AA4B2;
+    border-color: #2A303C;
+  }
+  .tab-inactive:hover {
+    background-color: #282F3D;
+    color: #E6EDF3;
+    border-color: #60A5FA;
+  }
+  .chart-container-tall {
+    position: relative;
+    width: 100%;
+    height: 430px;
+  }
+  .chart-container {
+    position: relative;
+    width: 100%;
+    height: 320px;
+  }
+  .lab-row {
+    transition: background-color 0.14s ease;
+    cursor: pointer;
+  }
+  .lab-row:hover {
+    background-color: rgba(37, 99, 235, 0.11);
+  }
+</style>
+</head>
+<body class="antialiased selection:bg-blue-500/30 selection:text-blue-100">
+
+<header class="bg-[#181B22] text-[#E6EDF3] border-b border-[#2A303C]">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div>
+        <div class="flex flex-wrap items-center gap-2 text-[#60A5FA] text-xs font-semibold uppercase tracking-wider">
+          <span>FRAC Master Report • Laboratory Efficacy Edition</span>
+          <span>•</span>
+          <span>Poisoned Food Assay</span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-bold mt-1 tracking-tight text-[#E6EDF3]">
+          ผลทดสอบประสิทธิภาพยับยั้งเชื้อ <em>Phytophthora palmivora</em> ในทุเรียน 3 สายพันธุ์
+        </h1>
+        <p class="text-sm text-[#9AA4B2] mt-1">
+          รวมผลวิเคราะห์ <strong>24 สารเคมี (อัตรา 1× ppm)</strong> และ <strong>การทดสอบลดความเข้มข้นครึ่งหนึ่ง (0.5× — ตารางที่ 6)</strong> แยกตามไอโซเลท <strong>PhyC (ชะนี)</strong>, <strong>PhyD (กระดุม)</strong> และ <strong>PhyM (หมอนทอง)</strong>
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-2 text-xs">
+        <a href="https://drive.google.com/file/d/1PskGLARV1YsosZQYYpBUv7SsLg8HAPF6/view?usp=drivesdk" target="_blank" rel="noopener noreferrer"
+           class="bg-[#212631] hover:bg-[#282F3D] border border-[#2A303C] hover:border-[#60A5FA] text-[#E6EDF3] px-3 py-2 rounded-lg transition-colors">
+          📄 สไลด์แล็บ (FRAC.pdf) ↗
+        </a>
+        <a href="https://drive.google.com/file/d/1sWJRjHPqmSImnVsz7tmQNUBqIG8tlxa8/view?usp=drivesdk" target="_blank" rel="noopener noreferrer"
+           class="bg-[#212631] hover:bg-[#282F3D] border border-[#2A303C] hover:border-[#60A5FA] text-[#E6EDF3] px-3 py-2 rounded-lg transition-colors">
+          📊 รายงาน Master (2025) ↗
+        </a>
+      </div>
+    </div>
+
+    <!-- KPI Strip -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-5">
+      <div class="bg-[#212631] border border-[#2A303C] rounded-xl p-3.5">
+        <div class="text-[11px] text-[#9AA4B2] uppercase tracking-wider">สารเคมีที่ทดสอบ</div>
+        <div class="text-xl sm:text-2xl font-bold text-[#60A5FA] mt-0.5">24 สูตร</div>
+        <div class="text-xs text-[#9AA4B2] mt-0.5">Poisoned Food Technique (5 ซ้ำ)</div>
+      </div>
+      <div class="bg-[#212631] border border-emerald-500/40 rounded-xl p-3.5">
+        <div class="text-[11px] text-emerald-300 uppercase tracking-wider">ยับยั้งสมบูรณ์ 100% ทุกพันธุ์</div>
+        <div class="text-xl sm:text-2xl font-bold text-emerald-400 mt-0.5">4 สูตร (#9,10,12,13)</div>
+        <div class="text-xs text-[#9AA4B2] mt-0.5">ยืนยัน 100% แม้ลดความเข้มข้นเหลือ 0.5×</div>
+      </div>
+      <div class="bg-[#212631] border border-amber-500/40 rounded-xl p-3.5">
+        <div class="text-[11px] text-amber-300 uppercase tracking-wider">สายพันธุ์ต้านทานสูงสุด</div>
+        <div class="text-xl sm:text-2xl font-bold text-amber-400 mt-0.5">PhyC (ชะนี)</div>
+        <div class="text-xs text-[#9AA4B2] mt-0.5">Azoxystrobin เดี่ยวได้เพียง 35.89%</div>
+      </div>
+      <div class="bg-[#212631] border border-rose-500/40 rounded-xl p-3.5">
+        <div class="text-[11px] text-rose-300 uppercase tracking-wider">ความต่างจำเพาะสายพันธุ์สูงสุด</div>
+        <div class="text-xl sm:text-2xl font-bold text-rose-400 mt-0.5">72.85% Diff</div>
+        <div class="text-xs text-[#9AA4B2] mt-0.5">Fluopyram+Trifloxystrobin (81% vs 27%)</div>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="flex flex-wrap gap-2 mt-5">
+      <button id="btn-tab-matrix" onclick="switchTab('matrix')" class="tab-active px-4 py-2 rounded-lg text-sm font-medium border transition-colors">
+        🧪 1. ตาราง Heatmap 24 สาร (1× ppm)
+      </button>
+      <button id="btn-tab-charts" onclick="switchTab('charts')" class="tab-inactive px-4 py-2 rounded-lg text-sm font-medium border transition-colors">
+        📈 2. กราฟเปรียบเทียบ &amp; 4 จตุภาคความไว
+      </button>
+      <button id="btn-tab-half" onclick="switchTab('half')" class="tab-inactive px-4 py-2 rounded-lg text-sm font-medium border transition-colors">
+        ⚖️ 3. ทดสอบครึ่งโดส (0.5×) &amp; เลือกยาตามพันธุ์
+      </button>
+      <button id="btn-tab-insights" onclick="switchTab('insights')" class="tab-inactive px-4 py-2 rounded-lg text-sm font-medium border transition-colors">
+        🔬 4. บทวิเคราะห์ห้องแล็บ &amp; สัณฐานวิทยา
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+  <!-- TAB 1: HEATMAP MATRIX + INSPECTOR -->
+  <section id="tab-matrix" class="space-y-5">
+    <div class="bg-[#181B22] border border-[#2A303C] rounded-xl p-4 space-y-3">
+      <div class="flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between">
+        <div class="flex flex-wrap gap-1.5" id="tier-pills"></div>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input id="lab-search" type="search" oninput="renderTable()"
+                 placeholder="ค้นหาชื่อสารหรือกลุ่ม FRAC (เช่น azoxystrobin, 40, M03)..."
+                 class="sm:w-72 bg-[#212631] border border-[#2A303C] focus:border-[#60A5FA] rounded-lg px-3.5 py-2 text-xs text-[#E6EDF3] placeholder-[#9AA4B2] outline-none" />
+          <select id="lab-sort" onchange="renderTable()"
+                  class="bg-[#212631] border border-[#2A303C] focus:border-[#60A5FA] rounded-lg px-3 py-2 text-xs text-[#E6EDF3] outline-none">
+            <option value="id">เรียงตามลำดับตาราง (1–24)</option>
+            <option value="avg">เรียงตามค่าเฉลี่ย 3 พันธุ์ (มาก → น้อย)</option>
+            <option value="phyC">เรียงตาม ชะนี PhyC (มาก → น้อย)</option>
+            <option value="phyD">เรียงตาม กระดุม PhyD (มาก → น้อย)</option>
+            <option value="phyM">เรียงตาม หมอนทอง PhyM (มาก → น้อย)</option>
+            <option value="diff">เรียงตามความต่างระหว่างสายพันธุ์ (มาก → น้อย)</option>
+          </select>
+        </div>
+      </div>
+      <div id="table-count" class="text-xs text-[#9AA4B2]"></div>
+    </div>
+
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+      <!-- Table -->
+      <div class="xl:col-span-8 bg-[#181B22] border border-[#2A303C] rounded-xl overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr class="bg-[#212631] border-b border-[#2A303C] text-[#9AA4B2]">
+                <th class="py-3 px-3 font-semibold">#</th>
+                <th class="py-3 px-3 font-semibold">สารเคมี / สูตรผสม</th>
+                <th class="py-3 px-3 font-semibold text-center">FRAC</th>
+                <th class="py-3 px-3 font-semibold text-right">แนะนำ (ppm)</th>
+                <th class="py-3 px-3 font-semibold text-right">PhyC (ชะนี)</th>
+                <th class="py-3 px-3 font-semibold text-right">PhyD (กระดุม)</th>
+                <th class="py-3 px-3 font-semibold text-right">PhyM (หมอนทอง)</th>
+                <th class="py-3 px-3 font-semibold text-right">เฉลี่ย</th>
+              </tr>
+            </thead>
+            <tbody id="matrix-tbody" class="divide-y divide-[#2A303C]"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Focused Inspector -->
+      <div id="row-inspector" class="xl:col-span-4 bg-[#181B22] border border-[#2A303C] rounded-xl p-5 space-y-4"></div>
+    </div>
+  </section>
+
+  <!-- TAB 2: CHARTS & QUADRANT SCATTER -->
+  <section id="tab-charts" class="hidden space-y-6">
+    <div class="bg-[#181B22] border border-[#2A303C] rounded-xl p-5 space-y-4">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-semibold text-[#E6EDF3]">กราฟแท่งเปรียบเทียบ 3 สายพันธุ์ (PhyC vs PhyD vs PhyM)</h2>
+          <p class="text-xs text-[#9AA4B2]">เลือกชุดข้อมูลที่ต้องการเปรียบเทียบเพื่อดูช่องว่างประสิทธิภาพในชะนี กระดุม และหมอนทอง</p>
+        </div>
+        <div class="flex flex-wrap gap-1.5" id="chart-set-pills"></div>
+      </div>
+      <div class="chart-container-tall">
+        <canvas id="groupedBarChart"></canvas>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div class="lg:col-span-8 bg-[#181B22] border border-[#2A303C] rounded-xl p-5 space-y-3">
+        <h2 class="text-base font-semibold text-[#E6EDF3]">แผนภาพ 4 จตุภาคความไว: PhyC (ชะนี) vs. PhyM (หมอนทอง)</h2>
+        <p class="text-xs text-[#9AA4B2]">แกนนอน = ประสิทธิภาพในชะนี (PhyC %) · แกนตั้ง = ประสิทธิภาพในหมอนทอง (PhyM %) — จุดสีเขียวขวาบนคือสูตรแกร่งครอบคลุมทั้งสองพันธุ์</p>
+        <div class="chart-container-tall">
+          <canvas id="scatterQuadrantChart"></canvas>
+        </div>
+      </div>
+
+      <div class="lg:col-span-4 bg-[#181B22] border border-[#2A303C] rounded-xl p-5 space-y-3 text-xs">
+        <h3 class="text-sm font-bold text-[#E6EDF3]">การอ่านค่าทั้ง 4 จตุภาค</h3>
+        <div class="p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/35">
+          <div class="font-bold text-emerald-300">🟢 ขวาบน (≥80% ทั้งชะนี &amp; หมอนทอง)</div>
+          <p class="text-[#9AA4B2] mt-1">กลุ่มหัวกะทิ: #9, #10, #12, #13 (100% ทุกพันธุ์), #5 (95.3/100%), #3 (87.5/100%), #2 (85.6/100%), #24 Fosetyl-Al (82.4/100%)</p>
+        </div>
+        <div class="p-3 rounded-lg bg-amber-500/10 border border-amber-500/35">
+          <div class="font-bold text-amber-300">🟡 ซ้ายบน (ชะนีต่ำ แต่หมอนทองสูง)</div>
+          <p class="text-[#9AA4B2] mt-1">ชะนีเริ่มดื้อชัด: `Azoxystrobin` (35.9 vs 100%), `Cyazofamid` (37.8 vs 79.6%), `Thiophanate-methyl` (27.3 vs 82%), `Ethaboxam` (59.7 vs 100%)</p>
+        </div>
+        <div class="p-3 rounded-lg bg-blue-500/10 border border-blue-500/35">
+          <div class="font-bold text-[#60A5FA]">🔵 ขวาล่าง (ชะนีสูง แต่หมอนทอง/กระดุมต่ำ)</div>
+          <p class="text-[#9AA4B2] mt-1">จำเพาะกลับขั้ว: `Fluopyram + Trifloxystrobin` (81.3 vs 27.3%), `Fluazinam` (82.9 vs 31.6%), `Dicloran` (100 vs 59.2%)</p>
+        </div>
+        <div class="p-3 rounded-lg bg-rose-500/10 border border-rose-500/35">
+          <div class="font-bold text-rose-300">🔴 ซ้ายล่าง (&lt;65% ทั้งสองพันธุ์)</div>
+          <p class="text-[#9AA4B2] mt-1">ยับยั้งระดับหลอดทดลองต่ำสุด: `Ametoctradin+Dimethomorph` (17.3 / 35.7%), `Dimethomorph` (39.8 / 32.2%), `Metalaxyl` (67.9 / 54.9%)</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: HALF-DOSE TEST (0.5x) & CULTIVAR PLANNER -->
+  <section id="tab-half" class="hidden space-y-6">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div class="lg:col-span-7 bg-[#181B22] border border-[#2A303C] rounded-xl p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-semibold text-[#E6EDF3]">ตารางที่ 6 (FRAC.pdf): ประสิทธิภาพเมื่อลดความเข้มข้นลงครึ่งหนึ่ง (`0.5×` — 5 ซ้ำ)</h2>
+            <p class="text-xs text-[#9AA4B2]">ทดสอบ 5 สารตัวท็อปที่ความเข้มข้น 50% ของอัตราแนะนำ — 4 สูตรยังคงยับยั้ง <strong>100.00% เต็ม</strong> ทั้ง 3 สายพันธุ์</p>
+          </div>
+        </div>
+        <div class="chart-container">
+          <canvas id="halfDoseChart"></canvas>
+        </div>
+        <div class="overflow-x-auto pt-2">
+          <table class="w-full text-xs border-collapse">
+            <thead>
+              <tr class="bg-[#212631] border-b border-[#2A303C] text-[#9AA4B2]">
+                <th class="py-2 px-3 text-left">สารเคมี (ความเข้มข้น 0.5× ppm)</th>
+                <th class="py-2 px-3 text-right">1× เดิม</th>
+                <th class="py-2 px-3 text-right">PhyC (0.5×)</th>
+                <th class="py-2 px-3 text-right">PhyD (0.5×)</th>
+                <th class="py-2 px-3 text-right">PhyM (0.5×)</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[#2A303C]">
+              <tr>
+                <td class="py-2 px-3 font-medium text-amber-300">#5 difenoconazole + propiconazole (112.50 ppm)</td>
+                <td class="py-2 px-3 text-right text-[#9AA4B2]">225 ppm</td>
+                <td class="py-2 px-3 text-right text-amber-300 font-semibold">89.33%</td>
+                <td class="py-2 px-3 text-right text-amber-300 font-semibold">83.30%</td>
+                <td class="py-2 px-3 text-right text-amber-300 font-semibold">84.23%</td>
+              </tr>
+              <tr class="bg-emerald-500/5">
+                <td class="py-2 px-3 font-medium text-emerald-300">#9 cymoxanil + mancozeb (900 ppm)</td>
+                <td class="py-2 px-3 text-right text-[#9AA4B2]">1800 ppm</td>
+                <td class="py-2 px-3 text-right text-emerald-400 font-bold">100.00%</td>
+                <td class="py-2 px-3 text-right text-emerald-400 font-bold">100.00%</td>
+                <td class="py-2 px-3 text-right text-emerald-400 font-bold">100.00%</td>
+              </tr>
+              <tr class="bg-emerald-500/5">
+                <td class="py-2 px-3 font-medium text-emerald-300">#10 mancozeb + valifenalate (825 ppm)</td>
+                <td class="py-2 px-3 text-right text-[#9AA4B2]">1650 ppm</td>
+                <td class="py-2 px-3 text-right text-emerald-400 font-bold">100.00%</td>
+                <td class="py-2 px-3 text-right text-emerald-400 font-bold">100.00%</td>
+                <td class="py-2 px-3 text-right text-emerald-400 font-bold">100.00%</td>
+              </tr>
+              <tr class="bg-emerald-500/5">
+                <td class="py-2 px-3 font-medium text-emerald-300">#12 quintozene + etridiazole (300 ppm)</td>
+                <td class="py-2 px-3 text-right text-[#9AA4B2]">600 ppm</td>
+                <td class="py-2 px-3 text-right text-emerald-400 font-bold">100.00%</td>
+                <td class="py-2 px-3 text-right text-emerald-400 font-bold">100.00%</td>
+                <td class="py-2 px-3 text-right text-emerald-400 font-bold">100.00%</td>
+              </tr>
+              <tr class="bg-emerald-500/5">
+                <td class="py-2 px-3 font-medium text-emerald-300">#13 etridiazole (180 ppm)</td>
+                <td class="py-2 px-3 text-right text-[#9AA4B2]">360 ppm</td>
+                <td class="py-2 px-3 text-right text-emerald-400 font-bold">100.00%</td>
+                <td class="py-2 px-3 text-right text-emerald-400 font-bold">100.00%</td>
+                <td class="py-2 px-3 text-right text-emerald-400 font-bold">100.00%</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Cultivar Recommender -->
+      <div class="lg:col-span-5 bg-[#181B22] border border-[#2A303C] rounded-xl p-5 space-y-4">
+        <div>
+          <h2 class="text-base font-semibold text-[#E6EDF3]">ตัวช่วยคัดเลือกกลุ่มสารตามพันธุ์ทุเรียนในสวน</h2>
+          <p class="text-xs text-[#9AA4B2] mt-0.5">เลือกพันธุ์ทุเรียนเป้าหมายเพื่อดูสารที่มีประสิทธิภาพสูงสุด และสารที่ควรระวังการดื้อยา</p>
+        </div>
+        <div class="flex flex-wrap gap-2" id="cultivar-pills"></div>
+        <div id="cultivar-recommendation" class="space-y-3 text-xs"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: PATHOLOGICAL INSIGHTS & LAB CITATIONS -->
+  <section id="tab-insights" class="hidden space-y-6">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="bg-[#181B22] border border-emerald-500/40 rounded-xl p-5 space-y-2.5 text-sm">
+        <div class="text-emerald-300 font-bold">🎯 สารกลุ่มที่มีฤทธิ์ยับยั้งสมบูรณ์ 100% ครอบคลุมทุกไอโซเลท</div>
+        <p class="text-xs text-[#E6EDF3] leading-relaxed">
+          สารผสม <strong>ข้อ 9 (Cymoxanil + Mancozeb)</strong>, <strong>ข้อ 10 (Mancozeb + Valifenalate)</strong>,
+          <strong>ข้อ 12 (Quintozene + Etridiazole)</strong> และสารเดี่ยว <strong>ข้อ 13 (Etridiazole)</strong>
+          แสดงประสิทธิภาพการยับยั้งเส้นใยเชื้อ <em>Phytophthora palmivora</em> ได้เต็ม <strong>100.00%</strong> ในทุกไอโซเลทสายพันธุ์ (ชะนี กระดุม หมอนทอง)
+          ทั้งที่ความเข้มข้นแนะนำ (<code>1×</code>) และความเข้มข้นครึ่งหนึ่ง (<code>0.5×</code>) ถือเป็นชุดยาระงับการระบาดวิกฤตทางใบและโคนต้นได้อย่างสมบูรณ์แบบ
+        </p>
+      </div>
+
+      <div class="bg-[#181B22] border border-amber-500/40 rounded-xl p-5 space-y-2.5 text-sm">
+        <div class="text-amber-300 font-bold">⚠️ ข้อพิจารณาความไวและการดื้อยาจำเพาะสายพันธุ์ (Isolate Divergence)</div>
+        <ul class="text-xs text-[#E6EDF3] space-y-2 leading-relaxed list-disc pl-4">
+          <li><strong>ไอโซเลท ชะนี (PhyC) ต้านทาน Strobilurin เดี่ยว:</strong> <code>azoxystrobin (125 ppm)</code> ยับยั้งได้เพียง <strong>35.89%</strong> แต่เมื่อใช้สูตรผสม Triazole อย่างข้อ 3 (<code>azoxystrobin + difenoconazole</code>) สามารถดึงการยับยั้งขึ้นเป็น <strong>87.45%</strong> (และ <code>pyraclostrobin</code> 125 ppm ได้ <strong>85.56%</strong>)</li>
+          <li><strong>ผลกลับขั้วของ Fluopyram + Trifloxystrobin (ข้อ 4, 250 ppm):</strong> มีความจำเพาะสูงในชะนี <strong>81.33%</strong> แต่เกือบไร้ผลในกระดุม (<strong>27.15%</strong>) และหมอนทอง (<strong>27.25%</strong>)</li>
+          <li><strong>ความแตกต่างของ Difeno+Propi (ข้อ 5):</strong> ที่ 1× ยับยั้งได้สูงมาก (<code>95.33 / 100 / 100%</code>) แต่เมื่อลดโดสเหลือ 0.5× (112.5 ppm) ลดลงเหลือ <code>89.33 / 83.30 / 84.23%</code> ต่างจากข้อ 9, 10, 12, 13 ที่ยังคง 100%</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="bg-[#181B22] border border-[#2A303C] rounded-xl p-5 space-y-3">
+      <h2 class="text-base font-semibold text-[#E6EDF3]">สัณฐานวิทยาโคโลนี &amp; Sporangium (จากสไลด์ภาพที่ 17 ของ FRAC.pdf)</h2>
+      <p class="text-xs text-[#9AA4B2] leading-relaxed">
+        ภาพถ่ายห้องปฏิบัติการแสดงลักษณะโคโลนีของเชื้อ <em>Phytophthora</em> sp. ทั้ง 3 ไอโซเลท (<code>PhyC</code> ชะนี, <code>PhyD</code> กระดุม, <code>PhyM</code> หมอนทอง)
+        บนอาหารเลี้ยงเชื้อมีรูปแบบเส้นใยแบบ <strong>rosette type colony</strong> (กลีบกุหลาบกระจายตัวเป็นรัศมีชัดเจน) พร้อมโครงสร้างอับสปอร์ <strong>sporangium</strong> รูปทรงลูกแพร์/มะละกอที่มีปุ่มปลายชัดเจน (Papillate sporangium) และหมายเหตุว่าเชื้อกลุ่ม Oomycete เป็น <strong>เชื้อคล้ายรา (ไม่ใช่เชื้อราแท้)</strong> ในอาณาจักร Chromista จึงต้องเลือกกลุ่มสารให้ตรงจุด
+      </p>
+    </div>
+
+    <div class="bg-[#181B22] border border-[#2A303C] rounded-xl p-5 space-y-2 text-xs">
+      <h2 class="text-sm font-bold text-[#60A5FA] uppercase tracking-wider">อ้างอิงและบรรณานุกรมวิชาการระดับห้องปฏิบัติการ (Academic Lab Citations)</h2>
+      <ol class="list-decimal pl-5 space-y-1.5 text-[#E6EDF3]">
+        <li><strong>FRAC Classification Manual V.2024:</strong> Fungicide Resistance Action Committee. <em>In vitro testing methodologies and baseline sensitivity metrics for oomycete pathogens</em>.</li>
+        <li><strong>รายงานผลทดสอบทางพยาธิวิทยาพืช (2025):</strong> การประเมินประสิทธิภาพสารเคมีต่อเชื้อ <em>Phytophthora palmivora</em> แยกจากต้นทุเรียนพันธุ์ชะนี กระดุม และหมอนทอง ด้วยวิธี Poisoned Food Technique. คณะเกษตรศาสตร์ ฐานข้อมูลความร่วมมือภาคสนาม MARDUBAI Research.</li>
+        <li><strong>เอกสารประกอบการบรรยาย (FRAC.pdf):</strong> Thirasak Chuchoet — Mardubai Research &amp; บริษัท แพ็คกิ้ง แอ็ก จำกัด (ตารางผลทดสอบ 1×, ตารางที่ 6 ทดสอบ 0.5× 5 ซ้ำ และภาพจานเพาะเชื้อ 24 สูตร).</li>
+      </ol>
+    </div>
+  </section>
+
+</main>
+
+<script>
+const LAB_DATA = [
+  { id: 1,  name: 'azoxystrobin',                          frac: '11',       ppm: 125,    phyC: 35.89,  phyD: 100.00, phyM: 100.00, dmrtC: 'K',  half: null, note: 'Strobilurin เดี่ยว — ชะนี (PhyC) ต้านทานชัดเจน (35.89%) แต่กระดุม-หมอนทอง 100%' },
+  { id: 2,  name: 'pyraclostrobin',                        frac: '11',       ppm: 125,    phyC: 85.56,  phyD: 100.00, phyM: 100.00, dmrtC: 'CD', half: null, note: 'Strobilurin ที่กด PhyC ได้สูงกว่า azoxystrobin เดี่ยวมาก (85.56% vs 35.89%)' },
+  { id: 3,  name: 'azoxystrobin + difenoconazole',         frac: '11 + 3',   ppm: 162.5,  phyC: 87.45,  phyD: 100.00, phyM: 100.00, dmrtC: 'C',  half: null, note: 'สูตรผสม Triazole ช่วยยกระดับการคุมชะนีจาก 35.89% ขึ้นมาเป็น 87.45%' },
+  { id: 4,  name: 'fluopyram + trifloxystrobin',           frac: '7 + 11',   ppm: 250,    phyC: 81.33,  phyD: 27.15,  phyM: 27.25,  dmrtC: 'E',  half: null, note: 'จำเพาะสูงในชะนี (81.33%) แต่เกือบไร้ผลในกระดุมและหมอนทอง (~27%)' },
+  { id: 5,  name: 'difenoconazole + propiconazole',        frac: '3',        ppm: 225,    phyC: 95.33,  phyD: 100.00, phyM: 100.00, dmrtC: 'B',  half: { ppm: 112.5, phyC: 89.33, phyD: 83.30, phyM: 84.23 }, note: 'ประสิทธิภาพสูงมากที่ 1× (95.3/100/100%) แต่ลดโดส 0.5× เหลือ 83.3–89.3%' },
+  { id: 6,  name: 'hexaconazole',                          frac: '3',        ppm: 75,     phyC: 75.22,  phyD: 54.87,  phyM: 52.74,  dmrtC: 'F',  half: null, note: 'คุมได้ปานกลาง (52.7–75.2%) ไม่แนะนำเป็นตัวหลักกรณีระบาดหนัก' },
+  { id: 7,  name: 'carbendazim',                           frac: '1',        ppm: 750,    phyC: 57.44,  phyD: 67.31,  phyM: 73.92,  dmrtC: 'I',  half: null, note: 'กลุ่ม 1 ออกฤทธิ์ยับยั้งเชื้อคล้ายรา Phytophthora ได้จำกัด (57.4–73.9%)' },
+  { id: 8,  name: 'thiophanate - methyl',                  frac: '1',        ppm: 750,    phyC: 27.34,  phyD: 84.70,  phyM: 81.96,  dmrtC: 'L',  half: null, note: 'ชะนีต่ำมาก (27.34%) ขณะที่กระดุม/หมอนทองอยู่ที่ 81.96–84.70%' },
+  { id: 9,  name: 'cymoxanil + mancozeb',                  frac: '27 + M03', ppm: 1800,   phyC: 100.00, phyD: 100.00, phyM: 100.00, dmrtC: 'A',  half: { ppm: 900, phyC: 100.00, phyD: 100.00, phyM: 100.00 }, note: 'ยับยั้งสมบูรณ์ 100% ทุกสายพันธุ์ทั้งที่ระดับ 1× (1800 ppm) และ 0.5× (900 ppm)' },
+  { id: 10, name: 'mancozeb + valifenalate',               frac: 'M03 + 40', ppm: 1650,   phyC: 100.00, phyD: 100.00, phyM: 100.00, dmrtC: 'A',  half: { ppm: 825, phyC: 100.00, phyD: 100.00, phyM: 100.00 }, note: 'ยับยั้งสมบูรณ์ 100% ทุกสายพันธุ์ทั้งที่ระดับ 1× (1650 ppm) และ 0.5× (825 ppm)' },
+  { id: 11, name: 'dicloran',                              frac: '14',       ppm: 375,    phyC: 100.00, phyD: 56.79,  phyM: 59.21,  dmrtC: 'A',  half: null, note: 'ยับยั้ง PhyC (ชะนี) ได้ 100% เต็ม แต่ลดลงในกระดุมและหมอนทอง (56.8–59.2%)' },
+  { id: 12, name: 'quintozene + etridiazole',              frac: '14',       ppm: 600,    phyC: 100.00, phyD: 100.00, phyM: 100.00, dmrtC: 'A',  half: { ppm: 300, phyC: 100.00, phyD: 100.00, phyM: 100.00 }, note: 'ยับยั้งสมบูรณ์ 100% ทุกสายพันธุ์ทั้งที่ระดับ 1× (600 ppm) และ 0.5× (300 ppm)' },
+  { id: 13, name: 'etridiazole',                           frac: '14',       ppm: 360,    phyC: 100.00, phyD: 100.00, phyM: 100.00, dmrtC: 'A',  half: { ppm: 180, phyC: 100.00, phyD: 100.00, phyM: 100.00 }, note: 'สารเดี่ยวที่ยับยั้งสมบูรณ์ 100% ทุกสายพันธุ์ทั้งที่ 1× (360 ppm) และ 0.5× (180 ppm)' },
+  { id: 14, name: 'hymexazol',                             frac: '32',       ppm: 540,    phyC: 41.22,  phyD: 80.12,  phyM: 76.27,  dmrtC: 'J',  half: null, note: 'กดกระดุม/หมอนทองได้ดีพอควร (76.3–80.1%) แต่ในชะนีเหลือเพียง 41.22%' },
+  { id: 15, name: 'dimethomorph',                          frac: '40',       ppm: 1250,   phyC: 39.78,  phyD: 34.61,  phyM: 32.15,  dmrtC: 'J',  half: null, note: 'สารกลุ่ม 40 เดี่ยวให้ผลยับยั้งต่ำทั้ง 3 สายพันธุ์ (32.15–39.78%) ต่างจากสูตรผสม #10 มาก' },
+  { id: 16, name: 'metalaxyl',                             frac: '4',        ppm: 437.5,  phyC: 67.89,  phyD: 52.58,  phyM: 54.90,  dmrtC: 'G',  half: null, note: 'ประสิทธิภาพระดับกลาง–ต่ำ (52.6–67.9%) สะท้อนแรงกดดันความดื้อยาภาคสนาม' },
+  { id: 17, name: 'propamocarb hydrochloride',             frac: '28',       ppm: 1440,   phyC: 72.00,  phyD: 71.89,  phyM: 73.73,  dmrtC: 'F',  half: null, note: 'คุมได้สม่ำเสมอปานกลางทั้ง 3 พันธุ์ (~71.9–73.7%)' },
+  { id: 18, name: 'propamocarb hydrochloride + metalaxyl', frac: '28 + 4',   ppm: 500,    phyC: 61.11,  phyD: 52.58,  phyM: 50.59,  dmrtC: 'H',  half: null, note: 'ที่ความเข้มข้นผสม 500 ppm ได้ผล 50.6–61.1%' },
+  { id: 19, name: 'ametoctradin + dimethomorph',           frac: '45 + 40',  ppm: 525,    phyC: 17.33,  phyD: 41.49,  phyM: 35.68,  dmrtC: 'M',  half: null, note: 'ต่ำที่สุดในชุดทดลองโดยเฉพาะในชะนี (17.33%) และหมอนทอง (35.68%)' },
+  { id: 20, name: 'ethaboxam',                             frac: '22',       ppm: 104,    phyC: 59.67,  phyD: 100.00, phyM: 100.00, dmrtC: 'HI', half: null, note: 'ยับยั้งกระดุม–หมอนทองเต็ม 100% ที่ความเข้มข้นต่ำ (104 ppm) แต่ชะนีได้ 59.67%' },
+  { id: 21, name: 'cyazofamid',                            frac: '21',       ppm: 120,    phyC: 37.78,  phyD: 100.00, phyM: 79.61,  dmrtC: 'JK', half: null, note: 'กระดุม 100% หมอนทอง 79.61% แต่ชะนีถูกยับยั้งเพียง 37.78%' },
+  { id: 22, name: 'fluazinam',                             frac: '29',       ppm: 300,    phyC: 82.89,  phyD: 36.90,  phyM: 31.57,  dmrtC: 'DE', half: null, note: 'ตรงข้ามกับ #21: เด่นในชะนี (82.89%) แต่ต่ำมากในกระดุมและหมอนทอง (31.6–36.9%)' },
+  { id: 23, name: 'kasugamycin hydrochloride',             frac: '24',       ppm: 60,     phyC: 27.11,  phyD: 67.88,  phyM: 64.12,  dmrtC: 'L',  half: null, note: 'สารปฏิชีวนะฆ่าแบคทีเรีย — ยับยั้ง Phytophthora ในชะนีเพียง 27.11%' },
+  { id: 24, name: 'fosetyl - Aluminium',                   frac: 'P07',      ppm: 2000,   phyC: 82.44,  phyD: 100.00, phyM: 100.00, dmrtC: 'DE', half: null, note: 'ยับยั้งกระดุม–หมอนทองเต็ม 100% และชะนี 82.44% (นิยมใช้ฉีดเข้าต้น/พ่นกระตุ้นภูมิ)' }
+].map(d => ({
+  ...d,
+  avg: Number(((d.phyC + d.phyD + d.phyM) / 3).toFixed(2)),
+  diff: Number((Math.max(d.phyC, d.phyD, d.phyM) - Math.min(d.phyC, d.phyD, d.phyM)).toFixed(2))
+}));
+
+let activeTier = 'all';
+let selectedRowId = 9;
+let activeChartSet = 'top_and_classic';
+let activeCultivar = 'mixed';
+let groupedChart = null;
+let scatterChart = null;
+let halfChart = null;
+
+function switchTab(tab) {
+  ['matrix', 'charts', 'half', 'insights'].forEach(t => {
+    document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+    document.getElementById(`btn-tab-${t}`).className =
+      (t === tab ? 'tab-active' : 'tab-inactive') + ' px-4 py-2 rounded-lg text-sm font-medium border transition-colors';
+  });
+  if (tab === 'charts') {
+    renderChartSetPills();
+    renderGroupedChart();
+    renderScatterChart();
+  }
+  if (tab === 'half') {
+    renderHalfDoseChart();
+    renderCultivarPills();
+    renderCultivarRec();
+  }
+}
+
+const TIERS = [
+  { id: 'all', label: 'ทั้งหมด (24)' },
+  { id: 'perfect', label: '🏆 100% ทุกพันธุ์ (4)' },
+  { id: 'strong', label: '✅ เฉลี่ย ≥ 80% (8)' },
+  { id: 'divergent', label: '⚠️ ต่างกันมาก >40% (6)' },
+  { id: 'weak', label: '⛔ เฉลี่ย < 50% (3)' }
+];
+
+function selectTier(t) {
+  activeTier = t;
+  renderTierPills();
+  renderTable();
+}
+
+function renderTierPills() {
+  document.getElementById('tier-pills').innerHTML = TIERS.map(t => `
+    <button onclick="selectTier('${t.id}')" class="px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
+      activeTier === t.id ? 'bg-[#2563EB] text-white border-[#60A5FA]' : 'bg-[#212631] text-[#E6EDF3] border-[#2A303C] hover:border-[#60A5FA]'
+    }">${t.label}</button>`).join('');
+}
+
+function getHeatClass(val) {
+  if (val >= 99.9) return 'text-emerald-300 font-bold bg-emerald-500/15';
+  if (val >= 80)   return 'text-blue-300 font-semibold bg-blue-500/10';
+  if (val >= 55)   return 'text-amber-300 bg-amber-500/10';
+  return 'text-rose-300 bg-rose-500/10';
+}
+
+function renderTable() {
+  const q = document.getElementById('lab-search').value.trim().toLowerCase();
+  const sortBy = document.getElementById('lab-sort').value;
+
+  let rows = LAB_DATA.filter(d => {
+    const matchQ = !q || `${d.name} ${d.frac} ${d.note}`.toLowerCase().includes(q);
+    if (!matchQ) return false;
+    if (activeTier === 'perfect') return d.phyC === 100 && d.phyD === 100 && d.phyM === 100;
+    if (activeTier === 'strong')  return d.avg >= 80;
+    if (activeTier === 'divergent') return d.diff >= 40;
+    if (activeTier === 'weak')    return d.avg < 50;
+    return true;
+  });
+
+  rows.sort((a, b) => {
+    if (sortBy === 'id') return a.id - b.id;
+    return b[sortBy] - a[sortBy];
+  });
+
+  document.getElementById('table-count').textContent = `แสดง ${rows.length} จาก 24 สูตร (คลิกแถวใดก็ได้เพื่อดูรายละเอียดเชิงลึก)`;
+
+  const tbody = document.getElementById('matrix-tbody');
+  tbody.innerHTML = rows.length ? rows.map(d => {
+    const isSel = d.id === selectedRowId;
+    return `<tr onclick="selectRow(${d.id})" class="lab-row ${isSel ? 'bg-blue-600/20' : ''}">
+      <td class="py-2.5 px-3 font-mono text-[#9AA4B2]">${d.id}</td>
+      <td class="py-2.5 px-3 font-medium text-[#E6EDF3]">
+        ${d.name}
+        ${d.half ? '<span class="ml-1.5 inline-block px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300 text-[10px] border border-emerald-500/40">0.5× Test</span>' : ''}
+      </td>
+      <td class="py-2.5 px-3 text-center font-mono text-[11px] text-[#60A5FA]">${d.frac}</td>
+      <td class="py-2.5 px-3 text-right font-mono text-[#9AA4B2]">${d.ppm}</td>
+      <td class="py-2.5 px-3 text-right font-mono ${getHeatClass(d.phyC)}">${d.phyC.toFixed(2)}%</td>
+      <td class="py-2.5 px-3 text-right font-mono ${getHeatClass(d.phyD)}">${d.phyD.toFixed(2)}%</td>
+      <td class="py-2.5 px-3 text-right font-mono ${getHeatClass(d.phyM)}">${d.phyM.toFixed(2)}%</td>
+      <td class="py-2.5 px-3 text-right font-mono font-bold text-[#E6EDF3]">${d.avg.toFixed(1)}%</td>
+    </tr>`;
+  }).join('') : '<tr><td colspan="8" class="p-6 text-center text-[#9AA4B2]">ไม่พบรายการที่ตรงกับคำค้น</td></tr>';
+
+  renderInspector();
+}
+
+function selectRow(id) {
+  selectedRowId = id;
+  renderTable();
+}
+
+function renderInspector() {
+  const d = LAB_DATA.find(x => x.id === selectedRowId) || LAB_DATA[0];
+  const box = document.getElementById('row-inspector');
+  const bars = [
+    { label: 'PhyC (ชะนี)',    val: d.phyC, dmrt: `DMRT: ${d.dmrtC}` },
+    { label: 'PhyD (กระดุม)',  val: d.phyD, dmrt: '' },
+    { label: 'PhyM (หมอนทอง)', val: d.phyM, dmrt: '' }
+  ];
+
+  box.innerHTML = `
+    <div class="border-b border-[#2A303C] pb-3">
+      <div class="flex items-center justify-between gap-2 text-xs">
+        <span class="px-2 py-0.5 rounded bg-blue-500/20 text-[#60A5FA] border border-blue-500/40 font-bold">ลำดับ #${d.id} • FRAC ${d.frac}</span>
+        <span class="font-mono text-[#9AA4B2]">1× = ${d.ppm} ppm</span>
+      </div>
+      <h3 class="text-lg font-bold text-[#E6EDF3] mt-1.5">${d.name}</h3>
+    </div>
+
+    <div class="space-y-2.5">
+      ${bars.map(b => {
+        const barColor = b.val >= 99.9 ? 'bg-emerald-500' : b.val >= 80 ? 'bg-blue-500' : b.val >= 55 ? 'bg-amber-500' : 'bg-rose-500';
+        return `<div class="space-y-1">
+          <div class="flex justify-between text-xs">
+            <span class="text-[#E6EDF3] font-medium">${b.label} <span class="text-[11px] text-[#9AA4B2]">${b.dmrt}</span></span>
+            <span class="font-mono font-bold text-[#E6EDF3]">${b.val.toFixed(2)}%</span>
+          </div>
+          <div class="w-full h-2.5 bg-[#212631] rounded-full overflow-hidden border border-[#2A303C]">
+            <div class="h-full ${barColor}" style="width: ${b.val}%"></div>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+
+    <div class="grid grid-cols-2 gap-2.5 text-xs">
+      <div class="bg-[#212631] border border-[#2A303C] rounded-lg p-2.5">
+        <div class="text-[#9AA4B2]">เฉลี่ย 3 พันธุ์</div>
+        <div class="text-base font-bold text-[#60A5FA]">${d.avg.toFixed(2)}%</div>
+      </div>
+      <div class="bg-[#212631] border border-[#2A303C] rounded-lg p-2.5">
+        <div class="text-[#9AA4B2]">ช่องว่าง Max–Min</div>
+        <div class="text-base font-bold ${d.diff > 40 ? 'text-rose-400' : 'text-[#E6EDF3]'}">${d.diff.toFixed(2)}%</div>
+      </div>
+    </div>
+
+    <div class="bg-[#212631] border border-[#2A303C] rounded-lg p-3 text-xs text-[#E6EDF3] leading-relaxed">
+      <strong class="text-[#60A5FA]">💡 บทวิเคราะห์จากผลแล็บ:</strong> ${d.note}
+    </div>
+
+    ${d.half ? `
+      <div class="bg-emerald-500/10 border border-emerald-500/35 rounded-lg p-3 text-xs space-y-1">
+        <div class="font-bold text-emerald-300">⚖️ มีผลทดสอบลดความเข้มข้น 0.5× (${d.half.ppm} ppm, 5 ซ้ำ)</div>
+        <div class="font-mono text-[#E6EDF3]">
+          PhyC: ${d.half.phyC.toFixed(2)}% · PhyD: ${d.half.phyD.toFixed(2)}% · PhyM: ${d.half.phyM.toFixed(2)}%
+        </div>
+      </div>` : ''}
+  `;
+}
+
+// TAB 2 CHARTS
+const CHART_SETS = [
+  { id: 'top_and_classic', label: '🏆 สูตรท็อป + สารมาตรฐานทุเรียน', ids: [9, 10, 12, 13, 5, 3, 2, 24, 20, 16, 15] },
+  { id: 'divergent',       label: '⚠️ คู่ความต่างสูงระหว่างสายพันธุ์',  ids: [1, 4, 8, 11, 14, 20, 21, 22] },
+  { id: 'all',             label: '📊 แสดงทั้งหมด (24 สูตร)',           ids: LAB_DATA.map(d => d.id) }
+];
+
+function renderChartSetPills() {
+  document.getElementById('chart-set-pills').innerHTML = CHART_SETS.map(s => `
+    <button onclick="setChartGroup('${s.id}')" class="px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
+      activeChartSet === s.id ? 'bg-[#2563EB] text-white border-[#60A5FA]' : 'bg-[#212631] text-[#E6EDF3] border-[#2A303C] hover:border-[#60A5FA]'
+    }">${s.label}</button>`).join('');
+}
+
+function setChartGroup(id) {
+  activeChartSet = id;
+  renderChartSetPills();
+  renderGroupedChart();
+}
+
+function renderGroupedChart() {
+  const set = CHART_SETS.find(s => s.id === activeChartSet);
+  const subset = set.ids.map(id => LAB_DATA.find(d => d.id === id));
+  const ctx = document.getElementById('groupedBarChart').getContext('2d');
+
+  if (groupedChart) {
+    groupedChart.destroy();
+  }
+
+  groupedChart = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: subset.map(d => `#${d.id} ${d.name}`),
+      datasets: [
+        { label: 'PhyC (ชะนี)',    data: subset.map(d => d.phyC), backgroundColor: 'rgba(245, 158, 11, 0.85)', borderRadius: 3 },
+        { label: 'PhyD (กระดุม)',  data: subset.map(d => d.phyD), backgroundColor: 'rgba(59, 130, 246, 0.85)', borderRadius: 3 },
+        { label: 'PhyM (หมอนทอง)', data: subset.map(d => d.phyM), backgroundColor: 'rgba(16, 185, 129, 0.85)', borderRadius: 3 }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        y: { min: 0, max: 105, title: { display: true, text: '% การยับยั้งการเจริญเติบโตเชื้อรา', color: '#9AA4B2' }, ticks: { color: '#9AA4B2' }, grid: { color: '#2A303C' } },
+        x: { ticks: { color: '#E6EDF3', font: { size: 10 } }, grid: { color: '#2A303C' } }
+      },
+      plugins: { legend: { labels: { color: '#E6EDF3' } } }
+    }
+  });
+}
+
+function renderScatterChart() {
+  if (scatterChart) return;
+  const ctx = document.getElementById('scatterQuadrantChart').getContext('2d');
+  const points = LAB_DATA.map(d => ({
+    x: d.phyC,
+    y: d.phyM,
+    item: d,
+    color: (d.phyC >= 80 && d.phyM >= 80) ? '#10B981'
+         : (d.phyC < 80 && d.phyM >= 75)  ? '#F59E0B'
+         : (d.phyC >= 80 && d.phyM < 65)  ? '#60A5FA'
+         : '#F43F5E'
+  }));
+
+  scatterChart = new Chart(ctx, {
+    type: 'scatter',
+    data: {
+      datasets: [{
+        label: 'สารเคมี 24 สูตร (PhyC ชะนี vs PhyM หมอนทอง)',
+        data: points,
+        backgroundColor: points.map(p => p.color),
+        borderColor: '#111318',
+        borderWidth: 1.2,
+        pointRadius: 7,
+        pointHoverRadius: 9
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        x: { min: 0, max: 108, title: { display: true, text: 'การยับยั้งไอโซเลท ชะนี PhyC (%)', color: '#9AA4B2' }, ticks: { color: '#9AA4B2' }, grid: { color: '#2A303C' } },
+        y: { min: 0, max: 108, title: { display: true, text: 'การยับยั้งไอโซเลท หมอนทอง PhyM (%)', color: '#9AA4B2' }, ticks: { color: '#9AA4B2' }, grid: { color: '#2A303C' } }
+      },
+      plugins: {
+        legend: { labels: { color: '#E6EDF3' } },
+        tooltip: {
+          callbacks: {
+            label: ctx => {
+              const d = ctx.raw.item;
+              return `#${d.id} ${d.name} (${d.ppm} ppm): ชะนี ${d.phyC}% | กระดุม ${d.phyD}% | หมอนทอง ${d.phyM}%`;
+            }
+          }
+        }
+      }
+    }
+  });
+}
+
+// TAB 3: HALF-DOSE & CULTIVAR PLANNER
+function renderHalfDoseChart() {
+  if (halfChart) return;
+  const halfItems = LAB_DATA.filter(d => d.half);
+  const ctx = document.getElementById('halfDoseChart').getContext('2d');
+  halfChart = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: halfItems.map(d => `#${d.id} ${d.name} (${d.half.ppm} ppm)`),
+      datasets: [
+        { label: 'PhyC ชะนี (0.5×)',    data: halfItems.map(d => d.half.phyC), backgroundColor: 'rgba(245, 158, 11, 0.85)', borderRadius: 4 },
+        { label: 'PhyD กระดุม (0.5×)',  data: halfItems.map(d => d.half.phyD), backgroundColor: 'rgba(59, 130, 246, 0.85)', borderRadius: 4 },
+        { label: 'PhyM หมอนทอง (0.5×)', data: halfItems.map(d => d.half.phyM), backgroundColor: 'rgba(16, 185, 129, 0.85)', borderRadius: 4 }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        y: { min: 70, max: 102, title: { display: true, text: '% ยับยั้งที่ความเข้มข้น 0.5×', color: '#9AA4B2' }, ticks: { color: '#9AA4B2' }, grid: { color: '#2A303C' } },
+        x: { ticks: { color: '#E6EDF3', font: { size: 10 } }, grid: { color: '#2A303C' } }
+      },
+      plugins: { legend: { labels: { color: '#E6EDF3' } } }
+    }
+  });
+}
+
+const CULTIVAR_CHOICES = [
+  { id: 'mixed', label: '🌳 ปลูกรวมทุกพันธุ์ (ปลอดภัยสุด)' },
+  { id: 'phyC',  label: '🌿 สวนชะนี (PhyC)' },
+  { id: 'phyD',  label: '🌿 สวนกระดุม (PhyD)' },
+  { id: 'phyM',  label: '🌿 สวนหมอนทอง (PhyM)' }
+];
+
+function selectCultivar(id) {
+  activeCultivar = id;
+  renderCultivarPills();
+  renderCultivarRec();
+}
+
+function renderCultivarPills() {
+  document.getElementById('cultivar-pills').innerHTML = CULTIVAR_CHOICES.map(c => `
+    <button onclick="selectCultivar('${c.id}')" class="px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
+      activeCultivar === c.id ? 'bg-[#2563EB] text-white border-[#60A5FA]' : 'bg-[#212631] text-[#E6EDF3] border-[#2A303C] hover:border-[#60A5FA]'
+    }">${c.label}</button>`).join('');
+}
+
+function renderCultivarRec() {
+  const box = document.getElementById('cultivar-recommendation');
+  if (activeCultivar === 'mixed') {
+    box.innerHTML = `
+      <div class="bg-emerald-500/10 border border-emerald-500/35 rounded-lg p-3.5 space-y-1.5">
+        <div class="font-bold text-emerald-300">✅ สูตรยืนพื้นครอบคลุม 100% ทุกสายพันธุ์ (แม้ลด 0.5×)</div>
+        <p class="text-[#E6EDF3]">#9 cymoxanil + mancozeb (27+M03) · #10 mancozeb + valifenalate (M03+40) · #12 quintozene + etridiazole (14) · #13 etridiazole (14)</p>
+      </div>
+      <div class="bg-blue-500/10 border border-blue-500/35 rounded-lg p-3.5 space-y-1.5">
+        <div class="font-bold text-[#60A5FA]">🔄 ตัวสลับรองที่มีประสิทธิภาพสูงทั้ง 3 พันธุ์</div>
+        <p class="text-[#E6EDF3]">#5 difenoconazole + propiconazole (1× เต็ม) · #3 azoxystrobin + difenoconazole (87–100%) · #2 pyraclostrobin (85–100%) · #24 fosetyl-Al (82–100%)</p>
+      </div>
+      <div class="bg-rose-500/10 border border-rose-500/35 rounded-lg p-3.5 space-y-1.5">
+        <div class="font-bold text-rose-300">⚠️ สารที่ผลไม่เสถียรข้ามสายพันธุ์</div>
+        <p class="text-[#E6EDF3]">#4 fluopyram + trifloxystrobin (กระดุม/หมอนทอง 27%), #1 azoxystrobin เดี่ยว (ชะนี 35.9%), #15 dimethomorph &amp; #19 ametoctradin+dimethomorph (&lt;42%)</p>
+      </div>`;
+    return;
+  }
+
+  const key = activeCultivar;
+  const label = key === 'phyC' ? 'ชะนี (PhyC)' : key === 'phyD' ? 'กระดุม (PhyD)' : 'หมอนทอง (PhyM)';
+  const sorted = [...LAB_DATA].sort((a, b) => b[key] - a[key]);
+  const top = sorted.filter(d => d[key] >= 85);
+  const weak = sorted.filter(d => d[key] < 50);
+
+  box.innerHTML = `
+    <div class="bg-emerald-500/10 border border-emerald-500/35 rounded-lg p-3.5 space-y-1.5">
+      <div class="font-bold text-emerald-300">✅ สารที่ยับยั้งไอโซเลท ${label} ได้ ≥ 85% (${top.length} สูตร)</div>
+      <ul class="space-y-1 text-[#E6EDF3]">
+        ${top.map(d => `<li>• <strong>#${d.id} ${d.name}</strong> (${d.ppm} ppm): <strong>${d[key].toFixed(2)}%</strong></li>`).join('')}
+      </ul>
+    </div>
+    <div class="bg-rose-500/10 border border-rose-500/35 rounded-lg p-3.5 space-y-1.5">
+      <div class="font-bold text-rose-300">⛔ สารที่ยับยั้ง ${label} ได้ต่ำ (&lt; 50% — ควรหลีกเลี่ยงการใช้เดี่ยว)</div>
+      <ul class="space-y-1 text-[#E6EDF3]">
+        ${weak.map(d => `<li>• <strong>#${d.id} ${d.name}</strong> (${d.ppm} ppm): <strong>${d[key].toFixed(2)}%</strong></li>`).join('')}
+      </ul>
+    </div>`;
+}
+
+// Init
+renderTierPills();
+renderTable();
+</script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!DOCTYPE html><html lang="th"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="description" content="คู่มือสั้นๆ สำหรับการก๊อปปี้รายงานจาก Gemini Deep Research มาวางเป็นไฟล์ Markdown เพื่ออ่านบนเว็บส่วนตัว"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><title>วิธีนำรายงานจาก Gemini Deep Research มาลงบล็อกนี้ — Durian Lab</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="/_astro/index.mAPAh79K.css"></head> <body> <header class="site-header"> <div class="container header-inner"> <a href="/" class="brand"> <span class="brand-badge" aria-hidden="true"> <svg viewBox="0 0 64 64" width="32" height="32" fill="none" xmlns="http://www.w3.org/2000/svg"> <defs> <linearGradient id="durianLogoGrad" x1="0" y1="0" x2="1" y2="1"> <stop offset="0%" stop-color="#2563EB"></stop> <stop offset="100%" stop-color="#10B981"></stop> </linearGradient> </defs> <rect width="64" height="64" rx="16" fill="url(#durianLogoGrad)"></rect> <path d="M32 13v7" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"></path> <path d="M33 16c5-4 11-3 13 1-4 3-9 3-13-1z" fill="#A7F3D0"></path> <path d="M32 20l4 3 5-2 2 5 5 2-1 5 4 4-4 4 1 5-5 2-2 5-5-2-4 3-4-3-5 2-2-5-5-2 1-5-4-4 4-4-1-5 5-2 2-5 5 2z" fill="#FFFFFF" opacity="0.96"></path> <path d="M32 26v20M26 30c2 4 2 8 0 12M38 30c-2 4-2 8 0 12" stroke="#1E3A8A" stroke-width="2.2" stroke-linecap="round"></path> </svg> </span> <span class="brand-name">Durian Lab</span> </a> </div> </header> <main class="site-main"> <div class="container">  <a href="/" class="back-link">← กลับหน้ารวมบทความ</a> <div class="article-layout has-toc"> <article class="article-container"> <header class="article-header"> <h1>วิธีนำรายงานจาก Gemini Deep Research มาลงบล็อกนี้</h1> <div class="article-meta"> <time datetime="2026-12-08T00:00:00.000Z">📅 8 ธันวาคม 2569</time> <span>⏱️ อ่านประมาณ 2 นาที</span> <span>📚 Personal Guide</span>  </div> <div class="tag-list"> <span class="tag-pill">#guide</span><span class="tag-pill">#workflow</span> </div> </header>  <div class="prose"> <p>ยินดีต้อนรับสู่ <strong>Deep Research Notes</strong> บล็อกส่วนตัวที่ออกแบบมาให้อ่านรายงานยาวๆ จาก <strong>Gemini Deep Research</strong> ได้อย่างสบายตา</p>
+<h2 id="ขั้นตอนเพิ่มบทความใหม่-ใช้เวลาไม่ถึง-1-นาที">ขั้นตอนเพิ่มบทความใหม่ (ใช้เวลาไม่ถึง 1 นาที)</h2>
+<ol>
+<li>สร้างไฟล์ <code>.md</code> ใหม่ในโฟลเดอร์ <code>src/content/posts/</code> เช่น <code>quantum-computing-2026.md</code></li>
+<li>ใส่ส่วนหัว (<strong>Frontmatter</strong>) ด้านบนสุดของไฟล์ตามตัวอย่างนี้:</li>
+</ol>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="markdown"><code><span class="line"><span style="color:#79B8FF;font-weight:bold">---</span></span>
+<span class="line"><span style="color:#E1E4E8">title: "หัวข้อรายงานของคุณ"</span></span>
+<span class="line"><span style="color:#E1E4E8">description: "สรุปสั้นๆ 1-2 บรรทัด"</span></span>
+<span class="line"><span style="color:#E1E4E8">date: 2026-12-08</span></span>
+<span class="line"><span style="color:#E1E4E8">tags: ["ai", "tech"]</span></span>
+<span class="line"><span style="color:#E1E4E8">source: "Gemini Deep Research"</span></span>
+<span class="line"><span style="color:#79B8FF;font-weight:bold">---</span></span></code></pre>
+<ol start="3">
+<li>ก๊อปปี้เนื้อหาจาก <strong>Gemini Deep Research</strong> (ปุ่ม Copy) มาวางต่อท้ายได้เลย</li>
+</ol>
+<h2 id="ฟีเจอร์ที่รองรับอัตโนมัติ">ฟีเจอร์ที่รองรับอัตโนมัติ</h2>
+<ul>
+<li><strong>สารบัญด้านข้าง (Table of Contents):</strong> ดึงหัวข้อระดับ <code>##</code> และ <code>###</code> มาสร้างเป็นลิงก์ให้กดข้ามไปอ่านแต่ละส่วนได้ทันที</li>
+<li><strong>โหมดมืด / โหมดสว่าง:</strong> กดปุ่มมุมขวาบนเพื่อสลับโหมดสีตามสภาพแสง</li>
+<li><strong>ตารางเปรียบเทียบ (Markdown Tables):</strong> รองรับตารางที่ Deep Research ชอบสร้างให้อัตโนมัติ</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th align="left">ส่วนประกอบ</th>
+<th align="left">การรองรับ</th>
+<th align="left">หมายเหตุ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="left">หัวข้อ (<code>#</code>, <code>##</code>, <code>###</code>)</td>
+<td align="left">รองรับเต็มรูปแบบ</td>
+<td align="left">แสดงในสารบัญอัตโนมัติ</td>
+</tr>
+<tr>
+<td align="left">ตารางเปรียบเทียบ</td>
+<td align="left">รองรับเต็มรูปแบบ</td>
+<td align="left">จัดระยะขอบอ่านง่าย</td>
+</tr>
+<tr>
+<td align="left">โค้ดและคำสั่ง</td>
+<td align="left">รองรับ Syntax Highlight</td>
+<td align="left">ปรับสีตาม Dark / Light Mode</td>
+</tr>
+<tr>
+<td align="left">แหล่งอ้างอิง (Links)</td>
+<td align="left">รองรับ</td>
+<td align="left">คลิกเปิดดูต้นทางได้ทันที</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>เคล็ดลับ:</strong> ถ้าอยากเก็บไฟล์ไว้ในโฟลเดอร์ย่อยตามหมวดหมู่ เช่น <code>src/content/posts/finance/etf.md</code> ก็ทำได้เช่นกัน ระบบจะดึงมารวมที่หน้าแรกให้อัตโนมัติครับ</p>
+</blockquote> </div> </article> <aside class="toc-sidebar" aria-label="สารบัญบทความ"> <p class="toc-title">สารบัญ</p> <ul class="toc-list"> <li class="depth-2"> <a href="#ขั้นตอนเพิ่มบทความใหม่-ใช้เวลาไม่ถึง-1-นาที">ขั้นตอนเพิ่มบทความใหม่ (ใช้เวลาไม่ถึง 1 นาที)</a> </li><li class="depth-2"> <a href="#ฟีเจอร์ที่รองรับอัตโนมัติ">ฟีเจอร์ที่รองรับอัตโนมัติ</a> </li> </ul> </aside> </div>  </div> </main> <footer class="site-footer"> <div class="container">
+Durian Lab · Personal Research &amp; Agronomy Knowledge Base
+</div> </footer> </body></html>
