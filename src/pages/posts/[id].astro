@@ -44,7 +44,7 @@ const hasCredit = Boolean(post.data.author || post.data.sourceUrl);
           <a href="/" class="back-link">← กลับหน้ารวมบทความ</a>
           <span class="report-toolbar-title">{post.data.title}</span>
         </div>
-        <div style="display: flex; align-items: center; gap: 0.5rem;">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem;">
           {post.data.sourceUrl && (
             <a
               href={post.data.sourceUrl}
